@@ -4,6 +4,7 @@ import {
   faLightbulb,
   faListOl,
   faShieldHalved,
+  faWandMagicSparkles,
 } from "@fortawesome/free-solid-svg-icons";
 
 import { useLanguage } from "../../../context/LanguageContext";
@@ -20,6 +21,11 @@ const GROUP = "CLAIMER";
 function FreeGameClaimer() {
   const { text } = useLanguage();
   const sections = [
+    {
+      id: "whats-new",
+      icon: faWandMagicSparkles,
+      text: text.CLAIMER.whats_new_nav,
+    },
     { id: "setup", icon: faListOl, text: text.EXTENSION.setup_title },
     { id: "features", icon: faLightbulb, text: text.GENERAL.features },
     { id: "privacy", icon: faShieldHalved, text: text.EXTENSION.privacy_title },
@@ -48,6 +54,12 @@ function FreeGameClaimer() {
         />
       </section>
 
+      {/* The extension's popup links here: keep the id "whats-new". */}
+      <section id="whats-new">
+        <h2>{text.CLAIMER.whats_new_title}</h2>
+        <TranslatedList group={GROUP} keys={numberedKeys("new", 3)} />
+      </section>
+
       <section id="setup">
         <h2>{text.EXTENSION.setup_title}</h2>
         <TranslatedList
@@ -67,7 +79,7 @@ function FreeGameClaimer() {
 
       <section id="features">
         <h2>{text.GENERAL.features}</h2>
-        <TranslatedList group={GROUP} keys={numberedKeys("feature", 8)} />
+        <TranslatedList group={GROUP} keys={numberedKeys("feature", 9)} />
         <Screenshot
           name="claimer-library"
           width={380}
@@ -84,7 +96,7 @@ function FreeGameClaimer() {
 
       <section id="faq">
         <h2>{text.EXTENSION.faq_title}</h2>
-        <FaqList group={GROUP} count={7} />
+        <FaqList group={GROUP} count={8} />
         <p>
           {text.EXTENSION.faq_bug}{" "}
           <a
