@@ -1,7 +1,7 @@
 import "./Donate.css";
 import React from "react";
 import RouteMeta from "../../../seo/RouteMeta";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 
 import { useLanguage } from "../../../context/LanguageContext";
 import useExtensionUsers from "../../../hooks/useExtensionUsers";
@@ -26,7 +26,11 @@ type SupportedProject = {
 
 /** /donate: what the donations pay for, then the ways to donate. */
 function DonatePage() {
-  const { text, language } = useLanguage();
+  const { text, language, formatHtml } = useLanguage();
+  // Any non-empty `thanks` value counts. The prerendered HTML has no query string, so
+  // index.tsx skips hydration when it is set (canHydratePrerenderedHtml): no mismatch.
+  const [searchParams] = useSearchParams();
+  const showThanks = Boolean(searchParams.get("thanks"));
   const projects: SupportedProject[] = [
     {
       extension: SEARCH_AUTOMATIC_REWARDS,
@@ -63,6 +67,13 @@ function DonatePage() {
       <RouteMeta path="/donate" />
       <BackArrow />
       <main className="donate-page">
+        {showThanks && (
+          <section className="donate-thanks" role="status">
+            <h2>{text.DONATE.thanks_title}</h2>
+            <p>{text.DONATE.thanks_text}</p>
+            <p>{formatHtml(text.DONATE.thanks_contact)}</p>
+          </section>
+        )}
         <h1>{text.DONATE.page_title}</h1>
         <p className="donate-page-lead">
           {text.DONATE.page_lead.replace(

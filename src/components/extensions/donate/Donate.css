@@ -222,6 +222,33 @@
     text-underline-offset: 2px;
 }
 
+.donate-page .donate-thanks {
+    margin: 0 0 2rem;
+    padding: 1.25rem 1.5rem;
+    border-radius: 12px;
+    border-left: 4px solid var(--donate-sponsor);
+    background: var(--background-card-color);
+    box-shadow: 0 2px 10px var(--shadow-color);
+}
+
+.donate-page .donate-thanks h2 {
+    margin: 0 0 0.5rem;
+    font-size: 1.35rem;
+}
+
+.donate-page .donate-thanks p {
+    margin: 0 0 0.5rem;
+}
+
+.donate-page .donate-thanks p:last-child {
+    margin-bottom: 0;
+}
+
+.donate-page .donate-thanks a {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
 .donate-page-lead {
     font-size: 1.15rem;
 }

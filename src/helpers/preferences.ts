@@ -44,6 +44,10 @@ export function canHydratePrerenderedHtml(
   search: string,
 ): boolean {
   const params = new URLSearchParams(search);
+  // /donate?thanks=… shows a card the prerendered page doesn't have
+  if (params.get("thanks")) {
+    return false;
+  }
   const langParam = params.get("lang");
   if (isLanguage(langParam) && langParam !== Language.ENGLISH) {
     return false;
