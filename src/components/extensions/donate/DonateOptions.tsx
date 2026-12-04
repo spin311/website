@@ -1,9 +1,11 @@
-import React from "react";
+import React, { useId } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faHeart } from "@fortawesome/free-solid-svg-icons";
+import { faGithub } from "@fortawesome/free-brands-svg-icons/faGithub";
 import { faPaypal } from "@fortawesome/free-brands-svg-icons/faPaypal";
 
 import { useLanguage } from "../../../context/LanguageContext";
+import { parseWithInternalLinks } from "../../../helpers/parseInternalLinks";
 import { githubSponsorsUrl, KOFI_URL, PAYPAL_URL } from "../extensionInfo";
 import Bitcoin from "./bitcoin/Bitcoin";
 
@@ -13,6 +15,8 @@ const TIER_KEYS = ["tier1", "tier2", "tier3"];
 /** Monthly card (PayPal, then GitHub Sponsors) next to the one-time card. */
 function DonateOptions({ source }: { source: string }) {
   const { text, formatHtml } = useLanguage();
+  const paypalNoteId = useId();
+  const githubNoteId = useId();
   return (
     <div className="donate-options">
       <div className="donate-card donate-sponsors">
@@ -22,25 +26,31 @@ function DonateOptions({ source }: { source: string }) {
         </h3>
         <p>{text.DONATE.monthly_text}</p>
         <a
-          className="donate-button donate-button-full"
+          className="donate-button donate-button-full donate-button-sponsor"
           href={PAYPAL_URL}
           target="_blank"
           rel="noopener noreferrer"
+          aria-describedby={paypalNoteId}
         >
-          <FontAwesomeIcon icon={faPaypal} className="donate-paypal-icon" />
+          <FontAwesomeIcon icon={faPaypal} />
           {text.DONATE.paypal_monthly}
         </a>
-        <p className="donate-small">{text.DONATE.paypal_monthly_note}</p>
+        <p id={paypalNoteId} className="donate-small">
+          {text.DONATE.paypal_monthly_note}
+        </p>
         <a
-          className="donate-button donate-button-full donate-button-sponsor"
+          className="donate-button donate-button-full"
           href={githubSponsorsUrl(source)}
           target="_blank"
           rel="noopener noreferrer"
+          aria-describedby={githubNoteId}
         >
-          <FontAwesomeIcon icon={faHeart} />
+          <FontAwesomeIcon icon={faGithub} />
           {text.DONATE.sponsors_button}
         </a>
-        <p className="donate-small">{text.DONATE.github_note}</p>
+        <p id={githubNoteId} className="donate-small">
+          {text.DONATE.github_note}
+        </p>
         <h4 className="donate-perks-title">{text.DONATE.perks_title}</h4>
         <ul className="donate-tiers">
           {TIER_KEYS.map((key) => (
@@ -48,7 +58,7 @@ function DonateOptions({ source }: { source: string }) {
           ))}
         </ul>
         <p className="donate-small">
-          {formatHtml(text.DONATE.paypal_name_note)}
+          {parseWithInternalLinks(text.DONATE.paypal_name_note)}
         </p>
       </div>
 

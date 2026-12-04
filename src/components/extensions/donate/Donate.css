@@ -40,6 +40,10 @@
     line-height: 1.6;
 }
 
+.donate-card h3 + p {
+    margin-bottom: 0;
+}
+
 .donate-sponsors {
     border-top: 4px solid var(--donate-sponsor);
 }
@@ -101,6 +105,7 @@
 }
 
 .donate-button-full {
+    margin-top: 1.25rem;
     width: 100%;
     box-sizing: border-box;
     text-align: center;
@@ -136,19 +141,15 @@
     height: 20px;
 }
 
-.donate-small + .donate-button {
-    margin-top: 1.25rem;
+.donate-small {
+    margin: 0.75rem 0 0;
+    color: var(--text-secondary-color);
+    font-size: 0.85rem;
 }
 
 .donate-small a {
     text-decoration: underline;
     text-underline-offset: 2px;
-}
-
-.donate-small {
-    margin: 0.75rem 0 0;
-    color: var(--text-secondary-color);
-    font-size: 0.85rem;
 }
 
 .donate-bitcoin {
