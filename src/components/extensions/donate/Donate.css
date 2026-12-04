@@ -1,6 +1,7 @@
 /* Donate options, used at the end of each extension page and on /donate. */
 
 .donate-options,
+.donate-perks,
 .donate-page,
 .welcome-card {
     --donate-line: rgba(128, 128, 128, 0.3);
@@ -12,12 +13,17 @@
     display: grid;
     gap: 1.25rem;
     margin-top: 1.5rem;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr));
-    align-items: start;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
 }
 
+.donate-preferred {
+    margin: 0;
+}
+
+/* Every card has the 4px top border, so the headings and buttons of side-by-side cards line up. */
 .donate-card {
     padding: 1.5rem;
+    border-top: 4px solid transparent;
     border-radius: 12px;
     background: var(--background-card-color);
     box-shadow: 0 2px 10px var(--shadow-color);
@@ -39,33 +45,67 @@
     margin-bottom: 0;
 }
 
+/* The two cards stretch to the same height; their content stacks so Bitcoin can sit at the bottom. */
+.donate-options .donate-card {
+    display: flex;
+    flex-direction: column;
+}
+
+/* Beats `.extension-page h3`, whose top margin would push the headings down inside the cards. */
+.donate-options .donate-card h3 {
+    margin-top: 0;
+}
+
+/* Flex items' margins don't collapse, so the heading's margin alone sets this gap. */
+.donate-options .donate-card h3 + p {
+    margin-top: 0;
+}
+
 .donate-sponsors {
-    border-top: 4px solid var(--donate-sponsor);
+    border-top-color: var(--donate-sponsor);
 }
 
 .donate-heart {
     color: #db61a2;
 }
 
-.donate-perks-title {
-    margin: 1.25rem 0 0;
-    font-size: 1rem;
+/* A container, so the tiers sit in a row only where the row is wide enough, not as two plus one. */
+.donate-perks {
+    margin-top: 1.75rem;
+    container-type: inline-size;
+}
+
+.donate-perks .donate-perks-title {
+    margin: 0;
+    font-size: 1.05rem;
 }
 
 .donate-tiers {
     display: grid;
-    gap: 0.5rem;
+    gap: 0.75rem;
     margin: 0.75rem 0 0;
     padding: 0;
     list-style: none;
 }
 
 .donate-tiers li {
-    padding: 0.6rem 0.9rem;
+    padding: 0.75rem 1rem;
     border: 1px solid var(--donate-line);
     border-radius: 8px;
     font-size: 0.95rem;
     line-height: 1.5;
+}
+
+@container (min-width: 36rem) {
+    .donate-tiers {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+.donate-tier-price {
+    display: block;
+    margin-bottom: 0.15rem;
+    font-weight: 700;
 }
 
 .donate-button {
@@ -99,13 +139,6 @@
     outline-offset: 2px;
 }
 
-.donate-button-full {
-    margin-top: 1.25rem;
-    width: 100%;
-    box-sizing: border-box;
-    text-align: center;
-}
-
 .donate-button-sponsor {
     border-color: var(--donate-sponsor);
     background: var(--donate-sponsor);
@@ -113,14 +146,14 @@
 }
 
 .donate-button-sponsor:hover {
+    border-color: var(--donate-sponsor-hover);
     background: var(--donate-sponsor-hover);
 }
 
 .donate-buttons {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
     gap: 0.75rem;
-    margin-top: 1rem;
+    margin-top: 1.25rem;
 }
 
 .donate-paypal-icon {
@@ -147,13 +180,15 @@
     text-underline-offset: 2px;
 }
 
+/* Pushed to the bottom of the one-time card; the padding keeps a gap when that card is the taller one. */
 .donate-bitcoin {
-    margin-top: 1.25rem;
-    padding-top: 1rem;
-    border-top: 1px solid var(--donate-line);
+    margin-top: auto;
+    padding-top: 1.25rem;
 }
 
 .donate-bitcoin summary {
+    padding-top: 1rem;
+    border-top: 1px solid var(--donate-line);
     display: flex;
     align-items: center;
     gap: 0.5rem;
@@ -238,7 +273,7 @@
     line-height: 1.6;
 }
 
-.donate-page li a {
+.donate-page .ext-list a {
     text-decoration: underline;
     text-underline-offset: 2px;
 }

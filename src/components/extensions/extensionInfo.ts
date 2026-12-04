@@ -53,9 +53,16 @@ export function sanitizeDonateSource(raw: string | null): string {
     : DEFAULT_DONATE_SOURCE;
 }
 
-/** GitHub Sponsors link carrying the attribution tag. */
-export function githubSponsorsUrl(source: string): string {
-  return `https://github.com/sponsors/spin311?metadata_source=${encodeURIComponent(source)}`;
+export type SponsorFrequency = "monthly" | "one-time";
+
+/** GitHub Sponsors link carrying the attribution tag, opened on the monthly or one-time tab. */
+export function githubSponsorsUrl(
+  source: string,
+  frequency: SponsorFrequency = "monthly",
+): string {
+  const url = `https://github.com/sponsors/spin311?metadata_source=${encodeURIComponent(source)}`;
+  // Without `frequency`, GitHub opens the monthly tab.
+  return frequency === "one-time" ? `${url}&frequency=one-time` : url;
 }
 
 /** Attribution tag for an extension page's donate section, e.g. `epic-free-games-claim-page`. */
