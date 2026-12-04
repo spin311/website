@@ -33,4 +33,4 @@ The site is available in English and Slovenian (add `?lang=sl` to a URL for Slov
 
 ## Optional
 
-- [Donate](https://svitspindler.com/donate): support the extensions monthly or once, with PayPal or a card, GitHub Sponsors, Ko-fi or Bitcoin
+- [Donate](https://svitspindler.com/donate): support the extensions monthly or once, through GitHub Sponsors, PayPal or a card, Ko-fi or Bitcoin
