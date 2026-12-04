@@ -231,9 +231,10 @@
     box-shadow: 0 2px 10px var(--shadow-color);
 }
 
-.donate-page .donate-thanks h2 {
+.donate-page .donate-thanks .donate-thanks-title {
     margin: 0 0 0.5rem;
     font-size: 1.35rem;
+    font-weight: 700;
 }
 
 .donate-page .donate-thanks p {

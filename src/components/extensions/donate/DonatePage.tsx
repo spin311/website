@@ -69,7 +69,8 @@ function DonatePage() {
       <main className="donate-page">
         {showThanks && (
           <section className="donate-thanks" role="status">
-            <h2>{text.DONATE.thanks_title}</h2>
+            {/* Not a heading: it sits above the page's h1, and the heading order should start there */}
+            <p className="donate-thanks-title">{text.DONATE.thanks_title}</p>
             <p>{text.DONATE.thanks_text}</p>
             <p>{formatHtml(text.DONATE.thanks_contact)}</p>
           </section>
