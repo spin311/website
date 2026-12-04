@@ -8,8 +8,9 @@ type TagNode = {
   children: DOMNode[];
 };
 
-// Duck-typed: `instanceof Element` fails in the browser build, where the
-// parser creates its nodes from a different domhandler copy.
+// Duck-typed: `instanceof Element` fails (in the browser build and on the
+// server) because node_modules holds two copies of domhandler, so the parser's
+// nodes are not instances of the Element class this module can import.
 function isTag(node: DOMNode): node is DOMNode & TagNode {
   return "name" in node && "attribs" in node;
 }

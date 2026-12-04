@@ -1,7 +1,7 @@
 import "./Donate.css";
 import React, { useEffect, useState } from "react";
 import RouteMeta from "../../../seo/RouteMeta";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useSearchParams } from "react-router-dom";
 
 import { useLanguage } from "../../../context/LanguageContext";
 import useExtensionUsers from "../../../hooks/useExtensionUsers";
@@ -34,14 +34,11 @@ function DonatePage() {
   const [searchParams] = useSearchParams();
   const showThanks = Boolean(searchParams.get("thanks"));
   // Read after mount so the hydrated HTML matches the prerender (which has no query string).
+  const { search } = useLocation();
   const [source, setSource] = useState(DEFAULT_DONATE_SOURCE);
   useEffect(() => {
-    setSource(
-      sanitizeDonateSource(
-        new URLSearchParams(window.location.search).get("src"),
-      ),
-    );
-  }, []);
+    setSource(sanitizeDonateSource(new URLSearchParams(search).get("src")));
+  }, [search]);
   const projects: SupportedProject[] = [
     {
       extension: SEARCH_AUTOMATIC_REWARDS,

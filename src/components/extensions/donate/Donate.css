@@ -12,13 +12,8 @@
     display: grid;
     gap: 1.25rem;
     margin-top: 1.5rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr));
     align-items: start;
-}
-
-@media screen and (min-width: 900px) {
-    .donate-options {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
 }
 
 .donate-card {
@@ -123,7 +118,7 @@
 
 .donate-buttons {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
     gap: 0.75rem;
     margin-top: 1rem;
 }
