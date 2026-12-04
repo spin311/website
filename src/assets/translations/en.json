@@ -233,7 +233,7 @@
     "new2": "<b>Free mobile games from Epic:</b> switch on Free Android games (worldwide) or Free iPhone and iPad games (EU only) under Epic Games, and it claims Epic's weekly free mobile games too. They go to your Epic library, ready to install from the Epic Games Store app on your phone. Both are off by default; the browser asks for access once when you turn one on.",
     "new3": "<b>Help with captchas:</b> when Epic asks for a captcha, the claim tab comes to the front with a banner saying the claim finishes by itself once you solve it. The popup's warning has a Try again button.",
     "step1": "Add the extension to Chrome or Firefox (version 113 or newer) with the buttons at the top of this page.",
-    "step2": "Stay logged in to the stores you want games from, in the same browser. Right after installing, it checks Epic Games and Steam and claims anything that's free, in background tabs that close by themselves.",
+    "step2": "Stay logged in to the stores you want games from, in the same browser. The first claim runs 30 minutes after you install it, or straight away when you press Claim now in the popup. Then it checks on the schedule you choose.",
     "step3": "Open the popup to choose your stores and when to check. Turning on GOG, IndieGala, Prime Gaming or Epic's free mobile games asks you to allow access to those sites.",
     "step4": "Pin the extension to the toolbar if you like. Its badge shows when it's claiming and when a store needs you.",
     "settings_caption": "Settings: pause auto-claim, pick when it checks, set a minimum Steam rating and see which stores you're logged in to.",

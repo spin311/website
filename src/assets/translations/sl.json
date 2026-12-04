@@ -233,7 +233,7 @@
     "new2": "<b>Brezplačne mobilne igre z Epica:</b> pod Epic Games vklopite Free Android games (po vsem svetu) ali Free iPhone and iPad games (samo v EU) in prevzemala bo tudi Epicove tedenske brezplačne mobilne igre. Dodajo se v vašo knjižnico Epic, od koder jih namestite z aplikacijo Epic Games Store na telefonu. Obe stikali sta privzeto izklopljeni; ko katero vklopite, vas brskalnik enkrat prosi za dostop.",
     "new3": "<b>Pomoč pri captchi:</b> ko Epic zahteva captcho, se zavihek s prevzemom prikaže v ospredju z obvestilom, da se prevzem po rešitvi zaključi sam. Opozorilo v oknu razširitve ima gumb Try again.",
     "step1": "Razširitev dodajte v Chrome ali Firefox (različica 113 ali novejša) z gumboma na vrhu strani.",
-    "step2": "V istem brskalniku ostanite prijavljeni v trgovine, iz katerih želite igre. Takoj po namestitvi preveri Epic Games in Steam ter prevzame vse brezplačno, v zavihkih v ozadju, ki se zaprejo sami.",
+    "step2": "V istem brskalniku ostanite prijavljeni v trgovine, iz katerih želite igre. Prvi prevzem steče 30 minut po namestitvi ali takoj, ko v oknu razširitve pritisnete „Claim now“. Nato preverja po urniku, ki ga izberete.",
     "step3": "V oknu razširitve izberite trgovine in kdaj naj preverja. Ko vklopite GOG, IndieGalo, Prime Gaming ali Epicove brezplačne mobilne igre, vas brskalnik prosi za dostop do teh strani.",
     "step4": "Razširitev lahko pripnete v orodno vrstico. Njena značka pokaže, kdaj prevzema in kdaj trgovina potrebuje vas.",
     "settings_caption": "Nastavitve: začasna ustavitev, čas preverjanja, najnižja ocena na Steamu in prijava v posamezne trgovine.",
