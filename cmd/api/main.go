@@ -36,8 +36,12 @@ func main() {
 	r.HandleFunc("/starredRepos", handlers.GetStarredRepos).Methods(http.MethodGet)
 	r.HandleFunc("/sendEmail", handlers.SendEmail(userRateLimiter, emailService)).Methods(http.MethodPost, http.MethodOptions)
 	r.HandleFunc("/extension", handlers.GetExtension).Methods(http.MethodGet)
-	r.HandleFunc("/uninstall", handlers.Uninstall).Methods(http.MethodPost, http.MethodOptions)
+	uninstallLimiter := services.NewRateLimiter(60, time.Second)
+	r.HandleFunc("/uninstall", handlers.UninstallCreateFromDB(uninstallLimiter)).Methods(http.MethodPost, http.MethodOptions)
+	r.HandleFunc("/uninstall/open", handlers.UninstallOpenCreateFromDB(uninstallLimiter)).Methods(http.MethodPost, http.MethodOptions)
+	r.HandleFunc("/uninstall/{id:[0-9]+}", handlers.UninstallUpdateFromDB(uninstallLimiter)).Methods(http.MethodPut, http.MethodOptions)
 	r.HandleFunc("/uninstall/export", handlers.UninstallExportFromEnv()).Methods(http.MethodGet)
+	r.HandleFunc("/uninstall/opens/export", handlers.UninstallOpensExportFromEnv()).Methods(http.MethodGet)
 
 	// Swagger UI
 	r.PathPrefix("/swagger/").Handler(httpSwagger.WrapHandler)
