@@ -1,7 +1,6 @@
 import "./ExtensionPage.css";
 import React, { ReactNode } from "react";
-import { Link as RouterLink, useSearchParams } from "react-router-dom";
-import parse, { domToReact, Element } from "html-react-parser";
+import { useSearchParams } from "react-router-dom";
 import {
   faAddressBook,
   faArrowLeft,
@@ -11,6 +10,7 @@ import {
 import { faChrome } from "@fortawesome/free-brands-svg-icons/faChrome";
 import { faFirefoxBrowser } from "@fortawesome/free-brands-svg-icons/faFirefoxBrowser";
 import { faGithub } from "@fortawesome/free-brands-svg-icons/faGithub";
+import { parseWithInternalLinks } from "../../../helpers/parseInternalLinks";
 import RouteMeta from "../../../seo/RouteMeta";
 
 import { useLanguage } from "../../../context/LanguageContext";
@@ -20,7 +20,7 @@ import Header from "../../header/Header";
 import Contact from "../../footer/contact/Contact";
 import Footer from "../../footer/Footer";
 import Donate from "../donate/Donate";
-import { ExtensionInfo } from "../extensionInfo";
+import { ExtensionInfo, extensionDonateSource } from "../extensionInfo";
 import WelcomeView, { WelcomeConfig } from "./WelcomeView";
 
 type ExtensionPageProps = {
@@ -100,21 +100,14 @@ function ExtensionPage({
             title={{ text: extension.name, class: "md-text" }}
             tagline={
               <p className="header-byline">
-                {parse(text.HEADER.byline, {
-                  replace: (node) =>
-                    node instanceof Element && node.name === "a" ? (
-                      <RouterLink to="/">
-                        {domToReact(node.children as never)}
-                      </RouterLink>
-                    ) : undefined,
-                })}
+                {parseWithInternalLinks(text.HEADER.byline)}
               </p>
             }
             links={links}
             image={icon}
           />
           {children}
-          <Donate />
+          <Donate source={extensionDonateSource(extension)} />
           <Contact />
           <Footer />
         </div>

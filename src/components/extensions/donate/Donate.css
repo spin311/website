@@ -12,6 +12,8 @@
     display: grid;
     gap: 1.25rem;
     margin-top: 1.5rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr));
+    align-items: start;
 }
 
 .donate-card {
@@ -33,6 +35,10 @@
     line-height: 1.6;
 }
 
+.donate-card h3 + p {
+    margin-bottom: 0;
+}
+
 .donate-sponsors {
     border-top: 4px solid var(--donate-sponsor);
 }
@@ -41,10 +47,15 @@
     color: #db61a2;
 }
 
+.donate-perks-title {
+    margin: 1.25rem 0 0;
+    font-size: 1rem;
+}
+
 .donate-tiers {
     display: grid;
     gap: 0.5rem;
-    margin: 1rem 0 1.25rem;
+    margin: 0.75rem 0 0;
     padding: 0;
     list-style: none;
 }
@@ -88,9 +99,14 @@
     outline-offset: 2px;
 }
 
-.donate-button-sponsor {
+.donate-button-full {
+    margin-top: 1.25rem;
     width: 100%;
     box-sizing: border-box;
+    text-align: center;
+}
+
+.donate-button-sponsor {
     border-color: var(--donate-sponsor);
     background: var(--donate-sponsor);
     color: white;
@@ -102,7 +118,7 @@
 
 .donate-buttons {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
     gap: 0.75rem;
     margin-top: 1rem;
 }
@@ -124,6 +140,11 @@
     margin: 0.75rem 0 0;
     color: var(--text-secondary-color);
     font-size: 0.85rem;
+}
+
+.donate-small a {
+    text-decoration: underline;
+    text-underline-offset: 2px;
 }
 
 .donate-bitcoin {
