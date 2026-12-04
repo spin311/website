@@ -3,7 +3,7 @@
 .welcome-card {
     padding: 1.5rem;
     border-radius: 12px;
-    border-top: 4px solid var(--donate-sponsor, #bf3989);
+    border-top: 4px solid var(--donate-sponsor);
     background: var(--background-card-color);
     box-shadow: 0 2px 10px var(--shadow-color);
 }
@@ -15,31 +15,4 @@
 
 .welcome-card p {
     line-height: 1.6;
-}
-
-.extension-page section a.welcome-donate-button:not(.donate-button) {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.5rem;
-    padding: 0.7rem 1.2rem;
-    border-radius: 8px;
-    background: var(--donate-sponsor, #bf3989);
-    color: white;
-    font-family: 'Poppins', 'Poppins Fallback', sans-serif;
-    font-size: 1rem;
-    font-weight: 600;
-    text-decoration: none;
-    transition: background 0.15s ease, transform 0.15s ease;
-}
-
-.welcome-donate-button:hover {
-    opacity: 1;
-    background: #a3306f;
-    transform: translateY(-1px);
-}
-
-.welcome-donate-button:focus-visible {
-    outline: 2px solid var(--active-color);
-    outline-offset: 2px;
 }

@@ -1,7 +1,8 @@
 /* Donate options, used at the end of each extension page and on /donate. */
 
 .donate-options,
-.donate-page {
+.donate-page,
+.welcome-card {
     --donate-line: rgba(128, 128, 128, 0.3);
     --donate-sponsor: #bf3989;
     --donate-sponsor-hover: #a3306f;

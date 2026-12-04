@@ -1,3 +1,4 @@
+import "../donate/Donate.css";
 import "./WelcomeView.css";
 import React, { useEffect } from "react";
 import { Link } from "react-router-dom";
@@ -60,7 +61,7 @@ function WelcomeView({ extension, icon, welcome }: WelcomeViewProps) {
             <p>{text[welcome.group].welcome_support_text}</p>
             <p>{text.EXTENSION.welcome_support_readme}</p>
             <Link
-              className="welcome-donate-button"
+              className="donate-button donate-button-sponsor"
               to={`/donate?src=${welcome.repo}-welcome`}
             >
               <FontAwesomeIcon icon={faHeart} />
