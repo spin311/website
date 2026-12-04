@@ -98,6 +98,7 @@ func CleanUninstall(form models.Uninstall) models.Uninstall {
 	form.Installed = cleanInstalled(form.Installed)
 	form.Contact = truncateRunes(form.Contact, MaxFieldRunes)
 	form.Message = truncateRunes(form.Message, MaxMessageRunes)
+	form.EditedAt = nil
 	return form
 }
 

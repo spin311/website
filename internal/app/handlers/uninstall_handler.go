@@ -16,9 +16,17 @@ import (
 
 const tooManyRequests = "Too many requests"
 
+// maxBodyBytes caps a write request's body; a larger body fails to decode and answers 400.
+const maxBodyBytes = 64 << 10
+
+func decodeBody(writer http.ResponseWriter, request *http.Request, into any) error {
+	request.Body = http.MaxBytesReader(writer, request.Body, maxBodyBytes)
+	return json.NewDecoder(request.Body).Decode(into)
+}
+
 // UninstallCreate godoc
 // @Summary Save an uninstall answer
-// @Description Stores the answer and returns its id and a one-time edit token. An identical answer within 10 seconds returns the stored row's id and token. Invalid version, browser, lang, installed and reason_code values are stored as empty strings.
+// @Description Stores the answer and returns its id and a one-time edit token. An answer without a reason_code that is identical to one stored within 10 seconds returns that row's id and token; an answer with a reason_code always gets a new row. Invalid version, browser, lang, installed and reason_code values are stored as empty strings.
 // @Tags extension
 // @Accept json
 // @Produce json
@@ -35,7 +43,7 @@ func UninstallCreate(limiter *services.RateLimiter, save func(models.Uninstall) 
 			return
 		}
 		var form models.Uninstall
-		if err := json.NewDecoder(request.Body).Decode(&form); err != nil {
+		if err := decodeBody(writer, request, &form); err != nil {
 			helpers.WriteErrorResponse(writer, err, http.StatusBadRequest)
 			return
 		}
@@ -79,7 +87,7 @@ func UninstallUpdate(limiter *services.RateLimiter, edit func(id int, e services
 			return
 		}
 		var body services.UninstallEdit
-		if err := json.NewDecoder(request.Body).Decode(&body); err != nil {
+		if err := decodeBody(writer, request, &body); err != nil {
 			helpers.WriteErrorResponse(writer, err, http.StatusBadRequest)
 			return
 		}
@@ -112,7 +120,7 @@ func UninstallOpenCreate(limiter *services.RateLimiter, save func(models.Uninsta
 			return
 		}
 		var open models.UninstallOpen
-		if err := json.NewDecoder(request.Body).Decode(&open); err != nil {
+		if err := decodeBody(writer, request, &open); err != nil {
 			helpers.WriteErrorResponse(writer, err, http.StatusBadRequest)
 			return
 		}

@@ -12,6 +12,11 @@ import (
 	"github.com/gorilla/mux"
 )
 
+// oversizedBody is a JSON body larger than maxBodyBytes.
+func oversizedBody(fields string) string {
+	return `{` + fields + `"reason":"` + strings.Repeat("a", maxBodyBytes+1) + `"}`
+}
+
 func freshLimiter() *services.RateLimiter { return services.NewRateLimiter(100, time.Second) }
 
 func exhaustedLimiter() *services.RateLimiter {
@@ -43,6 +48,7 @@ func TestUninstallCreate(t *testing.T) {
 		{"bad json", freshLimiter(), `{nope`, models.HttpError{}, 400, "", 0},
 		{"rate limited", exhaustedLimiter(), `{"extension_name":"E","reason":"r"}`, models.HttpError{}, 429, "", 0},
 		{"save fails", freshLimiter(), `{"extension_name":"E","reason":"r"}`, models.NewHttpError("boom", 500), 500, "", 1},
+		{"oversized body", freshLimiter(), oversizedBody(`"extension_name":"E",`), models.HttpError{}, 400, "", 0},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -87,6 +93,7 @@ func TestUninstallUpdate(t *testing.T) {
 		{"unknown id or wrong token", freshLimiter(), `{"token":"x","reason":"r"}`, models.NewHttpError("Not found", 404), 404, true},
 		{"edit window passed", freshLimiter(), `{"token":"tok","reason":"r"}`, models.NewHttpError("old", 410), 410, true},
 		{"bad json", freshLimiter(), `{`, models.HttpError{}, 400, false},
+		{"oversized body", freshLimiter(), oversizedBody(`"token":"tok",`), models.HttpError{}, 400, false},
 		{"rate limited", exhaustedLimiter(), `{"token":"tok","reason":"r"}`, models.HttpError{}, 429, false},
 	}
 	for _, tt := range tests {
@@ -133,6 +140,7 @@ func TestUninstallOpenCreate(t *testing.T) {
 		{"invalid version", freshLimiter(), `{"extension_name":"E","version":"1;drop"}`, 400, false},
 		{"empty extension", freshLimiter(), `{"version":"3.5.0"}`, 400, false},
 		{"bad json", freshLimiter(), `x`, 400, false},
+		{"oversized body", freshLimiter(), `{"extension_name":"E","version":"` + strings.Repeat("1", maxBodyBytes+1) + `"}`, 400, false},
 		{"rate limited", exhaustedLimiter(), `{"extension_name":"E","version":"3.5.0"}`, 429, false},
 	}
 	for _, tt := range tests {

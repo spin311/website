@@ -27,20 +27,26 @@ func IsDuplicateSubmission(existing, form models.Uninstall, now time.Time) bool 
 		now.Sub(existing.CreatedAt) < DuplicateWindow
 }
 
-// SaveUninstall stores the cleaned answer with a fresh edit token. An identical
-// answer stored within DuplicateWindow is returned instead of a new row.
+// ChecksDuplicate reports whether the double-submit rule applies to form. An
+// answer with a reason code comes from the v2 page, whose first tap is often
+// the same for two different people (no message, no contact, Firefox sends no
+// language), so it always gets its own row and edit token. Only an answer
+// without a code (the old page) is matched against a recent identical row.
+func ChecksDuplicate(form models.Uninstall) bool {
+	return form.ReasonCode == ""
+}
+
+// SaveUninstall stores the cleaned answer with a fresh edit token. An answer
+// without a reason code that is identical to one stored within DuplicateWindow
+// returns that row instead of a new one.
 func SaveUninstall(db *gorm.DB, form models.Uninstall) (models.Uninstall, models.HttpError) {
 	form = CleanUninstall(form)
-	var latest models.Uninstall
-	err := db.Where("extension_name = ? AND reason = ? AND reason_code = ? AND version = ? AND browser = ? AND lang = ? AND installed = ? AND contact = ? AND message = ?",
-		form.ExtensionName, form.Reason, form.ReasonCode, form.Version, form.Browser, form.Lang, form.Installed, form.Contact, form.Message).
-		Order("id DESC").First(&latest).Error
-	if err == nil {
-		if IsDuplicateSubmission(latest, form, time.Now()) {
+	if ChecksDuplicate(form) {
+		if latest, found, err := findRecentDuplicate(db, form); err != nil {
+			return models.Uninstall{}, models.NewHttpError(err.Error(), http.StatusInternalServerError)
+		} else if found {
 			return latest, models.NewEmptyHttpError()
 		}
-	} else if !errors.Is(err, gorm.ErrRecordNotFound) {
-		return models.Uninstall{}, models.NewHttpError(err.Error(), http.StatusInternalServerError)
 	}
 
 	token, err := NewEditToken()
@@ -52,6 +58,20 @@ func SaveUninstall(db *gorm.DB, form models.Uninstall) (models.Uninstall, models
 		return models.Uninstall{}, models.NewHttpError(err.Error(), http.StatusInternalServerError)
 	}
 	return form, models.NewEmptyHttpError()
+}
+
+func findRecentDuplicate(db *gorm.DB, form models.Uninstall) (models.Uninstall, bool, error) {
+	var latest models.Uninstall
+	err := db.Where("extension_name = ? AND reason = ? AND reason_code = ? AND version = ? AND browser = ? AND lang = ? AND installed = ? AND contact = ? AND message = ?",
+		form.ExtensionName, form.Reason, form.ReasonCode, form.Version, form.Browser, form.Lang, form.Installed, form.Contact, form.Message).
+		Order("id DESC").First(&latest).Error
+	if errors.Is(err, gorm.ErrRecordNotFound) {
+		return models.Uninstall{}, false, nil
+	}
+	if err != nil {
+		return models.Uninstall{}, false, err
+	}
+	return latest, IsDuplicateSubmission(latest, form, time.Now()), nil
 }
 
 // EditUninstall replaces reason, reason_code, message and contact of an answer

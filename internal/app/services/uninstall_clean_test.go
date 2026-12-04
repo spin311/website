@@ -87,6 +87,14 @@ func TestCleanUninstall(t *testing.T) {
 	})
 }
 
+func TestCleanUninstall_DropsEditedAt(t *testing.T) {
+	sent := time.Date(2026, 12, 4, 12, 0, 0, 0, time.UTC)
+	got := CleanUninstall(models.Uninstall{ExtensionName: "E", Reason: "r", EditedAt: &sent})
+	if got.EditedAt != nil {
+		t.Errorf("EditedAt = %v, want nil: a POST must not set it", got.EditedAt)
+	}
+}
+
 func TestCleanOpen(t *testing.T) {
 	tests := []struct {
 		name string

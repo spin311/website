@@ -58,3 +58,21 @@ func TestIsDuplicateSubmission_BuildDetails(t *testing.T) {
 		})
 	}
 }
+
+func TestChecksDuplicate(t *testing.T) {
+	tests := []struct {
+		name string
+		form models.Uninstall
+		want bool
+	}{
+		{"old page, no reason code", models.Uninstall{ExtensionName: "ext", Reason: "slow"}, true},
+		{"v2 first tap with a reason code", models.Uninstall{ExtensionName: "ext", Reason: "slow", ReasonCode: "other"}, false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if got := ChecksDuplicate(tt.form); got != tt.want {
+				t.Errorf("ChecksDuplicate() = %v, want %v", got, tt.want)
+			}
+		})
+	}
+}
