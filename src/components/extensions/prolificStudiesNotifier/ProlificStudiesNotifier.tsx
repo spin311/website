@@ -34,6 +34,11 @@ function ProlificStudiesNotifier() {
       extension={PROLIFIC_STUDIES_NOTIFIER}
       icon={{ src: `${IMAGES_URL}/prolific.webp`, alt: "" }}
       sections={sections}
+      welcome={{
+        group: GROUP,
+        stepKeys: numberedKeys("step", 4),
+        repo: "ProlificAutomaticStudies",
+      }}
     >
       <section id="about">
         <p className="ext-lead">{text.PROLIFIC.tagline}</p>

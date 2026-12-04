@@ -31,6 +31,11 @@ function MicrosoftAutomaticRewards() {
       extension={SEARCH_AUTOMATIC_REWARDS}
       icon={{ src, srcSet, alt: "" }}
       sections={sections}
+      welcome={{
+        group: GROUP,
+        stepKeys: numberedKeys("step", 4),
+        repo: "MicrosoftRewardsWebsite",
+      }}
     >
       <section id="about">
         <p className="ext-lead">{text.MICROSOFT.tagline}</p>

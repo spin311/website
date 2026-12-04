@@ -113,7 +113,8 @@
     "a3": "Not on Edge Add-ons, but Edge can install the Chrome version: open the Chrome Web Store link at the top of this page and allow extensions from other stores when Edge asks.",
     "download": "Download App",
     "test_title": "Search automatic rewards app",
-    "test_description": "Mobile app for automating Microsoft Rewards points generation. It opens Bing tabs inside the app."
+    "test_description": "Mobile app for automating Microsoft Rewards points generation. It opens Bing tabs inside the app.",
+    "welcome_support_text": "Donations keep it working when Bing changes."
   },
   "PROLIFIC": {
     "meta_title": "Prolific Studies Notifier: instant alerts for new Prolific studies",
@@ -150,7 +151,8 @@
     "q5": "Why are the reward filters in pounds?",
     "a5": "Most Prolific studies pay in pounds. Studies paid in dollars are converted at a fixed rate ($1 = £0.80), so filters can be slightly off for them.",
     "q6": "Is there a version for Microsoft Edge?",
-    "a6": "Not on Edge Add-ons yet, but Edge can install the Chrome version: open the Chrome Web Store link at the top of this page and allow extensions from other stores when Edge asks."
+    "a6": "Not on Edge Add-ons yet, but Edge can install the Chrome version: open the Chrome Web Store link at the top of this page and allow extensions from other stores when Edge asks.",
+    "welcome_support_text": "Donations keep it working when Prolific changes."
   },
   "EXTENSION": {
     "form_title": "Extension Uninstall Feedback",
@@ -175,7 +177,12 @@
     "privacy_title": "Privacy",
     "faq_title": "FAQ",
     "faq_bug": "Something stopped working, or missing a feature?",
-    "faq_bug_link": "Open an issue on GitHub"
+    "faq_bug_link": "Open an issue on GitHub",
+    "welcome_title": "{name} is installed",
+    "welcome_lead": "Check these steps and it runs by itself from now on.",
+    "welcome_support_title": "Free, no ads, made in my spare time",
+    "welcome_support_readme": "Donate once or monthly. From $5 a month, your name goes in the README.",
+    "welcome_full_page": "See everything it does"
   },
   "DONATE": {
     "lead": "My extensions are free and have no ads. I maintain them on my own, in my spare time, and they break whenever a site they rely on changes. Donations pay for the time it takes to fix them and add what people ask for.",
@@ -266,6 +273,7 @@
     "q7": "Is it really free?",
     "a7": "Yes. It has no ads, no paid tier and no premium features, and the code is open source. If it saves you money, you can support it below, but you never have to.",
     "q8": "Is there a version for Microsoft Edge?",
-    "a8": "Not on Edge Add-ons yet, but Edge can install the Chrome version: open the Chrome Web Store link at the top of this page and allow extensions from other stores when Edge asks."
+    "a8": "Not on Edge Add-ons yet, but Edge can install the Chrome version: open the Chrome Web Store link at the top of this page and allow extensions from other stores when Edge asks.",
+    "welcome_support_text": "Donations keep it working when stores change."
   }
 }

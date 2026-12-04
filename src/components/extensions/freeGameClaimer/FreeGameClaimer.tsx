@@ -37,6 +37,11 @@ function FreeGameClaimer() {
       extension={FREE_GAME_CLAIMER}
       icon={{ src: `${IMAGES_URL}/claimer.webp`, alt: "" }}
       sections={sections}
+      welcome={{
+        group: GROUP,
+        stepKeys: ["step2", "step3", "step4"],
+        repo: "epic-free-games-claim",
+      }}
     >
       <section id="about">
         <p className="ext-lead">{text.CLAIMER.tagline}</p>

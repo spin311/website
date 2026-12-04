@@ -43,8 +43,13 @@ export function canHydratePrerenderedHtml(
   pathname: string,
   search: string,
 ): boolean {
-  const langParam = new URLSearchParams(search).get("lang");
+  const params = new URLSearchParams(search);
+  const langParam = params.get("lang");
   if (isLanguage(langParam) && langParam !== Language.ENGLISH) {
+    return false;
+  }
+  // The welcome view replaces the page the HTML was prerendered for
+  if (params.get("welcome")) {
     return false;
   }
   if (readStoredLanguage() !== Language.ENGLISH || readStoredDarkMode()) {
