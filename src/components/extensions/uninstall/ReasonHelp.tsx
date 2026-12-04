@@ -77,7 +77,10 @@ function ReasonHelp({ code, info, version, browser }: ReasonHelpProps) {
     info !== null &&
     code === "not_needed" &&
     FGC_PITCH_PAGES.includes(info.page);
-  const intro = INTRO_KEY[code];
+  // "unclear" points at the extension's page; without a page there is nothing to point at.
+  const intro =
+    code === "unclear" && info === null ? undefined : INTRO_KEY[code];
+  // New tab, so Back never remounts the page (a second open would be counted and the form lost).
   const external = { target: "_blank", rel: "noopener noreferrer" };
 
   return (
@@ -86,19 +89,24 @@ function ReasonHelp({ code, info, version, browser }: ReasonHelpProps) {
       {showFaq && info && (
         <p>
           {u[faq.intro]}{" "}
-          <Link to={`${info.page}#faq`}>
+          <Link to={`${info.page}#faq`} {...external}>
             {text[FAQ_GROUP[info.page]][faq.question]}
           </Link>
         </p>
       )}
       {code === "unclear" && info && (
         <p>
-          <Link to={`${info.page}#setup`}>{u.setup_link}</Link>
+          <Link to={`${info.page}#setup`} {...external}>
+            {u.setup_link}
+          </Link>
         </p>
       )}
       {showFgc && (
         <p>
-          {u.help_fgc} <Link to={FREE_GAME_CLAIMER.page}>{u.fgc_link}</Link>
+          {u.help_fgc}{" "}
+          <Link to={FREE_GAME_CLAIMER.page} {...external}>
+            {u.fgc_link}
+          </Link>
         </p>
       )}
       {info && (REINSTALL.includes(code) || REPORT.includes(code)) && (

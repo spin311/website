@@ -19,6 +19,9 @@ import { useUninstallAnswer } from "./useUninstallAnswer";
 import "./uninstall.css";
 
 const GENERIC_NAME = "Extension";
+// The API cuts a message at 5000 characters and an email at 255.
+const MAX_MESSAGE_LENGTH = 5000;
+const MAX_CONTACT_LENGTH = 255;
 
 /**
  * The prerendered page has no query, so everything read from the URL is set after
@@ -133,6 +136,7 @@ function Uninstall() {
             <textarea
               id="body"
               rows={4}
+              maxLength={MAX_MESSAGE_LENGTH}
               value={answer.message}
               onChange={(event) => answer.setMessage(event.target.value)}
             />
@@ -140,6 +144,7 @@ function Uninstall() {
             <input
               type="text"
               id="contactInput"
+              maxLength={MAX_CONTACT_LENGTH}
               autoComplete="email"
               value={answer.contact}
               onChange={(event) => answer.setContact(event.target.value)}
@@ -182,7 +187,7 @@ function ReasonRow({
         type="button"
         className="uninstall-reason-btn"
         aria-pressed={isSelected}
-        disabled={isDisabled}
+        aria-disabled={isDisabled ? "true" : undefined}
         onClick={onSelect}
       >
         <span>{text.UNINSTALL[`r_${code}`]}</span>

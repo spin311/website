@@ -1,187 +1,188 @@
 /* Add this to your uninstall.css file */
 
 .center {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    min-height: 100vh;
-    max-width: 800px;
-    margin: 0 auto;
-    padding: 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 20px;
 }
 
 .uninstall-form {
-    width: 100%;
-    max-width: 600px;
-    background: var(--background-secondary-color);
-    padding: 2rem;
-    border-radius: 8px;
-    box-shadow: 0 0 15px var(--shadow-color);
+  width: 100%;
+  max-width: 600px;
+  background: var(--background-secondary-color);
+  padding: 2rem;
+  border-radius: 8px;
+  box-shadow: 0 0 15px var(--shadow-color);
 }
 
 /* Other form styles */
 .uninstall-form h2 {
-    text-align: center;
-    margin-bottom: 1.5rem;
+  text-align: center;
+  margin-bottom: 1.5rem;
 }
 
 .uninstall-form p {
-    text-align: center;
-    margin-bottom: 2rem;
-    color: var(--text-secondary-color);
+  text-align: center;
+  margin-bottom: 2rem;
+  color: var(--text-secondary-color);
 }
 
 .uninstall-form label {
-    display: block;
-    margin: 1.5rem 0 0.5rem;
+  display: block;
+  margin: 1.5rem 0 0.5rem;
 }
 
 .uninstall-form input[type="text"],
 .uninstall-form textarea {
-    width: 100%;
-    padding: 0.8rem;
-    border: 1px solid #ddd;
-    border-radius: 4px;
-    font-size: 1rem;
+  width: 100%;
+  padding: 0.8rem;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  font-size: 1rem;
 }
 
 .uninstall-form textarea {
-    resize: vertical;
-    min-height: 120px;
+  resize: vertical;
+  min-height: 120px;
 }
 
 .uninstall-form button {
-    display: block;
-    width: 100%;
-    padding: 0.8rem;
-    margin-top: 1.5rem;
-    background: var(--primary-color);
-    color: white;
-    border: none;
-    border-radius: 4px;
-    font-size: 1rem;
-    cursor: pointer;
-    transition: background 0.3s;
+  display: block;
+  width: 100%;
+  padding: 0.8rem;
+  margin-top: 1.5rem;
+  background: var(--primary-color);
+  color: white;
+  border: none;
+  border-radius: 4px;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: background 0.3s;
 }
 
 .uninstall-form button:disabled {
-    background: #cccccc;
-    cursor: not-allowed;
+  background: #cccccc;
+  cursor: not-allowed;
 }
 
 .uninstall-form#contact {
-    padding-top: 0;
+  padding-top: 0;
 }
 
-#body, #contactInput {
-    box-sizing: border-box;
+#body,
+#contactInput {
+  box-sizing: border-box;
 }
-
 
 .uninstall-reasons {
-    display: flex;
-    flex-direction: column;
-    gap: 0.6rem;
-    margin-bottom: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  margin-bottom: 1rem;
 }
 
 .uninstall-form .uninstall-reason-btn {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 1rem;
-    width: 100%;
-    min-height: 44px;
-    margin-top: 0;
-    padding: 0.7rem 1rem;
-    text-align: left;
-    background: var(--input-color);
-    color: var(--primary-color);
-    border: 1px solid var(--border-color);
-    border-radius: 6px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 0;
+  padding: 0.7rem 1rem;
+  text-align: left;
+  background: var(--input-color);
+  color: var(--primary-color);
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
 }
 
-.uninstall-form .uninstall-reason-btn:hover:not(:disabled) {
-    border-color: var(--active-color);
+.uninstall-form .uninstall-reason-btn:hover:not([aria-disabled="true"]) {
+  border-color: var(--active-color);
 }
 
 .uninstall-form .uninstall-reason-btn:focus-visible {
-    outline: 2px solid var(--active-color);
-    outline-offset: 2px;
+  outline: 2px solid var(--active-color);
+  outline-offset: 2px;
 }
 
 .uninstall-form .uninstall-reason-btn[aria-pressed="true"] {
-    border-color: var(--active-color);
-    border-width: 2px;
+  border-color: var(--active-color);
+  border-width: 2px;
 }
 
-.uninstall-form .uninstall-reason-btn:disabled {
-    background: var(--input-color);
-    color: var(--disabled-color);
+.uninstall-form .uninstall-reason-btn[aria-disabled="true"] {
+  cursor: not-allowed;
+  background: var(--input-color);
+  color: var(--disabled-color);
 }
 
 .uninstall-saved {
-    color: var(--active-color);
-    font-size: 0.9rem;
-    white-space: nowrap;
+  color: var(--active-color);
+  font-size: 0.9rem;
+  white-space: nowrap;
 }
 
 .uninstall-form .uninstall-help {
-    padding: 0.8rem 0.2rem 0.4rem;
+  padding: 0.8rem 0.2rem 0.4rem;
 }
 
 .uninstall-form .uninstall-help p {
-    text-align: left;
-    margin: 0 0 0.6rem;
+  text-align: left;
+  margin: 0 0 0.6rem;
 }
 
 .uninstall-form .uninstall-help a {
-    color: var(--active-color);
+  color: var(--active-color);
 }
 
 .uninstall-form .uninstall-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.4rem 1.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.5rem;
 }
 
 .uninstall-form .uninstall-status {
-    min-height: 1.4rem;
-    margin: 0.6rem 0 0;
-    text-align: left;
+  min-height: 1.4rem;
+  margin: 0.6rem 0 0;
+  text-align: left;
 }
 
 .uninstall-note {
-    display: block;
-    margin-top: 0.4rem;
-    color: var(--text-secondary-color);
+  display: block;
+  margin-top: 0.4rem;
+  color: var(--text-secondary-color);
 }
 
 /* The global .center is a full-height, centred column; the answer card grows with its content. */
 .uninstall-form.center {
-    height: auto;
-    justify-content: flex-start;
-    align-items: stretch;
-    margin-top: 2rem;
-    margin-bottom: 2rem;
-    min-height: 0;
+  height: auto;
+  justify-content: flex-start;
+  align-items: stretch;
+  margin-top: 2rem;
+  margin-bottom: 2rem;
+  min-height: 0;
 }
 
 .uninstall-form h1 {
-    text-align: center;
+  text-align: center;
 }
 
 .uninstall-form label {
-    color: var(--primary-color);
+  color: var(--primary-color);
 }
 
 .uninstall-form.center {
-    box-sizing: border-box;
+  box-sizing: border-box;
 }
 
 @media (max-width: 480px) {
-    .uninstall-form.center {
-        padding: 1rem;
-    }
+  .uninstall-form.center {
+    padding: 1rem;
+  }
 }
