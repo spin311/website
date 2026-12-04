@@ -40,3 +40,8 @@
 .welcome-view section:first-of-type {
     padding-top: 0;
 }
+
+.welcome-card .donate-button {
+    width: 100%;
+    box-sizing: border-box;
+}
