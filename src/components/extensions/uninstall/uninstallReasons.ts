@@ -113,11 +113,25 @@ export function storeUrl(info: ExtensionInfo, browser: string): string {
   return `${base.split("?")[0]}?utm_source=uninstall-page&utm_medium=reinstall`;
 }
 
+// Issue forms (.github/ISSUE_TEMPLATE/*.yml) that have a field for version and
+// environment details, by repo. The other two repos have no issue form (checked
+// 4 Dec), so they keep a plain `?body=` prefill.
+const ISSUE_FORMS: Record<string, { template: string; field: string }> = {
+  [FREE_GAME_CLAIMER.githubUrl]: {
+    template: "problem-report.yml",
+    field: "diagnostics",
+  },
+};
+
 export function issueUrl(
   info: ExtensionInfo,
   version: string,
   browser: string,
 ): string {
-  const body = `Version: ${version || "unknown"}\nBrowser: ${browser || "unknown"}\n\nWhat happened:\n`;
-  return `${info.githubUrl}/issues/new?body=${encodeURIComponent(body)}`;
+  const details = `Version: ${version || "unknown"}\nBrowser: ${browser || "unknown"}\n`;
+  const form = ISSUE_FORMS[info.githubUrl];
+  if (form) {
+    return `${info.githubUrl}/issues/new?template=${form.template}&${form.field}=${encodeURIComponent(details)}`;
+  }
+  return `${info.githubUrl}/issues/new?body=${encodeURIComponent(`${details}\nWhat happened:\n`)}`;
 }
