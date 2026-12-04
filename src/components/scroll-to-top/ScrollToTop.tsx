@@ -5,9 +5,10 @@ import { useEffect } from "react";
  * Opens each page at the top, or at the section its #hash names, e.g. the extension
  * popup's link to /free-game-claimer#whats-new. The browser's own jump to the hash is
  * undone when the app renders over the prerendered page, so it is repeated here.
+ * A changed query (?welcome=1, the "See everything" link, Back) counts as a new page.
  */
 function ScrollToTop() {
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
 
   useEffect(() => {
     // Read once per page: an in-page anchor click must keep its smooth scroll.
@@ -18,7 +19,7 @@ function ScrollToTop() {
       return;
     }
     window.scrollTo({ top: 0, left: 0, behavior: "instant" });
-  }, [pathname]);
+  }, [pathname, search]);
 
   return null;
 }

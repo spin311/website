@@ -1,18 +1,42 @@
-/* Welcome view shown to new users of an extension (?welcome=1). */
+/* Welcome view shown to new users of an extension (?welcome=1): one centred column
+   with a compact header, so the setup steps and the donate card fit on one screen. */
 
-.welcome-card {
-    padding: 1.5rem;
-    border-radius: 12px;
-    border-top: 4px solid var(--donate-sponsor);
-    background: var(--background-card-color);
-    box-shadow: 0 2px 10px var(--shadow-color);
+.welcome-app {
+    display: block;
 }
 
-.welcome-card h3 {
-    margin: 0 0 0.75rem;
-    font-size: 1.25rem;
+.welcome-view {
+    max-width: 760px;
+    margin: 0 auto;
+    padding-inline: 1.25rem;
 }
 
-.welcome-card p {
-    line-height: 1.6;
+.welcome-view .App-header {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    margin: 0;
+    padding-block: 1.25rem 0.5rem;
+}
+
+.welcome-view .App-header h1.md-text {
+    margin: 0;
+    font-size: 1.75rem !important;
+}
+
+.welcome-view .profile-picture {
+    order: -1;
+    width: 64px;
+    height: 64px;
+    margin: 0;
+    flex-shrink: 0;
+}
+
+.welcome-view section {
+    padding-block: 1rem 1.25rem;
+}
+
+.welcome-view section:first-of-type {
+    padding-top: 0;
 }

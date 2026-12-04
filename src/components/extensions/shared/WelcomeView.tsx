@@ -1,6 +1,6 @@
 import "../donate/Donate.css";
 import "./WelcomeView.css";
-import React, { useEffect } from "react";
+import React from "react";
 import { Link } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faHeart } from "@fortawesome/free-solid-svg-icons";
@@ -30,13 +30,8 @@ type WelcomeViewProps = {
 function WelcomeView({ extension, icon, welcome }: WelcomeViewProps) {
   const { text } = useLanguage();
 
-  // The prerendered page may have been scrolled by a #hash before this view replaced it.
-  useEffect(() => {
-    window.scrollTo(0, 0);
-  }, []);
-
   return (
-    <div className="App">
+    <div className="App welcome-app">
       <div className="Content extension-page welcome-view">
         <Header
           title={{ text: extension.name, class: "md-text" }}
@@ -56,7 +51,7 @@ function WelcomeView({ extension, icon, welcome }: WelcomeViewProps) {
           />
         </section>
         <section className="welcome-support">
-          <div className="welcome-card">
+          <div className="welcome-card donate-card donate-sponsors">
             <h3>{text.EXTENSION.welcome_support_title}</h3>
             <p>{text[welcome.group].welcome_support_text}</p>
             <p>{text.EXTENSION.welcome_support_readme}</p>
