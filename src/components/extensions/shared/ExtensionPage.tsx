@@ -20,7 +20,7 @@ import Header from "../../header/Header";
 import Contact from "../../footer/contact/Contact";
 import Footer from "../../footer/Footer";
 import Donate from "../donate/Donate";
-import { ExtensionInfo } from "../extensionInfo";
+import { ExtensionInfo, extensionDonateSource } from "../extensionInfo";
 import WelcomeView, { WelcomeConfig } from "./WelcomeView";
 
 type ExtensionPageProps = {
@@ -114,7 +114,7 @@ function ExtensionPage({
             image={icon}
           />
           {children}
-          <Donate />
+          <Donate source={extensionDonateSource(extension)} />
           <Contact />
           <Footer />
         </div>

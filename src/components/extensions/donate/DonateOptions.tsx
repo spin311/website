@@ -4,38 +4,52 @@ import { faHeart } from "@fortawesome/free-solid-svg-icons";
 import { faPaypal } from "@fortawesome/free-brands-svg-icons/faPaypal";
 
 import { useLanguage } from "../../../context/LanguageContext";
-import { GITHUB_SPONSORS_URL, KOFI_URL, PAYPAL_URL } from "../extensionInfo";
+import { githubSponsorsUrl, KOFI_URL, PAYPAL_URL } from "../extensionInfo";
 import Bitcoin from "./bitcoin/Bitcoin";
 
 // Mirrors the monthly tiers on github.com/sponsors/spin311: update both together.
 const TIER_KEYS = ["tier1", "tier2", "tier3"];
 
-/** GitHub Sponsors first (recurring support), then one-time options. */
-function DonateOptions() {
+/** Monthly card (PayPal, then GitHub Sponsors) next to the one-time card. */
+function DonateOptions({ source }: { source: string }) {
   const { text, formatHtml } = useLanguage();
   return (
     <div className="donate-options">
       <div className="donate-card donate-sponsors">
         <h3>
           <FontAwesomeIcon icon={faHeart} className="donate-heart" />
-          {text.DONATE.sponsors_title}
+          {text.DONATE.monthly_title}
         </h3>
-        <p>{text.DONATE.sponsors_text}</p>
-        <ul className="donate-tiers">
-          {TIER_KEYS.map((key) => (
-            <li key={key}>{formatHtml(text.DONATE[key])}</li>
-          ))}
-        </ul>
+        <p>{text.DONATE.monthly_text}</p>
         <a
-          className="donate-button donate-button-sponsor"
-          href={GITHUB_SPONSORS_URL}
+          className="donate-button donate-button-full"
+          href={PAYPAL_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <FontAwesomeIcon icon={faPaypal} className="donate-paypal-icon" />
+          {text.DONATE.paypal_monthly}
+        </a>
+        <p className="donate-small">{text.DONATE.paypal_monthly_note}</p>
+        <a
+          className="donate-button donate-button-full donate-button-sponsor"
+          href={githubSponsorsUrl(source)}
           target="_blank"
           rel="noopener noreferrer"
         >
           <FontAwesomeIcon icon={faHeart} />
           {text.DONATE.sponsors_button}
         </a>
-        <p className="donate-small">{text.DONATE.sponsors_other}</p>
+        <p className="donate-small">{text.DONATE.github_note}</p>
+        <h4 className="donate-perks-title">{text.DONATE.perks_title}</h4>
+        <ul className="donate-tiers">
+          {TIER_KEYS.map((key) => (
+            <li key={key}>{formatHtml(text.DONATE[key])}</li>
+          ))}
+        </ul>
+        <p className="donate-small">
+          {formatHtml(text.DONATE.paypal_name_note)}
+        </p>
       </div>
 
       <div className="donate-card">
@@ -66,7 +80,6 @@ function DonateOptions() {
             {text.DONATE.kofi}
           </a>
         </div>
-        <p className="donate-small">{text.DONATE.once_text}</p>
         <Bitcoin />
       </div>
     </div>

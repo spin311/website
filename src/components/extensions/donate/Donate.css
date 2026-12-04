@@ -12,6 +12,13 @@
     display: grid;
     gap: 1.25rem;
     margin-top: 1.5rem;
+    align-items: start;
+}
+
+@media screen and (min-width: 900px) {
+    .donate-options {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
 }
 
 .donate-card {
@@ -41,10 +48,15 @@
     color: #db61a2;
 }
 
+.donate-perks-title {
+    margin: 1.25rem 0 0;
+    font-size: 1rem;
+}
+
 .donate-tiers {
     display: grid;
     gap: 0.5rem;
-    margin: 1rem 0 1.25rem;
+    margin: 0.75rem 0 0;
     padding: 0;
     list-style: none;
 }
@@ -88,9 +100,13 @@
     outline-offset: 2px;
 }
 
-.donate-button-sponsor {
+.donate-button-full {
     width: 100%;
     box-sizing: border-box;
+    text-align: center;
+}
+
+.donate-button-sponsor {
     border-color: var(--donate-sponsor);
     background: var(--donate-sponsor);
     color: white;
@@ -118,6 +134,15 @@
 .donate-kofi-icon {
     width: 20px;
     height: 20px;
+}
+
+.donate-small + .donate-button {
+    margin-top: 1.25rem;
+}
+
+.donate-small a {
+    text-decoration: underline;
+    text-underline-offset: 2px;
 }
 
 .donate-small {

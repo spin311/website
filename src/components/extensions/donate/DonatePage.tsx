@@ -1,5 +1,5 @@
 import "./Donate.css";
-import React from "react";
+import React, { useEffect, useState } from "react";
 import RouteMeta from "../../../seo/RouteMeta";
 import { Link, useSearchParams } from "react-router-dom";
 
@@ -10,10 +10,12 @@ import BackArrow from "../../back-arrow/BackArrow";
 import { formatUsers } from "../shared/ExtensionFacts";
 import TranslatedList, { numberedKeys } from "../shared/TranslatedList";
 import {
+  DEFAULT_DONATE_SOURCE,
   ExtensionInfo,
   FREE_GAME_CLAIMER,
   PROLIFIC_STUDIES_NOTIFIER,
   SEARCH_AUTOMATIC_REWARDS,
+  sanitizeDonateSource,
 } from "../extensionInfo";
 import DonateOptions from "./DonateOptions";
 
@@ -31,6 +33,15 @@ function DonatePage() {
   // index.tsx skips hydration when it is set (canHydratePrerenderedHtml): no mismatch.
   const [searchParams] = useSearchParams();
   const showThanks = Boolean(searchParams.get("thanks"));
+  // Read after mount so the hydrated HTML matches the prerender (which has no query string).
+  const [source, setSource] = useState(DEFAULT_DONATE_SOURCE);
+  useEffect(() => {
+    setSource(
+      sanitizeDonateSource(
+        new URLSearchParams(window.location.search).get("src"),
+      ),
+    );
+  }, []);
   const projects: SupportedProject[] = [
     {
       extension: SEARCH_AUTOMATIC_REWARDS,
@@ -113,7 +124,7 @@ function DonatePage() {
         <p>{text.DONATE.why_text}</p>
 
         <h2>{text.DONATE.options_title}</h2>
-        <DonateOptions />
+        <DonateOptions source={source} />
 
         <h2>{text.DONATE.help_title}</h2>
         <TranslatedList group="DONATE" keys={numberedKeys("help", 3)} />

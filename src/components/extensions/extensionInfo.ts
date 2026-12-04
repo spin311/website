@@ -43,8 +43,26 @@ export const PROLIFIC_STUDIES_NOTIFIER: ExtensionInfo = {
   fallbackUsers: 7000,
 };
 
-export const GITHUB_SPONSORS_URL =
-  "https://github.com/sponsors/spin311?metadata_source=website-donate";
+export const DEFAULT_DONATE_SOURCE = "website-donate";
+const DONATE_SOURCE_PATTERN = /^[A-Za-z0-9-]{1,60}$/;
+
+/** Returns the page's `src` tag when it is a short slug, else the default. */
+export function sanitizeDonateSource(raw: string | null): string {
+  return raw !== null && DONATE_SOURCE_PATTERN.test(raw)
+    ? raw
+    : DEFAULT_DONATE_SOURCE;
+}
+
+/** GitHub Sponsors link carrying the attribution tag. */
+export function githubSponsorsUrl(source: string): string {
+  return `https://github.com/sponsors/spin311?metadata_source=${encodeURIComponent(source)}`;
+}
+
+/** Attribution tag for an extension page's donate section, e.g. `epic-free-games-claim-page`. */
+export function extensionDonateSource(extension: ExtensionInfo): string {
+  const repo = extension.githubUrl.split("/").filter(Boolean).pop();
+  return `${repo}-page`;
+}
 export const PAYPAL_URL =
   "https://www.paypal.com/donate/?hosted_button_id=4WXEWMN3QGLGY";
 export const KOFI_URL = "https://ko-fi.com/N4N31FBSAV";
