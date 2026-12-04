@@ -113,7 +113,8 @@
     "a3": "V trgovini Edge Add-ons je ni, a Edge lahko namesti različico za Chrome: odprite povezavo do Chrome Web Store na vrhu strani in dovolite razširitve iz drugih trgovin, ko vas Edge vpraša.",
     "download": "Prenesi aplikacijo",
     "test_title": "Search automatic rewards aplikacija",
-    "test_description": "Mobilna aplikacija za avtomatizacijo točk Microsoft Rewards točk. V aplikaciji odpre Bing zavihke."
+    "test_description": "Mobilna aplikacija za avtomatizacijo točk Microsoft Rewards točk. V aplikaciji odpre Bing zavihke.",
+    "welcome_support_text": "Donacije omogočajo, da deluje tudi, ko Bing kaj spremeni."
   },
   "PROLIFIC": {
     "meta_title": "Prolific Studies Notifier: takojšnja obvestila o novih študijah na Prolificu",
@@ -150,7 +151,8 @@
     "q5": "Zakaj so filtri plačila v funtih?",
     "a5": "Večina študij na Prolificu plačuje v funtih. Študije v dolarjih pretvori po fiksnem tečaju (1 $ = 0,80 £), zato so lahko filtri pri njih nekoliko nenatančni.",
     "q6": "Ali obstaja različica za Microsoft Edge?",
-    "a6": "V trgovini Edge Add-ons je še ni, a Edge lahko namesti različico za Chrome: odprite povezavo do Chrome Web Store na vrhu strani in dovolite razširitve iz drugih trgovin, ko vas Edge vpraša."
+    "a6": "V trgovini Edge Add-ons je še ni, a Edge lahko namesti različico za Chrome: odprite povezavo do Chrome Web Store na vrhu strani in dovolite razširitve iz drugih trgovin, ko vas Edge vpraša.",
+    "welcome_support_text": "Donacije omogočajo, da deluje tudi, ko Prolific kaj spremeni."
   },
   "EXTENSION": {
     "form_title": "Povratne informacije o odstranitvi razširitve",
@@ -175,7 +177,12 @@
     "privacy_title": "Zasebnost",
     "faq_title": "Pogosta vprašanja",
     "faq_bug": "Je kaj prenehalo delovati ali pogrešate funkcijo?",
-    "faq_bug_link": "Odprite zahtevek na GitHubu"
+    "faq_bug_link": "Odprite zahtevek na GitHubu",
+    "welcome_title": "Razširitev {name} je nameščena",
+    "welcome_lead": "Preverite te korake, potem deluje sama.",
+    "welcome_support_title": "Brezplačno, brez oglasov, narejeno v prostem času",
+    "welcome_support_readme": "Donirate lahko enkrat ali mesečno. Od 5 $ na mesec je vaše ime v README.",
+    "welcome_full_page": "Poglejte vse, kar zna"
   },
   "DONATE": {
     "lead": "Moje razširitve so brezplačne in brez oglasov. Vzdržujem jih sam, v prostem času, pokvarijo pa se vsakič, ko se spremeni stran, na katero se zanašajo. Donacije pokrijejo čas, ki ga porabim za popravke in za funkcije, ki si jih uporabniki želijo.",
@@ -266,6 +273,7 @@
     "q7": "Je res brezplačna?",
     "a7": "Da. Nima oglasov, plačljive različice ali premium funkcij, koda pa je odprta. Če vam prihrani denar, jo lahko podprete spodaj, vendar vam ni treba.",
     "q8": "Ali obstaja različica za Microsoft Edge?",
-    "a8": "V trgovini Edge Add-ons je še ni, a Edge lahko namesti različico za Chrome: odprite povezavo do Chrome Web Store na vrhu strani in dovolite razširitve iz drugih trgovin, ko vas Edge vpraša."
+    "a8": "V trgovini Edge Add-ons je še ni, a Edge lahko namesti različico za Chrome: odprite povezavo do Chrome Web Store na vrhu strani in dovolite razširitve iz drugih trgovin, ko vas Edge vpraša.",
+    "welcome_support_text": "Donacije omogočajo, da deluje tudi, ko trgovine kaj spremenijo."
   }
 }

@@ -1,6 +1,6 @@
 import "./ExtensionPage.css";
 import React, { ReactNode } from "react";
-import { Link as RouterLink } from "react-router-dom";
+import { Link as RouterLink, useSearchParams } from "react-router-dom";
 import parse, { domToReact, Element } from "html-react-parser";
 import {
   faAddressBook,
@@ -21,12 +21,15 @@ import Contact from "../../footer/contact/Contact";
 import Footer from "../../footer/Footer";
 import Donate from "../donate/Donate";
 import { ExtensionInfo } from "../extensionInfo";
+import WelcomeView, { WelcomeConfig } from "./WelcomeView";
 
 type ExtensionPageProps = {
   extension: ExtensionInfo;
   icon: { src: string; srcSet?: string; alt: string };
   /** Sidebar entries for the page's own sections, between Home and Donate. */
   sections: Section[];
+  /** What the install-time view (?welcome=1) shows. */
+  welcome: WelcomeConfig;
   children: ReactNode;
 };
 
@@ -35,9 +38,11 @@ function ExtensionPage({
   extension,
   icon,
   sections,
+  welcome,
   children,
 }: ExtensionPageProps) {
   const { text } = useLanguage();
+  const [searchParams] = useSearchParams();
   const navSections: Section[] = [
     {
       id: "back",
@@ -74,6 +79,16 @@ function ExtensionPage({
       internal: false,
     },
   ];
+
+  // Any non-empty value counts; the extensions send welcome=1 on install.
+  if (searchParams.get("welcome")) {
+    return (
+      <>
+        <RouteMeta path={extension.page} />
+        <WelcomeView extension={extension} icon={icon} welcome={welcome} />
+      </>
+    );
+  }
 
   return (
     <>
