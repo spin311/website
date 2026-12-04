@@ -93,6 +93,7 @@ function ProlificStudiesNotifier() {
       <section id="privacy">
         <h2>{text.EXTENSION.privacy_title}</h2>
         <TranslatedList group={GROUP} keys={numberedKeys("privacy", 4)} />
+        <p>{text.EXTENSION.privacy_uninstall}</p>
       </section>
 
       <section id="faq">
