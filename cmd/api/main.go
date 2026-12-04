@@ -37,6 +37,7 @@ func main() {
 	r.HandleFunc("/sendEmail", handlers.SendEmail(userRateLimiter, emailService)).Methods(http.MethodPost, http.MethodOptions)
 	r.HandleFunc("/extension", handlers.GetExtension).Methods(http.MethodGet)
 	r.HandleFunc("/uninstall", handlers.Uninstall).Methods(http.MethodPost, http.MethodOptions)
+	r.HandleFunc("/uninstall/export", handlers.UninstallExportFromEnv()).Methods(http.MethodGet)
 
 	// Swagger UI
 	r.PathPrefix("/swagger/").Handler(httpSwagger.WrapHandler)
