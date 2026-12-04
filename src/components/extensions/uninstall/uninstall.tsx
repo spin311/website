@@ -120,6 +120,7 @@ function Uninstall() {
         </div>
         <p className="uninstall-status" role="status" aria-live="polite">
           {answer.status === "error" ? u.error : ""}
+          {answer.status === "saved" ? u.saved : ""}
         </p>
         {answer.selected && (
           <form
@@ -185,7 +186,7 @@ function ReasonRow({
         onClick={onSelect}
       >
         <span>{text.UNINSTALL[`r_${code}`]}</span>
-        <span className="uninstall-saved" role="status" aria-live="polite">
+        <span className="uninstall-saved" aria-hidden="true">
           {isSelected && !hasError ? text.UNINSTALL.saved : ""}
         </span>
       </button>
