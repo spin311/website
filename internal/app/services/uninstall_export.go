@@ -20,13 +20,33 @@ const (
 // UninstallExport is the read-only shape of an uninstall row for the export
 // endpoint. The model hides id and created_at from JSON, so it can't be reused.
 type UninstallExport struct {
+	ID            int        `json:"id"`
+	ExtensionName string     `json:"extension_name"`
+	Reason        string     `json:"reason"`
+	ReasonCode    string     `json:"reason_code"`
+	Version       string     `json:"version"`
+	Browser       string     `json:"browser"`
+	Lang          string     `json:"lang"`
+	Installed     string     `json:"installed"`
+	Contact       string     `json:"contact"`
+	Message       string     `json:"message"`
+	CreatedAt     time.Time  `json:"created_at"`
+	EditedAt      *time.Time `json:"edited_at"`
+}
+
+// UninstallOpenExport is the read-only shape of an uninstall page open.
+type UninstallOpenExport struct {
 	ID            int       `json:"id"`
 	ExtensionName string    `json:"extension_name"`
-	Reason        string    `json:"reason"`
-	Contact       string    `json:"contact"`
-	Message       string    `json:"message"`
+	Version       string    `json:"version"`
+	Browser       string    `json:"browser"`
+	Lang          string    `json:"lang"`
+	Installed     string    `json:"installed"`
 	CreatedAt     time.Time `json:"created_at"`
 }
+
+// UninstallOpenLister returns up to limit opens with id > afterID, ordered by id.
+type UninstallOpenLister func(afterID, limit int) ([]UninstallOpenExport, error)
 
 // UninstallLister returns up to limit rows with id > afterID, ordered by id.
 type UninstallLister func(afterID, limit int) ([]UninstallExport, error)
@@ -76,8 +96,46 @@ func NewUninstallLister(db *gorm.DB) UninstallLister {
 				ID:            r.ID,
 				ExtensionName: r.ExtensionName,
 				Reason:        r.Reason,
+				ReasonCode:    r.ReasonCode,
+				Version:       r.Version,
+				Browser:       r.Browser,
+				Lang:          r.Lang,
+				Installed:     r.Installed,
 				Contact:       r.Contact,
 				Message:       r.Message,
+				CreatedAt:     r.CreatedAt.UTC(),
+				EditedAt:      utcOrNil(r.EditedAt),
+			})
+		}
+		return out, nil
+	}
+}
+
+func utcOrNil(t *time.Time) *time.Time {
+	if t == nil {
+		return nil
+	}
+	u := t.UTC()
+	return &u
+}
+
+// NewUninstallOpenLister reads opens from the database.
+func NewUninstallOpenLister(db *gorm.DB) UninstallOpenLister {
+	return func(afterID, limit int) ([]UninstallOpenExport, error) {
+		var rows []models.UninstallOpen
+		err := db.Where("id > ?", afterID).Order("id ASC").Limit(limit).Find(&rows).Error
+		if err != nil {
+			return nil, err
+		}
+		out := make([]UninstallOpenExport, 0, len(rows))
+		for _, r := range rows {
+			out = append(out, UninstallOpenExport{
+				ID:            r.ID,
+				ExtensionName: r.ExtensionName,
+				Version:       r.Version,
+				Browser:       r.Browser,
+				Lang:          r.Lang,
+				Installed:     r.Installed,
 				CreatedAt:     r.CreatedAt.UTC(),
 			})
 		}
