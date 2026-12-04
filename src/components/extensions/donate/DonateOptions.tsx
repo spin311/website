@@ -16,6 +16,7 @@ type DonateLinkProps = {
   href: string;
   /** The filled pink style, kept for GitHub Sponsors: the option I prefer. */
   isPreferred?: boolean;
+  /** Space-separated ids; each card passes its heading, so the two "GitHub Sponsors" links differ. */
   describedBy?: string;
   children: ReactNode;
 };
@@ -46,20 +47,28 @@ function DonateLink({
 /** Monthly card: GitHub Sponsors first, then PayPal. */
 function MonthlyCard({ source }: { source: string }) {
   const { text } = useLanguage();
+  const headingId = useId();
   const paypalNoteId = useId();
   return (
     <div className="donate-card donate-sponsors">
-      <h3>
+      <h3 id={headingId}>
         <FontAwesomeIcon icon={faHeart} className="donate-heart" />
         {text.DONATE.monthly_title}
       </h3>
       <p>{text.DONATE.monthly_text}</p>
       <div className="donate-buttons">
-        <DonateLink href={githubSponsorsUrl(source)} isPreferred>
+        <DonateLink
+          href={githubSponsorsUrl(source)}
+          isPreferred
+          describedBy={headingId}
+        >
           <FontAwesomeIcon icon={faGithub} />
           {text.DONATE.sponsors_button}
         </DonateLink>
-        <DonateLink href={PAYPAL_URL} describedBy={paypalNoteId}>
+        <DonateLink
+          href={PAYPAL_URL}
+          describedBy={`${headingId} ${paypalNoteId}`}
+        >
           <FontAwesomeIcon icon={faPaypal} className="donate-paypal-icon" />
           {text.DONATE.paypal}
         </DonateLink>
@@ -74,20 +83,25 @@ function MonthlyCard({ source }: { source: string }) {
 /** One-time card: GitHub Sponsors first, then PayPal, Ko-fi and Bitcoin. */
 function OnceCard({ source }: { source: string }) {
   const { text } = useLanguage();
+  const headingId = useId();
   return (
     <div className="donate-card">
-      <h3>{text.DONATE.once_title}</h3>
+      <h3 id={headingId}>{text.DONATE.once_title}</h3>
       <p>{text.DONATE.once_text}</p>
       <div className="donate-buttons">
-        <DonateLink href={githubSponsorsUrl(source, "one-time")} isPreferred>
+        <DonateLink
+          href={githubSponsorsUrl(source, "one-time")}
+          isPreferred
+          describedBy={headingId}
+        >
           <FontAwesomeIcon icon={faGithub} />
           {text.DONATE.sponsors_button}
         </DonateLink>
-        <DonateLink href={PAYPAL_URL}>
+        <DonateLink href={PAYPAL_URL} describedBy={headingId}>
           <FontAwesomeIcon icon={faPaypal} className="donate-paypal-icon" />
           {text.DONATE.paypal}
         </DonateLink>
-        <DonateLink href={KOFI_URL}>
+        <DonateLink href={KOFI_URL} describedBy={headingId}>
           <img
             className="donate-kofi-icon"
             src={`${import.meta.env.PUBLIC_URL ?? ""}/assets/svgs/ko-fi.svg`}
@@ -114,7 +128,7 @@ function Perks() {
           <li key={key}>
             <span className="donate-tier-price">
               {text.DONATE[`${key}_price`]}
-            </span>
+            </span>{" "}
             {text.DONATE[key]}
           </li>
         ))}
