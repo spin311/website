@@ -1,7 +1,7 @@
 import { useCallback, useRef, useState } from "react";
 
 import { UninstallOpenBody } from "../../../types/ComponentTypes";
-import { AnswerHandle, postAnswer, putAnswer } from "./uninstallApi";
+import { AnswerHandle, ApiError, postAnswer, putAnswer } from "./uninstallApi";
 import { ReasonCode, STORED_REASON } from "./uninstallReasons";
 
 type Handle = AnswerHandle | "legacy" | null;
@@ -9,6 +9,9 @@ export type AnswerStatus = "idle" | "saved" | "sent" | "error";
 
 /** What was last sent to the API, so Send knows whether anything changed. */
 type Sent = { message: string; contact: string };
+
+/** The API answers these when an answer can no longer be edited. */
+const EXPIRED_STATUSES = [404, 410];
 
 const NOTHING_SENT: Sent = { message: "", contact: "" };
 
@@ -56,14 +59,30 @@ export function useUninstallAnswer(base: UninstallOpenBody) {
     message: text.message,
   });
 
-  const edit = (h: AnswerHandle, code: ReasonCode, text: Sent) =>
-    putAnswer(h, {
-      token: h.token,
-      reason: STORED_REASON[code],
-      reason_code: code,
-      message: text.message,
-      contact: text.contact,
-    });
+  /**
+   * Edits the saved answer. The API refuses an edit after an hour (410) or when it
+   * no longer knows the answer (404); then the current answer is posted as a new row
+   * and its id and token replace the old ones, as in the legacy path.
+   */
+  const edit = async (h: AnswerHandle, code: ReasonCode, text: Sent) => {
+    try {
+      await putAnswer(h, {
+        token: h.token,
+        reason: STORED_REASON[code],
+        reason_code: code,
+        message: text.message,
+        contact: text.contact,
+      });
+    } catch (error) {
+      if (
+        !(error instanceof ApiError) ||
+        !EXPIRED_STATUSES.includes(error.status)
+      ) {
+        throw error;
+      }
+      setHandle(await postAnswer(fullBody(code, text)));
+    }
+  };
 
   const selectReason = (code: ReasonCode) =>
     run(async () => {

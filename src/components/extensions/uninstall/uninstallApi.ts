@@ -6,6 +6,17 @@ import {
 
 export type AnswerHandle = { id: number; token: string };
 
+/** A failed request, with the HTTP status so callers can tell an expired answer (404, 410) from other failures. */
+export class ApiError extends Error {
+  readonly status: number;
+
+  constructor(message: string, status: number) {
+    super(message);
+    this.name = "ApiError";
+    this.status = status;
+  }
+}
+
 const apiHost = () => import.meta.env.VITE_API_HOST ?? "";
 
 async function send(
@@ -19,7 +30,10 @@ async function send(
     body: JSON.stringify(body),
   });
   if (!response.ok) {
-    throw new Error(`${method} ${path} answered ${response.status}`);
+    throw new ApiError(
+      `${method} ${path} answered ${response.status}`,
+      response.status,
+    );
   }
   return response;
 }
