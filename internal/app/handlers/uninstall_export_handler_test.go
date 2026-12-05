@@ -71,7 +71,8 @@ func TestUninstallExport_EmptyResultIsEmptyArray(t *testing.T) {
 func TestUninstallExport_PassesParamsAndShapesRows(t *testing.T) {
 	var calls []listCall
 	rows := []services.UninstallExport{{
-		ID: 7, ExtensionName: "ext", Reason: "slow", Contact: "c", Message: "m",
+		ID: 7, ExtensionName: "ext", Reason: "slow", ReasonCode: "performance", Version: "3.5.0", Browser: "chrome",
+		Lang: "sl", Installed: "2026-11-01", Contact: "c", Message: "m",
 		CreatedAt: time.Date(2026, 12, 4, 10, 30, 0, 0, time.UTC),
 	}}
 	rec := doExport(UninstallExport("t", fakeLister(rows, nil, &calls)), "/uninstall/export?after_id=6&limit=10", "t")
@@ -85,14 +86,77 @@ func TestUninstallExport_PassesParamsAndShapesRows(t *testing.T) {
 	if err := json.Unmarshal(rec.Body.Bytes(), &got); err != nil {
 		t.Fatal(err)
 	}
-	want := map[string]any{"id": float64(7), "extension_name": "ext", "reason": "slow", "contact": "c", "message": "m", "created_at": "2026-12-04T10:30:00Z"}
+	want := map[string]any{"id": float64(7), "extension_name": "ext", "reason": "slow", "reason_code": "performance",
+		"version": "3.5.0", "browser": "chrome", "lang": "sl", "installed": "2026-11-01",
+		"contact": "c", "message": "m", "created_at": "2026-12-04T10:30:00Z", "edited_at": nil}
 	if len(got) != 1 || len(got[0]) != len(want) {
 		t.Fatalf("got %v", got)
 	}
 	for k, v := range want {
-		if got[0][k] != v {
-			t.Errorf("%s = %v, want %v", k, got[0][k], v)
+		if got, ok := got[0][k]; !ok || got != v {
+			t.Errorf("%s = %v (present %v), want %v", k, got, ok, v)
 		}
+	}
+	if _, ok := got[0]["edit_token"]; ok {
+		t.Error("export has an edit_token key")
+	}
+}
+
+func TestUninstallExport_EditedAtIsRFC3339(t *testing.T) {
+	edited := time.Date(2026, 12, 4, 11, 0, 0, 0, time.UTC)
+	rec := doExport(UninstallExport("t", fakeLister([]services.UninstallExport{{ID: 1, EditedAt: &edited}}, nil, nil)), "/uninstall/export", "t")
+	var got []map[string]any
+	if err := json.Unmarshal(rec.Body.Bytes(), &got); err != nil {
+		t.Fatal(err)
+	}
+	if got[0]["edited_at"] != "2026-12-04T11:00:00Z" {
+		t.Errorf("edited_at = %v", got[0]["edited_at"])
+	}
+}
+
+func fakeOpensLister(rows []services.UninstallOpenExport) services.UninstallOpenLister {
+	return func(afterID, limit int) ([]services.UninstallOpenExport, error) { return rows, nil }
+}
+
+func TestUninstallOpensExport(t *testing.T) {
+	rows := []services.UninstallOpenExport{{
+		ID: 3, ExtensionName: "ext", Version: "3.5.0", Browser: "edge", Lang: "en", Installed: "2026-11-01",
+		CreatedAt: time.Date(2026, 12, 4, 10, 30, 0, 0, time.UTC),
+	}}
+	tests := []struct {
+		name       string
+		configured string
+		token      string
+		want       int
+	}{
+		{"disabled without a configured token", "", "x", http.StatusServiceUnavailable},
+		{"wrong token", "s3cret", "nope", http.StatusUnauthorized},
+		{"ok", "s3cret", "s3cret", http.StatusOK},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			rec := doExport(UninstallOpensExport(tt.configured, fakeOpensLister(rows)), "/uninstall/opens/export", tt.token)
+			if rec.Code != tt.want {
+				t.Fatalf("status = %d, want %d", rec.Code, tt.want)
+			}
+			if tt.want != http.StatusOK {
+				return
+			}
+			var got []map[string]any
+			if err := json.Unmarshal(rec.Body.Bytes(), &got); err != nil {
+				t.Fatal(err)
+			}
+			want := map[string]any{"id": float64(3), "extension_name": "ext", "version": "3.5.0", "browser": "edge",
+				"lang": "en", "installed": "2026-11-01", "created_at": "2026-12-04T10:30:00Z"}
+			if len(got) != 1 || len(got[0]) != len(want) {
+				t.Fatalf("got %v", got)
+			}
+			for k, v := range want {
+				if got[0][k] != v {
+					t.Errorf("%s = %v, want %v", k, got[0][k], v)
+				}
+			}
+		})
 	}
 }
 

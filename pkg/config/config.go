@@ -32,7 +32,7 @@ func initDB() {
 	if dbErr != nil {
 		return
 	}
-	if err := dbInstance.AutoMigrate(&models.Uninstall{}); err != nil {
+	if err := dbInstance.AutoMigrate(&models.Uninstall{}, &models.UninstallOpen{}); err != nil {
 		log.Printf("AutoMigrate error: %v", err)
 	}
 }
