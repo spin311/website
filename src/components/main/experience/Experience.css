@@ -11,7 +11,7 @@
 
 .company {
     grid-area: company;
-    font-family: Poppins, 'Poppins Fallback', sans-serif;
+    font-family: var(--font-text);
 }
 
 .year {

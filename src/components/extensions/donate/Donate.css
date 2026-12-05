@@ -118,7 +118,7 @@
     border-radius: 8px;
     background: transparent;
     color: var(--primary-color);
-    font-family: 'Poppins', 'Poppins Fallback', sans-serif;
+    font-family: var(--font-text);
     font-size: 1rem;
     font-weight: 600;
     text-decoration: none;
@@ -193,7 +193,7 @@
     align-items: center;
     gap: 0.5rem;
     cursor: pointer;
-    font-family: 'Poppins', 'Poppins Fallback', sans-serif;
+    font-family: var(--font-text);
     font-weight: 600;
     list-style: none;
 }
@@ -258,7 +258,7 @@
 
 .donate-page h1 {
     margin: 0 0 1rem;
-    font-family: "Kay Pho Du", "Kay Pho Du Fallback", serif;
+    font-family: var(--font-display);
     font-size: 2.75rem;
     line-height: 1.2;
 }

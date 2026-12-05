@@ -45,3 +45,10 @@
     width: 100%;
     box-sizing: border-box;
 }
+
+/* Room for the language menu, fixed at the top right on phones (SidebarButtons.css) */
+@media screen and (max-width: 767px) {
+    .welcome-view .App-header {
+        padding-top: 3rem;
+    }
+}

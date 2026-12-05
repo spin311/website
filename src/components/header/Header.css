@@ -1,12 +1,12 @@
 .App-header {
-        font-family: "Kay Pho Du", "Kay Pho Du Fallback", serif;
+        font-family: var(--font-display);
         font-weight: 400;
         font-style: normal;
         margin-bottom: 5em;
 }
 
 .name {
-        font-family: "Kay Pho Du", "Kay Pho Du Fallback", serif;
+        font-family: var(--font-display);
         text-align: center;
 }
 
@@ -44,7 +44,7 @@
         }
 }
 .header-tagline {
-        font-family: "Poppins", "Poppins Fallback", sans-serif;
+        font-family: var(--font-text);
         text-align: center;
         margin: -0.4rem auto 1.2rem;
         max-width: 38rem;

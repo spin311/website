@@ -186,3 +186,10 @@
     padding: 1rem;
   }
 }
+
+/* Room for the language menu, fixed at the top right on phones (SidebarButtons.css) */
+@media (max-width: 767px) {
+  .uninstall-form.center {
+    margin-top: 3rem;
+  }
+}

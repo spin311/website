@@ -1,5 +1,5 @@
 import "./App.css";
-import React, { useEffect } from "react";
+import React from "react";
 import {
   faAddressBook,
   faBriefcase,
@@ -18,22 +18,13 @@ import SidebarMenu from "./components/sidebar-menu/SidebarMenu";
 import Contact from "./components/footer/contact/Contact";
 import { useLanguage } from "./context/LanguageContext";
 import { Link, Section } from "./types/ComponentTypes";
-import { useSearchParams } from "react-router-dom";
-import { isLanguage, Language } from "./types/enums";
+import { Language } from "./types/enums";
 import { retinaImage } from "./helpers/images";
 
 function App() {
-  const { text, language, changeLanguage, formatHtml } = useLanguage();
-  const [searchParams] = useSearchParams();
-  const langParam = searchParams.get("lang");
+  const { text, language, formatHtml } = useLanguage();
   const title = { text: "Svit Spindler", class: "" };
   const cvLink = `${import.meta.env.PUBLIC_URL ?? ""}/assets/CV/CV_${language === Language.ENGLISH ? "ENG" : "SLO"}.pdf`;
-
-  useEffect(() => {
-    if (isLanguage(langParam)) {
-      changeLanguage(langParam);
-    }
-  }, [langParam, changeLanguage]);
 
   const links: Link[] = [
     {

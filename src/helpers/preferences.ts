@@ -1,6 +1,10 @@
 import { isLanguage, Language } from "../types/enums";
+import { resolveLanguage } from "./languages";
 
-const LANGUAGE_KEY = "language";
+const LANGUAGE_CHOICE_KEY = "languageChoice";
+// Before languageChoice the provider wrote "en" here on every first visit, so only a
+// stored "sl" (from the toggle or ?lang=sl) was the visitor's own choice.
+const LEGACY_LANGUAGE_KEY = "language";
 const DARK_MODE_KEY = "darkMode";
 const WEBSITE_FORM_KEY = "websiteFormInputs";
 const WEBSITE_FORM_PATH = "/microsoft-automatic-rewards/mobile/website";
@@ -17,9 +21,60 @@ export function readStorage(key: string): string | null {
   }
 }
 
-export function readStoredLanguage(): Language {
-  const stored = readStorage(LANGUAGE_KEY);
-  return isLanguage(stored) ? stored : Language.ENGLISH;
+/** The language the visitor picked in the language menu, or null if they never did. */
+export function readSavedLanguage(
+  read: (key: string) => string | null = readStorage,
+): Language | null {
+  const choice = read(LANGUAGE_CHOICE_KEY);
+  if (isLanguage(choice)) {
+    return choice;
+  }
+  return read(LEGACY_LANGUAGE_KEY) === Language.SLOVENIAN
+    ? Language.SLOVENIAN
+    : null;
+}
+
+type ChoiceStorage = Pick<Storage, "setItem" | "removeItem">;
+
+/** Saves a choice made in the language menu. Nothing else may write it. */
+export function saveLanguageChoice(
+  language: Language,
+  storage?: ChoiceStorage,
+): void {
+  try {
+    const target = storage ?? window.localStorage;
+    target.setItem(LANGUAGE_CHOICE_KEY, language);
+    target.removeItem(LEGACY_LANGUAGE_KEY);
+  } catch (error) {
+    // Blocked storage: the choice still applies until the visitor leaves the site
+    console.warn("Could not save the language choice", error);
+  }
+}
+
+/**
+ * The browser's languages, most preferred first. Empty on the server: reading `window`
+ * rather than the global `navigator`, which Node 21+ also has, keeps the prerender English.
+ */
+export function readBrowserLanguages(): readonly string[] {
+  if (typeof window === "undefined") {
+    return [];
+  }
+  const { languages, language } = window.navigator;
+  if (languages && languages.length > 0) {
+    return languages;
+  }
+  return language ? [language] : [];
+}
+
+/** The language a page load starts in, from what is saved, the URL and the browser. */
+export function visitLanguage(pathname: string, search: string): Language {
+  return resolveLanguage({
+    pathname,
+    search,
+    saved: readSavedLanguage(),
+    urlHint: new URLSearchParams(search).get("lang"),
+    browser: readBrowserLanguages(),
+  });
 }
 
 export function readStoredDarkMode(): boolean {
@@ -48,15 +103,14 @@ export function canHydratePrerenderedHtml(
   if (params.get("thanks")) {
     return false;
   }
-  const langParam = params.get("lang");
-  if (isLanguage(langParam) && langParam !== Language.ENGLISH) {
-    return false;
-  }
   // The welcome view replaces the page the HTML was prerendered for
   if (params.get("welcome")) {
     return false;
   }
-  if (readStoredLanguage() !== Language.ENGLISH || readStoredDarkMode()) {
+  if (
+    visitLanguage(pathname, search) !== Language.ENGLISH ||
+    readStoredDarkMode()
+  ) {
     return false;
   }
   // The mobile-searches form restores its last inputs from localStorage

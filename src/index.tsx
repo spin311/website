@@ -6,14 +6,25 @@ import "./fontAwesome";
 import { BrowserRouter } from "react-router-dom";
 
 import AppRoutes, { preloadRoute } from "./AppRoutes";
-import { canHydratePrerenderedHtml } from "./helpers/preferences";
+import {
+  canHydratePrerenderedHtml,
+  visitLanguage,
+} from "./helpers/preferences";
+import { loadTranslations } from "./helpers/translations";
 
 // A deploy replaces the hashed route chunks, so a tab opened before it can ask for
 // files that no longer exist. Reload to pick up the new index.html, at most once per
 // RELOAD_GUARD_MS so a chunk that is really missing can't cause a reload loop.
 const RELOAD_GUARD_MS = 10_000;
 const LAST_RELOAD_KEY = "lastChunkErrorReload";
+// A language's text (es-<hash>.js, zh-CN-<hash>.js, ...) is not a route chunk: when it
+// fails, the page stays in English (LanguageProvider) instead of reloading, which would
+// lose the visit offline. Safari's error names no file, so there it still reloads.
+const TRANSLATION_CHUNK = /\/(?:es|fr|pt-BR|vi|zh-CN|zh-TW)-[\w-]+\.js\b/;
 window.addEventListener("vite:preloadError", (event) => {
+  if (TRANSLATION_CHUNK.test(String(event.payload?.message ?? ""))) {
+    return;
+  }
   const lastReload = Number(sessionStorage.getItem(LAST_RELOAD_KEY) ?? 0);
   if (Date.now() - lastReload < RELOAD_GUARD_MS) {
     return;
@@ -22,6 +33,9 @@ window.addEventListener("vite:preloadError", (event) => {
   event.preventDefault();
   window.location.reload();
 });
+
+// How long the prerendered page waits for a language's text before rendering in English
+const TRANSLATION_WAIT_MS = 3_000;
 
 const container = document.getElementById("root")!;
 const app = (
@@ -35,12 +49,27 @@ const app = (
 // Netlify serves every page prerendered (scripts/prerender.mjs). That HTML shows the
 // default visit (English, light theme), so only visitors who match it can hydrate it;
 // everyone else, and `vite dev` where #root is empty, gets a client render. The route's
-// chunk is loaded first so the prerendered page stays on screen until the app can
-// replace it, with no blank frame in between.
+// chunk, and the text of a language only the extension views have, are loaded first so
+// the prerendered page stays on screen until the app can replace it, with no blank
+// frame or English flash in between.
 const { pathname, search } = window.location;
 if (container.hasChildNodes() && canHydratePrerenderedHtml(pathname, search)) {
   hydrateRoot(container, app);
 } else {
-  const render = () => createRoot(container).render(app);
-  preloadRoute(pathname.replace(/(.)\/$/, "$1")).then(render, render);
+  const language = visitLanguage(pathname, search);
+  const render = () => {
+    document.documentElement.lang = language;
+    createRoot(container).render(app);
+  };
+  Promise.all([
+    preloadRoute(pathname.replace(/(.)\/$/, "$1")).catch(() => undefined),
+    // A failed or slow load leaves the page in English (LanguageProvider), which
+    // switches when the file arrives; a stalled request must not keep the page frozen
+    Promise.race([
+      loadTranslations(language).catch((error) =>
+        console.warn(`Could not load the ${language} text`, error),
+      ),
+      new Promise((resolve) => setTimeout(resolve, TRANSLATION_WAIT_MS)),
+    ]),
+  ]).then(render, render);
 }
