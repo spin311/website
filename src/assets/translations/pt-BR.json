@@ -97,13 +97,16 @@
     "tier2_price": "US$5 por mês",
     "tier2": "Seu nome nos README das três extensões",
     "tier3_price": "US$15 por mês",
-    "tier3": "Seu nome com um link, ou seu logo, no topo dos README",
+    "tier3": "Um card grande com seu nome, uma mensagem e um link nos README, e um agradecimento nas notas de versão",
+    "tier4_price": "US$25 por mês",
+    "tier4": "Para um app ou empresa: seu logo, uma linha e um link no topo dos README e nas notas de versão",
     "paypal_name_note": "Vai doar todo mês pelo PayPal? Escreva na mensagem do PayPal o nome que você quer que apareça, ou mande pelo <a href='/contact'>formulário de contato</a>.",
     "sponsors_button": "GitHub Sponsors",
     "once_title": "Uma vez",
     "once_text": "Qualquer valor, quando quiser.",
     "paypal": "PayPal ou cartão",
     "kofi": "Ko-fi",
+    "pix": "Pix",
     "bitcoin": "Bitcoin",
     "bitcoin_qr": "QR code do endereço de Bitcoin",
     "copy": "Copiar endereço",
@@ -126,7 +129,8 @@
     "help_title": "Outras formas de ajudar",
     "help1": "Avalie uma extensão na Chrome Web Store ou no Firefox Add-ons.",
     "help2": "Relate bugs e sugira recursos nas Issues da extensão no GitHub.",
-    "help3": "Dê uma estrela aos repositórios no <a href='https://github.com/spin311' target='_blank' rel='noopener noreferrer'>GitHub</a>."
+    "help3": "Dê uma estrela aos repositórios no <a href='https://github.com/spin311' target='_blank' rel='noopener noreferrer'>GitHub</a>.",
+    "pix_note": "O Pix é processado pelo Stripe e cobrado em reais."
   },
   "CLAIMER": {
     "step1": "Adicione a extensão ao Chrome ou ao Firefox (versão 113 ou mais recente) com os botões no topo desta página.",
