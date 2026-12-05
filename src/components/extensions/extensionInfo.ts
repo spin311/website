@@ -73,4 +73,11 @@ export function extensionDonateSource(extension: ExtensionInfo): string {
 export const PAYPAL_URL =
   "https://www.paypal.com/donate/?hosted_button_id=4WXEWMN3QGLGY";
 export const KOFI_URL = "https://ko-fi.com/N4N31FBSAV";
+/** Stripe payment link, pay what you want (€2 to €500); Brazilian visitors see reais and Pix. */
+export const PIX_URL = "https://buy.stripe.com/bJe5kD1fBdjl9N54kcaR200";
+
+/** The Pix link, with the page's `src` tag as Stripe's client reference for attribution. */
+export function pixUrl(source: string): string {
+  return `${PIX_URL}?client_reference_id=${encodeURIComponent(source)}`;
+}
 export const BITCOIN_ADDRESS = "bc1qqy8nv2d8smd0h0lf95uapajqtdzy9j8n0v7rmh";

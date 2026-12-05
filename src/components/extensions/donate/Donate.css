@@ -96,9 +96,10 @@
     line-height: 1.5;
 }
 
+/* Four tiers: two by two, so none sits alone in a row */
 @container (min-width: 36rem) {
     .donate-tiers {
-        grid-template-columns: repeat(3, 1fr);
+        grid-template-columns: repeat(2, 1fr);
     }
 }
 

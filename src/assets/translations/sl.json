@@ -188,13 +188,16 @@
     "tier2_price": "5 $ na mesec",
     "tier2": "Vaše ime v datotekah README vseh treh razširitev",
     "tier3_price": "15 $ na mesec",
-    "tier3": "Vaše ime s povezavo ali vaš logotip na vrhu datotek README",
+    "tier3": "Velika kartica z vašim imenom, sporočilom in povezavo v datotekah README ter zahvala v opombah ob izdaji",
+    "tier4_price": "25 $ na mesec",
+    "tier4": "Za aplikacijo ali podjetje: vaš logotip, ena vrstica in povezava na vrhu datotek README ter v opombah ob izdaji",
     "paypal_name_note": "Mesečno prek PayPala? Ime, ki naj ga navedem, napišite v PayPalovo sporočilo ali mi ga pošljite prek <a href='/contact'>kontaktnega obrazca</a>.",
     "sponsors_button": "GitHub Sponsors",
     "once_title": "Enkratno",
     "once_text": "Poljuben znesek, kadar želite.",
     "paypal": "PayPal ali kartica",
     "kofi": "Ko-fi",
+    "pix": "Pix",
     "bitcoin": "Bitcoin",
     "bitcoin_qr": "QR-koda naslova Bitcoin",
     "copy": "Kopiraj naslov",
@@ -217,7 +220,9 @@
     "help_title": "Drugi načini pomoči",
     "help1": "Ocenite razširitev v Chrome Web Store ali na Firefox Add-ons.",
     "help2": "Prijavite napake in predlagajte funkcije med zahtevki (issues) razširitve na GitHubu.",
-    "help3": "Repozitorije na <a href='https://github.com/spin311' target='_blank' rel='noopener noreferrer'>GitHubu</a> označite z zvezdico."
+    "help3": "Repozitorije na <a href='https://github.com/spin311' target='_blank' rel='noopener noreferrer'>GitHubu</a> označite z zvezdico.",
+    "pix_note": "Pix obdela Stripe, plačilo pa je v realih.",
+    "unionpay_note": "Ko-fi sprejema kartice UnionPay."
   },
   "WEBSITE": {
     "title": "Spletna stran Search automatic rewards",
