@@ -45,6 +45,35 @@ body {
   --border-color: hsl(185, 0%, 70%);
 }
 
+/* Text fonts. Poppins and Kay Pho Du (src/fonts.css) cover Latin only, so Vietnamese
+   tone marks and Chinese would switch font mid-word; pages in those languages use the
+   system's fonts throughout. The lang attribute (LanguageProvider) picks the set, and
+   for Chinese also the Simplified or Traditional glyphs. */
+:root {
+  --font-text: "Poppins", "Poppins Fallback", sans-serif;
+  --font-display: "Kay Pho Du", "Kay Pho Du Fallback", serif;
+  --font-heading: "Roboto", sans-serif;
+}
+:root:lang(vi) {
+  --font-system: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans",
+    "Helvetica Neue", Arial, sans-serif;
+}
+:root:lang(zh) {
+  --font-system: system-ui, -apple-system, "Segoe UI", Roboto, "PingFang SC",
+    "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", "Noto Sans CJK SC",
+    sans-serif;
+}
+:root:lang(zh-TW) {
+  --font-system: system-ui, -apple-system, "Segoe UI", Roboto, "PingFang TC",
+    "Microsoft JhengHei", "Noto Sans TC", "Noto Sans CJK TC", sans-serif;
+}
+:root:lang(vi),
+:root:lang(zh) {
+  --font-text: var(--font-system);
+  --font-display: var(--font-system);
+  --font-heading: var(--font-system);
+}
+
 .center {
   display: flex;
   flex-direction: column;
