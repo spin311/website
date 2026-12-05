@@ -28,11 +28,18 @@ function getAllKeys(obj, prefix = '') {
 
 const isObject = value => typeof value === 'object' && value !== null && !Array.isArray(value);
 const has = (obj, key) => Object.prototype.hasOwnProperty.call(obj, key);
-const unique = values => [...new Set(values)].sort();
 
-const placeholders = text => unique(text.match(/\{[^{}\s]+\}/g) || []);
-const tagNames = text => unique([...text.matchAll(/<\/?([a-zA-Z][a-zA-Z0-9]*)\b[^>]*>/g)].map(m => m[1].toLowerCase()));
-const hrefs = text => unique([...text.matchAll(/\bhref\s*=\s*(["'])(.*?)\1/g)].map(m => m[2]));
+const sorted = values => [...values].sort();
+
+// Lists, not sets: a dropped closing tag or a doubled {name} must fail the check
+const placeholders = text => sorted(text.match(/\{[^{}\s]+\}/g) || []);
+// Each tag as "name(attribute names)", closing tags as "/name()": an added attribute
+// (target, onclick) or a missing </b> changes the list
+const tagNames = text => sorted([...text.matchAll(/<(\/?)([a-zA-Z][a-zA-Z0-9]*)\b([^>]*)>/g)].map(([, slash, name, attrs]) => {
+    const attributeNames = sorted([...attrs.replace(/(["']).*?\1/g, '').matchAll(/([a-zA-Z_:][-a-zA-Z0-9_:.]*)\s*=/g)].map(m => m[1].toLowerCase()));
+    return `${slash}${name.toLowerCase()}(${attributeNames.join(' ')})`;
+}));
+const hrefs = text => sorted([...text.matchAll(/\bhref\s*=\s*(["'])(.*?)\1/g)].map(m => m[2]));
 
 function compare(label, english, translated, extract) {
     const want = extract(english);
