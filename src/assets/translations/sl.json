@@ -90,8 +90,8 @@
     "error": "Prišlo je do napake pri pošiljanju sporočila. Prosimo, poskusite kasneje."
   },
   "MICROSOFT": {
-    "meta_title": "Search Automatic Rewards: dnevna iskanja v Bingu za Microsoft Rewards",
-    "meta_description": "Brezplačna odprtokodna razširitev za Chrome in Firefox, ki enkrat na dan opravi vaša iskanja v Bingu za Microsoft Rewards in odpre dnevni nabor nalog.",
+    "meta_title": "Samodejna iskanja v Bingu za Microsoft Rewards: brezplačna razširitev",
+    "meta_description": "Search Automatic Rewards je brezplačna odprtokodna razširitev za Chrome in Firefox, ki enkrat na dan opravi vaša iskanja v Bingu za Microsoft Rewards.",
     "tagline": "Enkrat na dan v ozadju opravi vaša dnevna iskanja v Bingu za Microsoft Rewards.",
     "intro": "Microsoft Rewards podeljuje točke za vsakodnevno iskanje v Bingu. Search Automatic Rewards ta iskanja opravi namesto vas: enkrat na dan odpre iskanja v Bingu v zavihkih v ozadju, jih spet zapre in gre skozi dnevni nabor nalog na vaši nadzorni plošči Rewards.",
     "step1": "Pridružite se programu <a href='https://rewards.bing.com/' target='_blank' rel='noopener noreferrer'>Microsoft Rewards</a> in se na bing.com prijavite v svoj Microsoftov račun, v istem profilu brskalnika, kjer ste namestili razširitev.",
