@@ -17,7 +17,14 @@ import { loadTranslations } from "./helpers/translations";
 // RELOAD_GUARD_MS so a chunk that is really missing can't cause a reload loop.
 const RELOAD_GUARD_MS = 10_000;
 const LAST_RELOAD_KEY = "lastChunkErrorReload";
+// A language's text (es-<hash>.js, zh-CN-<hash>.js, ...) is not a route chunk: when it
+// fails, the page stays in English (LanguageProvider) instead of reloading, which would
+// lose the visit offline. Safari's error names no file, so there it still reloads.
+const TRANSLATION_CHUNK = /\/(?:es|fr|pt-BR|vi|zh-CN|zh-TW)-[\w-]+\.js\b/;
 window.addEventListener("vite:preloadError", (event) => {
+  if (TRANSLATION_CHUNK.test(String(event.payload?.message ?? ""))) {
+    return;
+  }
   const lastReload = Number(sessionStorage.getItem(LAST_RELOAD_KEY) ?? 0);
   if (Date.now() - lastReload < RELOAD_GUARD_MS) {
     return;
@@ -26,6 +33,9 @@ window.addEventListener("vite:preloadError", (event) => {
   event.preventDefault();
   window.location.reload();
 });
+
+// How long the prerendered page waits for a language's text before rendering in English
+const TRANSLATION_WAIT_MS = 3_000;
 
 const container = document.getElementById("root")!;
 const app = (
@@ -53,9 +63,13 @@ if (container.hasChildNodes() && canHydratePrerenderedHtml(pathname, search)) {
   };
   Promise.all([
     preloadRoute(pathname.replace(/(.)\/$/, "$1")).catch(() => undefined),
-    // A failed load leaves the page in English (LanguageProvider)
-    loadTranslations(language).catch((error) =>
-      console.warn(`Could not load the ${language} text`, error),
-    ),
+    // A failed or slow load leaves the page in English (LanguageProvider), which
+    // switches when the file arrives; a stalled request must not keep the page frozen
+    Promise.race([
+      loadTranslations(language).catch((error) =>
+        console.warn(`Could not load the ${language} text`, error),
+      ),
+      new Promise((resolve) => setTimeout(resolve, TRANSLATION_WAIT_MS)),
+    ]),
   ]).then(render, render);
 }

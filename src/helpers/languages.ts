@@ -78,22 +78,30 @@ const BY_PRIMARY_SUBTAG = new Map<string, Language>([
   ["pt", Language.PORTUGUESE_BRAZIL],
   ["vi", Language.VIETNAMESE],
 ]);
-const SIMPLIFIED_SUBTAGS = ["hans", "cn", "sg"];
-const TRADITIONAL_SUBTAGS = ["hant", "tw", "hk", "mo"];
+const TRADITIONAL_REGIONS = ["tw", "hk", "mo"];
 
+/**
+ * Simplified or Traditional, read from any subtag: the script decides first
+ * (zh-Hant-CN is Traditional, zh-cmn-Hans is Simplified), then the region, then
+ * Cantonese (yue), which is written in Traditional. Romanised Chinese (Latn) has
+ * no site language; anything else (zh, zh-cmn, zh-MY) is Simplified.
+ */
 function chineseVariant(subtags: string[]): Language | null {
-  if (subtags.length === 0) {
+  if (subtags.includes("hans")) {
     return Language.CHINESE_SIMPLIFIED;
   }
-  // A script subtag comes first when present (zh-Hant-CN is Traditional)
-  const [first] = subtags;
-  if (SIMPLIFIED_SUBTAGS.includes(first)) {
-    return Language.CHINESE_SIMPLIFIED;
-  }
-  if (TRADITIONAL_SUBTAGS.includes(first)) {
+  if (subtags.includes("hant")) {
     return Language.CHINESE_TRADITIONAL;
   }
-  return null;
+  if (subtags.includes("latn")) {
+    return null;
+  }
+  const isTraditional =
+    subtags.includes("yue") ||
+    subtags.some((subtag) => TRADITIONAL_REGIONS.includes(subtag));
+  return isTraditional
+    ? Language.CHINESE_TRADITIONAL
+    : Language.CHINESE_SIMPLIFIED;
 }
 
 /**

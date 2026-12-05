@@ -4,7 +4,6 @@ import React, {
   useCallback,
   useContext,
   useEffect,
-  useRef,
   useState,
 } from "react";
 import { useLocation } from "react-router-dom";
@@ -30,6 +29,8 @@ import { loadTranslations, loadedTranslations } from "../helpers/translations";
 type LanguageContextType = {
   /** The language the page is shown in. */
   language: Language;
+  /** The menu's value: the language asked for, which can still be loading. */
+  selectedLanguage: Language;
   /** The languages the current view can be shown in, in menu order. */
   languages: readonly Language[];
   /** A choice from the language menu: loads the language, then shows and saves it. */
@@ -43,6 +44,7 @@ type LanguageContextType = {
 
 const LanguageContext = createContext<LanguageContextType>({
   language: Language.ENGLISH,
+  selectedLanguage: Language.ENGLISH,
   languages: SITE_LANGUAGES,
   chooseLanguage: () => {},
   toggleLanguage: () => {},
@@ -66,7 +68,8 @@ function readyTranslations(): Partial<Record<Language, Translations>> {
  * and it still applies after the visitor follows a link without it. It is never saved.
  */
 function useVisitHint(search: string): string | null {
-  const urlLanguage = new URLSearchParams(search).get("lang");
+  // An empty `?lang=` is no hint, so it can't wipe the visit's earlier one
+  const urlLanguage = new URLSearchParams(search).get("lang") || null;
   const [visitHint, setVisitHint] = useState(urlLanguage);
   if (urlLanguage !== null && urlLanguage !== visitHint) {
     setVisitHint(urlLanguage);
@@ -81,13 +84,17 @@ export function LanguageProvider({ children }: ReactNodeProps) {
   const [browser] = useState(readBrowserLanguages);
   const urlHint = useVisitHint(search);
   const [texts, setTexts] = useState(readyTranslations);
-  const latestChoice = useRef<Language | null>(null);
+  // The language whose file failed to load, so it isn't requested again in a loop
+  const [failed, setFailed] = useState<Language | null>(null);
 
   const wanted = resolveLanguage({ pathname, search, saved, urlHint, browser });
   const wantedText = texts[wanted];
   // Until a language's file has arrived, the page stays in English
   const language = wantedText ? wanted : Language.ENGLISH;
   const text = wantedText ?? enText;
+  // The menu shows the language asked for while its file loads, and what is on
+  // screen once a load has failed
+  const selectedLanguage = failed === wanted ? language : wanted;
 
   const addTranslations = useCallback(
     (newLanguage: Language, newText: Translations) => {
@@ -100,40 +107,32 @@ export function LanguageProvider({ children }: ReactNodeProps) {
 
   // Reached by a link from a page that doesn't offer the language (the first page's
   // language is loaded before the first render)
+  // Also the retry after a failed load: choosing a language again clears `failed`.
   useEffect(() => {
-    if (wantedText) {
+    if (wantedText || failed === wanted) {
       return;
     }
     loadTranslations(wanted).then(
       (loadedText) => addTranslations(wanted, loadedText),
-      (error) => console.warn(`Could not load the ${wanted} text`, error),
+      (error) => {
+        console.warn(`Could not load the ${wanted} text`, error);
+        setFailed(wanted);
+      },
     );
-  }, [wanted, wantedText, addTranslations]);
+  }, [wanted, wantedText, failed, addTranslations]);
 
   // Browsers pick Simplified or Traditional Chinese glyphs, and the CSS its fonts, by it
   useEffect(() => {
     document.documentElement.lang = language;
   }, [language]);
 
-  const chooseLanguage = useCallback(
-    (newLanguage: Language) => {
-      latestChoice.current = newLanguage;
-      loadTranslations(newLanguage).then(
-        (loadedText) => {
-          // A later choice that loaded first wins
-          if (latestChoice.current !== newLanguage) {
-            return;
-          }
-          addTranslations(newLanguage, loadedText);
-          saveLanguageChoice(newLanguage);
-          setSaved(newLanguage);
-        },
-        (error) =>
-          console.warn(`Could not load the ${newLanguage} text`, error),
-      );
-    },
-    [addTranslations],
-  );
+  // Applies at once: the page switches when the language's file is in (the effect
+  // above loads it), and the latest choice always wins because only `wanted` renders.
+  const chooseLanguage = useCallback((newLanguage: Language) => {
+    saveLanguageChoice(newLanguage);
+    setSaved(newLanguage);
+    setFailed(null);
+  }, []);
 
   const toggleLanguage = () => {
     chooseLanguage(
@@ -158,6 +157,7 @@ export function LanguageProvider({ children }: ReactNodeProps) {
     <LanguageContext.Provider
       value={{
         language,
+        selectedLanguage,
         languages: viewLanguages(pathname, search),
         chooseLanguage,
         toggleLanguage,

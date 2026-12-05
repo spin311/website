@@ -6,13 +6,13 @@ import { isLanguage } from "../../types/enums";
 
 /** The language menu of the pages the extensions open; each language in its own name. */
 function LanguageSelect() {
-  const { language, languages, chooseLanguage, text } = useLanguage();
+  const { selectedLanguage, languages, chooseLanguage, text } = useLanguage();
 
   return (
     <select
       id="language-select"
       className="language-select"
-      value={language}
+      value={selectedLanguage}
       aria-label={text.GENERAL.language}
       onChange={(event) => {
         const choice = event.target.value;
