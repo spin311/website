@@ -33,6 +33,9 @@ function lazyPage(load: () => Promise<PageModule>): Page {
 
 // Only the home page ships in the main bundle; every other route is fetched when visited.
 const ContactMe = lazyPage(() => import("./components/contact-me/ContactMe"));
+const PrivacyPolicy = lazyPage(
+  () => import("./components/privacy/PrivacyPolicy"),
+);
 const NotFound = lazyPage(() => import("./components/not-found/NotFound"));
 const MicrosoftAutomaticRewards = lazyPage(
   () =>
@@ -77,6 +80,7 @@ const FreeGameClaimer = lazyPage(
 
 const PAGES_BY_PATH: Record<string, Page> = {
   "/contact": ContactMe,
+  "/privacy": PrivacyPolicy,
   "/donate": DonatePage,
   "/uninstall": Uninstall,
   "/microsoft-automatic-rewards": MicrosoftAutomaticRewards,
@@ -108,6 +112,7 @@ function AppRoutes() {
             <Routes>
               <Route path="/" element={<App />} />
               <Route path="/contact" element={<ContactMe />} />
+              <Route path="/privacy" element={<PrivacyPolicy />} />
               <Route path="/donate" element={<DonatePage />} />
               <Route path="/uninstall" element={<Uninstall />} />
               <Route

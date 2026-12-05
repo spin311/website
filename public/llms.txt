@@ -33,4 +33,5 @@ The site is available in English and Slovenian (add `?lang=sl` to a URL for Slov
 
 ## Optional
 
+- [Privacy policy](https://svitspindler.com/privacy): what the site, its API and the three extensions collect, and what they don't
 - [Donate](https://svitspindler.com/donate): support the extensions monthly or once, through GitHub Sponsors, PayPal or a card, Ko-fi or Bitcoin
