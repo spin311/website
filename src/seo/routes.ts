@@ -151,6 +151,13 @@ const ROUTES: RouteDefinition[] = [
     }),
   },
   {
+    path: "/privacy",
+    meta: (text) => ({
+      title: text.PRIVACY.meta_title,
+      description: text.PRIVACY.meta_description,
+    }),
+  },
+  {
     path: "/donate",
     meta: (text) => ({
       title: text.DONATE.page_meta_title,

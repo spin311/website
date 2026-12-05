@@ -15,6 +15,12 @@
   force = true
 
 [[redirects]]
+  from = "/privacy"
+  to = "/privacy/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
   from = "/donate"
   to = "/donate/index.html"
   status = 200

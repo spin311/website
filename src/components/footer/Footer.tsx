@@ -1,6 +1,7 @@
 import { faGithub } from "@fortawesome/free-brands-svg-icons/faGithub";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import React from "react";
+import { Link } from "react-router-dom";
 
 import { useLanguage } from "../../context/LanguageContext";
 import "./Footer.css";
@@ -20,6 +21,7 @@ function Footer() {
         >
           {text.GENERAL.gh_code} <FontAwesomeIcon icon={faGithub} />
         </a>
+        <Link to="/privacy">{text.GENERAL.privacy}</Link>
       </p>
     </footer>
   );

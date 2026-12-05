@@ -11,6 +11,7 @@ const lastmod = new Date().toISOString().slice(0, 10);
 const links = [
     { url: '/' },
     { url: '/contact' },
+    { url: '/privacy' },
     { url: '/donate' },
     { url: '/microsoft-automatic-rewards' },
     { url: '/microsoft-automatic-rewards/mobile/privacy' },
