@@ -90,8 +90,8 @@
     "error": "An error occurred while sending the message. Please try again later."
   },
   "MICROSOFT": {
-    "meta_title": "Search Automatic Rewards: daily Bing searches for Microsoft Rewards",
-    "meta_description": "Free, open-source browser extension for Chrome and Firefox that runs your daily Bing searches for Microsoft Rewards and opens your daily set, once a day.",
+    "meta_title": "Auto Bing Search for Microsoft Rewards: Free Extension",
+    "meta_description": "Search Automatic Rewards is a free, open-source extension for Chrome and Firefox that runs your daily Bing searches for Microsoft Rewards, once a day.",
     "tagline": "Runs your daily Bing searches for Microsoft Rewards, once a day, in the background.",
     "intro": "Microsoft Rewards gives points for searching on Bing every day. Search Automatic Rewards does those searches for you: once a day it opens Bing searches in background tabs, closes them again, and goes through the daily set on your Rewards dashboard.",
     "step1": "Join <a href='https://rewards.bing.com/' target='_blank' rel='noopener noreferrer'>Microsoft Rewards</a> and sign in to your Microsoft account on bing.com, in the browser profile where you installed the extension.",
