@@ -189,13 +189,16 @@
     "tier2_price": "$5 a month",
     "tier2": "Your name in the READMEs of all three extensions",
     "tier3_price": "$15 a month",
-    "tier3": "Your name with a link, or your logo, at the top of the READMEs",
+    "tier3": "A large card with your name, a message and a link in the READMEs, and thanks in release notes",
+    "tier4_price": "$25 a month",
+    "tier4": "For an app or company: your logo, one line and a link at the top of the READMEs and in release notes",
     "paypal_name_note": "Giving monthly through PayPal? Write the name you want shown in PayPal's note, or send it through the <a href='/contact'>contact form</a>.",
     "sponsors_button": "GitHub Sponsors",
     "once_title": "One-time",
     "once_text": "Any amount, whenever you want.",
     "paypal": "PayPal or card",
     "kofi": "Ko-fi",
+    "pix": "Pix",
     "bitcoin": "Bitcoin",
     "bitcoin_qr": "QR code of the Bitcoin address",
     "copy": "Copy address",
@@ -218,7 +221,9 @@
     "help_title": "Other ways to help",
     "help1": "Rate an extension on the Chrome Web Store or Firefox Add-ons.",
     "help2": "Report bugs and suggest features in the extension's GitHub issues.",
-    "help3": "Star the repositories on <a href='https://github.com/spin311' target='_blank' rel='noopener noreferrer'>GitHub</a>."
+    "help3": "Star the repositories on <a href='https://github.com/spin311' target='_blank' rel='noopener noreferrer'>GitHub</a>.",
+    "pix_note": "Pix is processed by Stripe and charged in reais.",
+    "unionpay_note": "Ko-fi accepts UnionPay cards."
   },
   "WEBSITE": {
     "title": "Search automatic rewards Website",

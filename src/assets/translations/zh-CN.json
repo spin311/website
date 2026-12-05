@@ -97,7 +97,9 @@
     "tier2_price": "每月 $5",
     "tier2": "你的名字会出现在三款扩展的 README 中",
     "tier3_price": "每月 $15",
-    "tier3": "你的名字和链接，或你的 Logo，显示在 README 顶部",
+    "tier3": "README 中的大卡片，显示你的名字、一句留言和一个链接，并在版本说明中致谢",
+    "tier4_price": "每月 $25",
+    "tier4": "面向应用或公司：你的 Logo、一句介绍和一个链接，显示在 README 顶部和版本说明中",
     "paypal_name_note": "通过 PayPal 按月捐赠？请在 PayPal 的备注中写上你希望显示的名字，或通过<a href='/contact'>联系表单</a>发给我。",
     "sponsors_button": "GitHub Sponsors",
     "once_title": "一次性捐赠",
@@ -126,7 +128,8 @@
     "help_title": "其他帮助方式",
     "help1": "在 Chrome 网上应用店或 Firefox 附加组件网站上给扩展评分。",
     "help2": "在扩展的 GitHub Issues 中报告错误、建议新功能。",
-    "help3": "在 <a href='https://github.com/spin311' target='_blank' rel='noopener noreferrer'>GitHub</a> 上给这些仓库点 Star。"
+    "help3": "在 <a href='https://github.com/spin311' target='_blank' rel='noopener noreferrer'>GitHub</a> 上给这些仓库点 Star。",
+    "unionpay_note": "Ko-fi 支持银联卡。"
   },
   "CLAIMER": {
     "step1": "用本页顶部的按钮将扩展添加到 Chrome 或 Firefox（113 或更高版本）。",

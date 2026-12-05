@@ -97,7 +97,9 @@
     "tier2_price": "每月 $5",
     "tier2": "你的名字會出現在三款擴充功能的 README 中",
     "tier3_price": "每月 $15",
-    "tier3": "你的名字和連結，或你的 Logo，顯示在 README 頂端",
+    "tier3": "README 中的大卡片，顯示你的名字、一句留言和一個連結，並在版本說明中致謝",
+    "tier4_price": "每月 $25",
+    "tier4": "給應用程式或公司：你的 Logo、一句介紹和一個連結，顯示在 README 頂端和版本說明中",
     "paypal_name_note": "透過 PayPal 按月捐款？請在 PayPal 的備註中寫上你希望顯示的名字，或透過<a href='/contact'>聯絡表單</a>傳給我。",
     "sponsors_button": "GitHub Sponsors",
     "once_title": "單次捐款",
@@ -126,7 +128,8 @@
     "help_title": "其他幫忙方式",
     "help1": "在 Chrome 線上應用程式商店或 Firefox 附加元件網站上為擴充功能評分。",
     "help2": "在擴充功能的 GitHub Issues 中回報錯誤、建議新功能。",
-    "help3": "在 <a href='https://github.com/spin311' target='_blank' rel='noopener noreferrer'>GitHub</a> 上為這些儲存庫加上星號。"
+    "help3": "在 <a href='https://github.com/spin311' target='_blank' rel='noopener noreferrer'>GitHub</a> 上為這些儲存庫加上星號。",
+    "unionpay_note": "Ko-fi 接受銀聯卡。"
   },
   "CLAIMER": {
     "step1": "使用本頁頂端的按鈕，將擴充功能新增至 Chrome 或 Firefox（113 或以上版本）。",
