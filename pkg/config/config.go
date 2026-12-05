@@ -4,9 +4,11 @@ import (
 	"github.com/joho/godotenv"
 	"gorm.io/driver/postgres"
 	"gorm.io/gorm"
+	"gorm.io/gorm/logger"
 	"log"
 	"os"
 	"sync"
+	"time"
 	"websiteApi/internal/repository/models"
 )
 
@@ -28,13 +30,31 @@ func init() {
 
 func initDB() {
 	dsn := os.Getenv("DATABASE_URL")
-	dbInstance, dbErr = gorm.Open(postgres.Open(dsn), &gorm.Config{})
+	dbInstance, dbErr = gorm.Open(postgres.Open(dsn), &gorm.Config{
+		Logger: newDBLogger(log.New(os.Stdout, "\r\n", log.LstdFlags), logger.Warn),
+	})
 	if dbErr != nil {
 		return
 	}
 	if err := dbInstance.AutoMigrate(&models.Uninstall{}, &models.UninstallOpen{}); err != nil {
 		log.Printf("AutoMigrate error: %v", err)
 	}
+}
+
+// slowQueryThreshold is above the ~300 ms every query takes from Railway, so the
+// log shows only queries that are slow for this database.
+const slowQueryThreshold = time.Second
+
+// newDBLogger logs slow and failed queries without their values: uninstall answers hold
+// contact emails and free-text messages, which must not end up in the platform's logs.
+func newDBLogger(w logger.Writer, level logger.LogLevel) logger.Interface {
+	return logger.New(w, logger.Config{
+		SlowThreshold:             slowQueryThreshold,
+		LogLevel:                  level,
+		IgnoreRecordNotFoundError: true,
+		ParameterizedQueries:      true,
+		Colorful:                  false,
+	})
 }
 
 func GetDB() (*gorm.DB, error) {
