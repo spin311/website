@@ -67,8 +67,12 @@
         padding: 0.2rem 0.3rem;
         font-size: 0.8rem;
     }
-    /* One row on phones; the extension views leave room for it above their content */
+    /* One row on phones, at the top of the page: the extension views leave room for it
+       above their content, and it scrolls away instead of covering the text (the
+       welcome link's #setup scrolls the page on arrival) */
     .sidebar-buttons.has-language-menu {
+        position: absolute;
+        top: 1rem;
         flex-direction: row;
         align-items: center;
         gap: 0.75em;
