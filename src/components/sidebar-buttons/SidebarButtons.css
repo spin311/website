@@ -27,6 +27,29 @@
     object-fit: cover;
     border-radius: 5px;
 }
+
+/* The extension views' language menu. It lists scripts the web fonts lack (Vietnamese,
+   Chinese), so it always uses the system font. */
+.language-select {
+    max-width: 11rem;
+    padding: 0.3rem 0.4rem;
+    border: 1px solid var(--border-color);
+    border-radius: 5px;
+    background-color: var(--background-secondary-color);
+    color: var(--primary-color);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif;
+    font-size: 0.9rem;
+    cursor: pointer;
+}
+
+.dark-mode .language-select {
+    color-scheme: dark;
+}
+
+/* Right-aligned, so the theme button sits under the menu's right edge */
+.sidebar-buttons.has-language-menu {
+    align-items: flex-end;
+}
 @media screen and (max-width: 767px) {
     .sidebar-buttons {
         top: 2%;
@@ -39,6 +62,16 @@
     .language-btn {
         height: 1rem;
         width: 1.5rem;
+    }
+    .language-select {
+        padding: 0.2rem 0.3rem;
+        font-size: 0.8rem;
+    }
+    /* One row on phones; the extension views leave room for it above their content */
+    .sidebar-buttons.has-language-menu {
+        flex-direction: row;
+        align-items: center;
+        gap: 0.75em;
     }
 
 }
