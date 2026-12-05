@@ -1,205 +1,202 @@
 import RouteMeta from "../../../seo/RouteMeta";
-import React, { ChangeEvent, FormEvent, useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { Tooltip } from "react-tooltip";
 
 import { useLanguage } from "../../../context/LanguageContext";
-import { useNotification } from "../../../context/NotificationContext";
+import { readStorage } from "../../../helpers/preferences";
+import { Language } from "../../../types/enums";
+import ReasonHelp from "./ReasonHelp";
+import { postOpen } from "./uninstallApi";
+import {
+  ReasonCode,
+  browserOf,
+  cleanParam,
+  findExtension,
+  reasonsFor,
+} from "./uninstallReasons";
+import { useUninstallAnswer } from "./useUninstallAnswer";
 
 import "./uninstall.css";
-import IsRequired from "../../is-required/IsRequired";
-import { UninstallBody } from "../../../types/ComponentTypes";
+
+const GENERIC_NAME = "Extension";
+// The API cuts a message at 5000 characters and an email at 255.
+const MAX_MESSAGE_LENGTH = 5000;
+const MAX_CONTACT_LENGTH = 255;
+
+/**
+ * The prerendered page has no query, so everything read from the URL is set after
+ * mount; the first client render must match the prerender (generic title and reasons).
+ */
+function useQueryFields() {
+  const [searchParams] = useSearchParams();
+  const [isReady, setIsReady] = useState(false);
+  useEffect(() => setIsReady(true), []);
+  const get = (key: string) => (isReady ? searchParams.get(key) : null);
+  const rawName = get("extension");
+  const version = cleanParam("version", get("v"));
+  const browser = browserOf(rawName, cleanParam("browser", get("browser")));
+  return {
+    rawName,
+    info: findExtension(rawName),
+    version,
+    browser,
+    lang: cleanParam("lang", get("lang")),
+    installed: cleanParam("installed", get("installed")),
+  };
+}
 
 function Uninstall() {
-  const { text } = useLanguage();
-  const { createNotification } = useNotification();
-  const [inputs, setInputs] = useState({
-    reason: "",
-    contact: "",
-    explanation: "",
+  const { text, changeLanguage } = useLanguage();
+  const fields = useQueryFields();
+  const { info, version, browser, lang, installed, rawName } = fields;
+  const answer = useUninstallAnswer({
+    extension_name: rawName || GENERIC_NAME,
+    version,
+    browser,
+    lang,
+    installed,
   });
-  const [wasSent, setWasSent] = useState(false);
-  const [isSending, setIsSending] = useState(false);
-  const [disabledSend, setDisabledSend] = useState(false);
-  const handleChange = (
-    event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
-  ) => {
-    const name = event.target.name;
-    const value = event.target.value;
-    setInputs(() => ({ ...inputs, [name]: value }));
-  };
+  const hasCountedOpen = useRef(false);
   const [searchParams] = useSearchParams();
-  const extensionName = searchParams.get("extension");
+  const [initialLang] = useState(() =>
+    cleanParam("lang", searchParams.get("lang")).toLowerCase(),
+  );
 
-  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    setIsSending(true);
-
-    const resetInputs = () =>
-      setInputs({ reason: "", contact: "", explanation: "" });
-
-    const notifySuccess = () =>
-      createNotification(text.CONTACT.success, "success");
-    const notifyError = (message?: string) =>
-      createNotification(
-        `${text.CONTACT.error}\nError: ${message || "There was an error sending the email. Please try again later."}`,
-        "error",
-      );
-
-    try {
-      const apiHost = import.meta.env.VITE_API_HOST ?? "";
-      const uninstall: UninstallBody = {
-        extension_name: extensionName || "Extension",
-        reason: inputs.reason,
-        contact: inputs.contact,
-        message: inputs.explanation,
-      };
-
-      const response = await fetch(`${apiHost}/uninstall`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(uninstall),
-      });
-
-      if (response.ok) {
-        resetInputs();
-        notifySuccess();
-        setWasSent(true);
-      } else {
-        notifyError();
-      }
-    } catch (e) {
-      notifyError();
-    } finally {
-      setIsSending(false);
+  // Read once, before the language provider stores its default: after that
+  // there is no telling a saved choice from the default.
+  useEffect(() => {
+    if (readStorage("language") === null && initialLang.startsWith("sl")) {
+      changeLanguage(Language.SLOVENIAN);
     }
-  };
+  }, [initialLang, changeLanguage]);
 
   useEffect(() => {
-    setDisabledSend(
-      !inputs.reason ||
-        (inputs.reason === text.EXTENSION.other && !inputs.explanation) ||
-        wasSent,
-    );
-  }, [inputs, wasSent, text.EXTENSION.other]);
+    if (hasCountedOpen.current || !rawName || !version) {
+      return;
+    }
+    hasCountedOpen.current = true;
+    // A lost count must never disturb the page: the visitor still gets their answer form.
+    postOpen({
+      extension_name: rawName,
+      version,
+      browser,
+      lang,
+      installed,
+    }).catch(() => undefined);
+  }, [rawName, version, browser, lang, installed]);
+
+  const u = text.UNINSTALL;
+  const title = info
+    ? u.title_named.replace("{name}", info.name)
+    : u.title_generic;
+
   return (
     <>
       <RouteMeta path="/uninstall" />
       <div className="uninstall-form center" id="contact">
-        <h1>{text.EXTENSION.form_title}</h1>
-        <p>{text.EXTENSION.form_explanation}</p>
-        <form onSubmit={(e) => void handleSubmit(e)}>
-          <h2 className="uninstall-reason">
-            {text.EXTENSION.uninstall_reason} <IsRequired />
-          </h2>
-          <div className="radio-options">
-            <input
-              type="radio"
-              id="not-need"
-              name="reason"
-              value={text.EXTENSION.not_need}
-              onChange={handleChange}
-            />
-            <label htmlFor="not-need">{text.EXTENSION.not_need}</label>
-          </div>
-
-          <div className="radio-options">
-            <input
-              type="radio"
-              id="not-work"
-              name="reason"
-              value={text.EXTENSION.not_work}
-              onChange={handleChange}
-            />
-            <label htmlFor="not-work">{text.EXTENSION.not_work}</label>
-          </div>
-
-          <div className="radio-options">
-            <input
-              type="radio"
-              id="not-perform"
-              name="reason"
-              value={text.EXTENSION.not_perform}
-              onChange={handleChange}
-            />
-            <label htmlFor="not-perform">{text.EXTENSION.not_perform}</label>
-          </div>
-
-          <div className="radio-options">
-            <input
-              type="radio"
-              id="missing_feature"
-              name="reason"
-              value={text.EXTENSION.missing_feature}
-              onChange={handleChange}
-            />
-            <label htmlFor="missing_feature">
-              {text.EXTENSION.missing_feature}
-            </label>
-          </div>
-
-          <div className="radio-options">
-            <input
-              type="radio"
-              id="not_clear"
-              name="reason"
-              value={text.EXTENSION.not_clear}
-              onChange={handleChange}
-            />
-            <label htmlFor="not_clear">{text.EXTENSION.not_clear}</label>
-          </div>
-
-          <div className="radio-options">
-            <input
-              type="radio"
-              id="other"
-              name="reason"
-              value={text.EXTENSION.other}
-              onChange={handleChange}
-            />
-            <label htmlFor="other">{text.EXTENSION.other}</label>
-          </div>
-
-          <label htmlFor="body">
-            {text.CONTACT.message}{" "}
-            {inputs.reason === text.EXTENSION.other && !inputs.explanation ? (
-              <IsRequired />
-            ) : null}
-          </label>
-          <textarea
-            id="body"
-            name="explanation"
-            rows={4}
-            value={inputs.explanation}
-            onChange={handleChange}
-            placeholder={text.CONTACT.message_placeholder}
-          ></textarea>
-
-          <label htmlFor="contactInput">{text.CONTACT.contact} </label>
-          <input
-            type="text"
-            id="contactInput"
-            name="contact"
-            value={inputs.contact}
-            placeholder={text.EXTENSION.your_email}
-            onChange={handleChange}
-          />
-
-          <button
-            type="submit"
-            disabled={disabledSend}
-            data-tooltip-id="disabled-btn-tooltip"
-            data-tooltip-content={text.CONTACT.disabled_tooltip}
-            data-tooltip-place="right"
+        <h1>{title}</h1>
+        <p id="uninstall-lead">{u.lead}</p>
+        <div
+          role="group"
+          aria-labelledby="uninstall-lead"
+          className="uninstall-reasons"
+        >
+          {reasonsFor(info).map((code) => (
+            <ReasonRow
+              key={code}
+              code={code}
+              isSelected={answer.selected === code}
+              isDisabled={answer.isBusy}
+              hasError={answer.status === "error"}
+              onSelect={() => void answer.selectReason(code)}
+            >
+              {answer.selected === code && (
+                <ReasonHelp
+                  code={code}
+                  info={info}
+                  version={version}
+                  browser={browser}
+                />
+              )}
+            </ReasonRow>
+          ))}
+        </div>
+        <p className="uninstall-status" role="status" aria-live="polite">
+          {answer.status === "error" ? u.error : ""}
+          {answer.status === "saved" ? u.saved : ""}
+        </p>
+        {answer.selected && (
+          <form
+            onSubmit={(event) => {
+              event.preventDefault();
+              void answer.send();
+            }}
           >
-            {isSending ? text.CONTACT.sending : text.CONTACT.send}
-          </button>
-          {disabledSend && <Tooltip id="disabled-btn-tooltip" />}
-        </form>
+            <label htmlFor="body">{u.message_label}</label>
+            <textarea
+              id="body"
+              rows={4}
+              maxLength={MAX_MESSAGE_LENGTH}
+              value={answer.message}
+              onChange={(event) => answer.setMessage(event.target.value)}
+            />
+            <label htmlFor="contactInput">{u.contact_label}</label>
+            <input
+              type="text"
+              id="contactInput"
+              maxLength={MAX_CONTACT_LENGTH}
+              autoComplete="email"
+              value={answer.contact}
+              onChange={(event) => answer.setContact(event.target.value)}
+            />
+            <small className="uninstall-note">{u.contact_note}</small>
+            <button type="submit" disabled={!answer.canSend}>
+              {answer.isBusy ? text.CONTACT.sending : text.CONTACT.send}
+            </button>
+            <p className="uninstall-status" role="status" aria-live="polite">
+              {answer.status === "sent" ? u.sent : ""}
+            </p>
+          </form>
+        )}
       </div>
     </>
+  );
+}
+
+type ReasonRowProps = {
+  code: ReasonCode;
+  isSelected: boolean;
+  isDisabled: boolean;
+  hasError: boolean;
+  onSelect: () => void;
+  children: React.ReactNode;
+};
+
+function ReasonRow({
+  code,
+  isSelected,
+  isDisabled,
+  hasError,
+  onSelect,
+  children,
+}: ReasonRowProps) {
+  const { text } = useLanguage();
+  return (
+    <div className="uninstall-reason-row">
+      <button
+        type="button"
+        className="uninstall-reason-btn"
+        aria-pressed={isSelected}
+        aria-disabled={isDisabled ? "true" : undefined}
+        onClick={onSelect}
+      >
+        <span>{text.UNINSTALL[`r_${code}`]}</span>
+        <span className="uninstall-saved" aria-hidden="true">
+          {isSelected && !hasError ? text.UNINSTALL.saved : ""}
+        </span>
+      </button>
+      {children}
+    </div>
   );
 }
 

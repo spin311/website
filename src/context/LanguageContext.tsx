@@ -12,7 +12,7 @@ import enText from "../assets/translations/en.json";
 import sloText from "../assets/translations/sl.json";
 import { ReactNodeProps } from "../types/PropTypes";
 import { Language } from "../types/enums";
-import { readStoredLanguage } from "../helpers/preferences";
+import { readStorage, readStoredLanguage } from "../helpers/preferences";
 
 type LanguageContextType = {
   language: Language;
@@ -41,8 +41,12 @@ export function LanguageProvider({ children }: ReactNodeProps) {
     setLanguage(newLanguage);
   }, []);
 
+  // Writing the default on first load would make "no saved choice" unreadable
+  // (the uninstall page picks Slovenian from the browser's language only then).
   useEffect(() => {
-    localStorage.setItem("language", language);
+    if (language !== Language.ENGLISH || readStorage("language") !== null) {
+      localStorage.setItem("language", language);
+    }
   }, [language]);
 
   const toggleLanguage = () => {

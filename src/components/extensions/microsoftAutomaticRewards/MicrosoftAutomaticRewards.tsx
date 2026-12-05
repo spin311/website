@@ -3,6 +3,7 @@ import {
   faCircleQuestion,
   faLightbulb,
   faListOl,
+  faShieldHalved,
 } from "@fortawesome/free-solid-svg-icons";
 
 import { useLanguage } from "../../../context/LanguageContext";
@@ -22,6 +23,7 @@ function MicrosoftAutomaticRewards() {
   const sections = [
     { id: "setup", icon: faListOl, text: text.EXTENSION.setup_title },
     { id: "features", icon: faLightbulb, text: text.GENERAL.features },
+    { id: "privacy", icon: faShieldHalved, text: text.EXTENSION.privacy_title },
     { id: "faq", icon: faCircleQuestion, text: text.EXTENSION.faq_title },
   ];
   const { src, srcSet } = retinaImage("microsoft", 170, 170);
@@ -68,6 +70,11 @@ function MicrosoftAutomaticRewards() {
           className="ext-shot-narrow"
           sizes="(max-width: 767px) 80vw, 400px"
         />
+      </section>
+
+      <section id="privacy">
+        <h2>{text.EXTENSION.privacy_title}</h2>
+        <p>{text.EXTENSION.privacy_uninstall}</p>
       </section>
 
       <section id="faq">

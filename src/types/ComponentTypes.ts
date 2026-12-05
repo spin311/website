@@ -73,8 +73,29 @@ export type Mail = {
 export type UninstallBody = {
   extension_name: string;
   reason: string;
+  reason_code?: string;
+  version?: string;
+  browser?: string;
+  lang?: string;
+  installed?: string;
   contact?: string;
   message?: string;
+};
+
+export type UninstallEditBody = {
+  token: string;
+  reason: string;
+  reason_code: string;
+  message: string;
+  contact: string;
+};
+
+export type UninstallOpenBody = {
+  extension_name: string;
+  version: string;
+  browser: string;
+  lang: string;
+  installed: string;
 };
 
 export interface MailResponse {
