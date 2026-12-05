@@ -2,7 +2,7 @@ import React from "react";
 import { Helmet } from "react-helmet";
 
 import { useLanguage } from "../context/LanguageContext";
-import { getPageMeta, SITE_NAME, type Translations } from "./routes";
+import { getPageMeta, SITE_NAME } from "./routes";
 
 /** `<` is escaped so a value can never close the script tag. */
 const serializeJsonLd = (data: object) =>
@@ -15,7 +15,7 @@ const serializeJsonLd = (data: object) =>
  */
 function RouteMeta({ path }: { path: string }) {
   const { text } = useLanguage();
-  const meta = getPageMeta(path, text as Translations);
+  const meta = getPageMeta(path, text);
 
   return (
     <Helmet>

@@ -6,7 +6,11 @@ import "./fontAwesome";
 import { BrowserRouter } from "react-router-dom";
 
 import AppRoutes, { preloadRoute } from "./AppRoutes";
-import { canHydratePrerenderedHtml } from "./helpers/preferences";
+import {
+  canHydratePrerenderedHtml,
+  visitLanguage,
+} from "./helpers/preferences";
+import { loadTranslations } from "./helpers/translations";
 
 // A deploy replaces the hashed route chunks, so a tab opened before it can ask for
 // files that no longer exist. Reload to pick up the new index.html, at most once per
@@ -35,12 +39,23 @@ const app = (
 // Netlify serves every page prerendered (scripts/prerender.mjs). That HTML shows the
 // default visit (English, light theme), so only visitors who match it can hydrate it;
 // everyone else, and `vite dev` where #root is empty, gets a client render. The route's
-// chunk is loaded first so the prerendered page stays on screen until the app can
-// replace it, with no blank frame in between.
+// chunk, and the text of a language only the extension views have, are loaded first so
+// the prerendered page stays on screen until the app can replace it, with no blank
+// frame or English flash in between.
 const { pathname, search } = window.location;
 if (container.hasChildNodes() && canHydratePrerenderedHtml(pathname, search)) {
   hydrateRoot(container, app);
 } else {
-  const render = () => createRoot(container).render(app);
-  preloadRoute(pathname.replace(/(.)\/$/, "$1")).then(render, render);
+  const language = visitLanguage(pathname, search);
+  const render = () => {
+    document.documentElement.lang = language;
+    createRoot(container).render(app);
+  };
+  Promise.all([
+    preloadRoute(pathname.replace(/(.)\/$/, "$1")).catch(() => undefined),
+    // A failed load leaves the page in English (LanguageProvider)
+    loadTranslations(language).catch((error) =>
+      console.warn(`Could not load the ${language} text`, error),
+    ),
+  ]).then(render, render);
 }

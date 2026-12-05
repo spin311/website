@@ -3,6 +3,7 @@ import React from "react";
 import { useLanguage } from "../../../context/LanguageContext";
 import useExtensionUsers from "../../../hooks/useExtensionUsers";
 import { Language } from "../../../types/enums";
+import { numberLocale } from "../../../helpers/languages";
 import { ExtensionInfo } from "../extensionInfo";
 
 type ExtensionFactsProps = {
@@ -12,9 +13,7 @@ type ExtensionFactsProps = {
 };
 
 export function formatUsers(users: number, language: Language): string {
-  return users.toLocaleString(
-    language === Language.ENGLISH ? "en-US" : "sl-SI",
-  );
+  return users.toLocaleString(numberLocale(language));
 }
 
 /** One line of facts under an extension's intro: users, browsers, price, license. */

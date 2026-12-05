@@ -3,8 +3,6 @@ import React, { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 
 import { useLanguage } from "../../../context/LanguageContext";
-import { readStorage } from "../../../helpers/preferences";
-import { Language } from "../../../types/enums";
 import ReasonHelp from "./ReasonHelp";
 import { postOpen } from "./uninstallApi";
 import {
@@ -46,7 +44,7 @@ function useQueryFields() {
 }
 
 function Uninstall() {
-  const { text, changeLanguage } = useLanguage();
+  const { text } = useLanguage();
   const fields = useQueryFields();
   const { info, version, browser, lang, installed, rawName } = fields;
   const answer = useUninstallAnswer({
@@ -57,19 +55,6 @@ function Uninstall() {
     installed,
   });
   const hasCountedOpen = useRef(false);
-  const [searchParams] = useSearchParams();
-  const [initialLang] = useState(() =>
-    cleanParam("lang", searchParams.get("lang")).toLowerCase(),
-  );
-
-  // Read once, before the language provider stores its default: after that
-  // there is no telling a saved choice from the default.
-  useEffect(() => {
-    if (readStorage("language") === null && initialLang.startsWith("sl")) {
-      changeLanguage(Language.SLOVENIAN);
-    }
-  }, [initialLang, changeLanguage]);
-
   useEffect(() => {
     if (hasCountedOpen.current || !rawName || !version) {
       return;
