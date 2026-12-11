@@ -62,7 +62,7 @@ function FreeGameClaimer() {
       {/* The extension's popup links here: keep the id "whats-new". */}
       <section id="whats-new">
         <h2>{text.CLAIMER.whats_new_title}</h2>
-        <TranslatedList group={GROUP} keys={numberedKeys("new", 3)} />
+        <TranslatedList group={GROUP} keys={numberedKeys("new", 4)} />
       </section>
 
       <section id="setup">
