@@ -244,7 +244,7 @@ function canonicalUrl(path: string): string {
 /** Everything a page puts in <head>. `text` is the current language's translations. */
 export function getPageMeta(
   path: string,
-  text: Translations = enText as Translations,
+  text: Translations = enText,
 ): PageMeta {
   const route =
     ROUTES.find((candidate) => candidate.path === path) ?? NOT_FOUND;
