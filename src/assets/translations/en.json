@@ -280,7 +280,11 @@
     "q7": "Is it really free?",
     "a7": "Yes. It has no ads, no paid tier and no premium features, and the code is open source. If it saves you money, you can support it below, but you never have to.",
     "q8": "Is there a version for Microsoft Edge?",
-    "a8": "Not on Edge Add-ons yet, but Edge can install the Chrome version: open the Chrome Web Store link at the top of this page and allow extensions from other stores when Edge asks.",
+    "a8": "Yes: <a href='https://microsoftedge.microsoft.com/addons/detail/free-game-claimer-epic-/gbalfnahflaihgdommibmfopogdgcnjn' target='_blank' rel='noopener noreferrer'>Free Game Claimer on Edge Add-ons</a>.",
+    "q9": "Does it work on a phone?",
+    "a9": "On Android, yes: in Firefox for Android, install it from <a href='https://addons.mozilla.org/firefox/addon/free-game-claime-steam-epic/?utm_source=website&utm_medium=landing-page' target='_blank' rel='noopener noreferrer'>Firefox Add-ons</a> (version 4.2.0 or later). Android stops Firefox in the background, so the check runs when you open Firefox again. There's no version for Chrome on Android or for iPhone.",
+    "q10": "Does it claim while my computer is off?",
+    "a10": "No. It claims while your browser is running. To claim while your computer is off, the browser has to run on a machine that stays on, in a normal window, because Epic blocks headless browsers. <a href='https://github.com/vogler/free-games-claimer' target='_blank' rel='noopener noreferrer'>vogler/free-games-claimer</a> is a command-line tool made for servers.",
     "welcome_support_text": "Donations keep it working when stores change."
   },
   "UNINSTALL": {
