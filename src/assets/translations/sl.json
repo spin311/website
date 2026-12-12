@@ -282,7 +282,11 @@
     "q7": "Je res brezplačna?",
     "a7": "Da. Nima oglasov, plačljive različice ali premium funkcij, koda pa je odprta. Če vam prihrani denar, jo lahko podprete v razdelku Doniraj na tej strani, vendar vam ni treba.",
     "q8": "Ali obstaja različica za Microsoft Edge?",
-    "a8": "V trgovini Edge Add-ons je še ni, a Edge lahko namesti različico za Chrome: odprite povezavo do Chrome Web Store na vrhu strani in dovolite razširitve iz drugih trgovin, ko vas Edge vpraša.",
+    "a8": "Da: <a href='https://microsoftedge.microsoft.com/addons/detail/free-game-claimer-epic-/gbalfnahflaihgdommibmfopogdgcnjn' target='_blank' rel='noopener noreferrer'>Free Game Claimer v trgovini Edge Add-ons</a>.",
+    "q9": "Ali deluje na telefonu?",
+    "a9": "Na Androidu da: v Firefoxu za Android jo namestite s strani <a href='https://addons.mozilla.org/firefox/addon/free-game-claime-steam-epic/?utm_source=website&utm_medium=landing-page' target='_blank' rel='noopener noreferrer'>Firefox Add-ons</a> (različica 4.2.0 ali novejša). Android Firefox v ozadju ustavi, zato razširitev preveri igre, ko Firefox znova odprete. Za Chrome na Androidu in za iPhone različice ni.",
+    "q10": "Ali prevzema igre, ko je računalnik izklopljen?",
+    "a10": "Ne. Igre prevzema, dokler je brskalnik odprt. Da bi jih prevzemala tudi, ko je vaš računalnik izklopljen, mora brskalnik teči na računalniku, ki je stalno vklopljen, in to v običajnem oknu, saj Epic blokira brskalnike brez okna (headless). Za strežnike je narejeno orodje za ukazno vrstico <a href='https://github.com/vogler/free-games-claimer' target='_blank' rel='noopener noreferrer'>vogler/free-games-claimer</a>.",
     "welcome_support_text": "Donacije omogočajo, da deluje tudi, ko trgovine kaj spremenijo."
   },
   "UNINSTALL": {
