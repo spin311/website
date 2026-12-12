@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import enText from "../assets/translations/en.json";
 import slText from "../assets/translations/sl.json";
-import { getPageMeta, PRERENDER_PATHS, type Translations } from "../seo/routes";
+import { getPageMeta, PRERENDER_PATHS } from "../seo/routes";
 
 describe("the privacy policy route", () => {
   it("is prerendered", () => {
@@ -20,7 +20,7 @@ describe("the privacy policy route", () => {
   });
 
   it("follows the page's language", () => {
-    const meta = getPageMeta("/privacy", slText as Translations);
+    const meta = getPageMeta("/privacy", slText);
 
     expect(meta.title).toBe(slText.PRIVACY.meta_title);
     expect(meta.title).not.toBe(enText.PRIVACY.meta_title);

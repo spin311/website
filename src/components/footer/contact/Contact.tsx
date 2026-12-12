@@ -75,7 +75,7 @@ export default function Contact({
           "error",
         );
       }
-    } catch (e) {
+    } catch {
       createNotification(text.CONTACT.error, "error");
     } finally {
       setIsSending(false);
