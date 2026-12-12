@@ -26,12 +26,17 @@ import WelcomeView, { WelcomeConfig } from "./WelcomeView";
 type ExtensionPageProps = {
   extension: ExtensionInfo;
   icon: { src: string; srcSet?: string; alt: string };
-  /** Sidebar entries for the page's own sections, between Home and Donate. */
+  /** Sidebar entries for the page's own sections, between Home and Donate. A page that lists
+   *  a "donate" entry renders <Donate> itself, in that place. */
   sections: Section[];
   /** What the install-time view (?welcome=1) shows. */
   welcome: WelcomeConfig;
   children: ReactNode;
 };
+
+export function donateSection(text: string): Section {
+  return { id: "donate", icon: faDonate, text };
+}
 
 /** Shared frame of an extension page: sidebar, header with store links, donate, contact. */
 function ExtensionPage({
@@ -43,6 +48,7 @@ function ExtensionPage({
 }: ExtensionPageProps) {
   const { text } = useLanguage();
   const [searchParams] = useSearchParams();
+  const hasOwnDonate = sections.some((section) => section.id === "donate");
   const navSections: Section[] = [
     {
       id: "back",
@@ -53,7 +59,7 @@ function ExtensionPage({
     },
     { id: "home", icon: faHouse, text: text.GENERAL.home },
     ...sections,
-    { id: "donate", icon: faDonate, text: text.GENERAL.donate },
+    ...(hasOwnDonate ? [] : [donateSection(text.GENERAL.donate)]),
     { id: "contact", icon: faAddressBook, text: text.CONTACT.contact },
   ];
   const links: Link[] = [
@@ -107,7 +113,9 @@ function ExtensionPage({
             image={icon}
           />
           {children}
-          <Donate source={extensionDonateSource(extension)} />
+          {!hasOwnDonate && (
+            <Donate source={extensionDonateSource(extension)} />
+          )}
           <Contact />
           <Footer />
         </div>

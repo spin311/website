@@ -120,6 +120,12 @@
     margin-inline: auto;
 }
 
+/* A full-height popup capture, near the popup's real width: at the column's width it would fill the screen. */
+.ext-shot-popup {
+    max-width: 340px;
+    margin-inline: auto;
+}
+
 /* Two portrait popup captures side by side, stacked on narrow screens. */
 .ext-shot-pair {
     display: grid;

@@ -4,7 +4,7 @@ import React from "react";
 import { useLanguage } from "../../../context/LanguageContext";
 import DonateOptions from "./DonateOptions";
 
-/** The donate section at the end of each extension page. */
+/** The donate section of each extension page. */
 function Donate({ source }: { source: string }) {
   const { text } = useLanguage();
   return (

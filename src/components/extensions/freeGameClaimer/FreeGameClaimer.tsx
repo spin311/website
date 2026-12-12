@@ -9,25 +9,28 @@ import {
 
 import { useLanguage } from "../../../context/LanguageContext";
 import { IMAGES_URL } from "../../../helpers/images";
-import { FREE_GAME_CLAIMER } from "../extensionInfo";
-import ExtensionPage from "../shared/ExtensionPage";
+import Donate from "../donate/Donate";
+import { FREE_GAME_CLAIMER, extensionDonateSource } from "../extensionInfo";
+import ExtensionPage, { donateSection } from "../shared/ExtensionPage";
 import ExtensionFacts from "../shared/ExtensionFacts";
 import FaqList from "../shared/FaqList";
 import Screenshot from "../shared/Screenshot";
 import TranslatedList, { numberedKeys } from "../shared/TranslatedList";
 
 const GROUP = "CLAIMER";
+const POPUP_SIZES = "(max-width: 767px) 80vw, 340px";
 
 function FreeGameClaimer() {
   const { text } = useLanguage();
   const sections = [
+    { id: "setup", icon: faListOl, text: text.EXTENSION.setup_title },
+    { id: "features", icon: faLightbulb, text: text.GENERAL.features },
+    donateSection(text.GENERAL.donate),
     {
       id: "whats-new",
       icon: faWandMagicSparkles,
       text: text.CLAIMER.whats_new_nav,
     },
-    { id: "setup", icon: faListOl, text: text.EXTENSION.setup_title },
-    { id: "features", icon: faLightbulb, text: text.GENERAL.features },
     { id: "privacy", icon: faShieldHalved, text: text.EXTENSION.privacy_title },
     { id: "faq", icon: faCircleQuestion, text: text.EXTENSION.faq_title },
   ];
@@ -59,12 +62,6 @@ function FreeGameClaimer() {
         />
       </section>
 
-      {/* The extension's popup links here: keep the id "whats-new". */}
-      <section id="whats-new">
-        <h2>{text.CLAIMER.whats_new_title}</h2>
-        <TranslatedList group={GROUP} keys={numberedKeys("new", 3)} />
-      </section>
-
       <section id="setup">
         <h2>{text.EXTENSION.setup_title}</h2>
         <TranslatedList
@@ -75,23 +72,35 @@ function FreeGameClaimer() {
         />
         <Screenshot
           name="claimer-settings"
-          width={380}
-          height={269}
+          width={360}
+          height={600}
           alt={text.CLAIMER.settings_caption}
           caption={text.CLAIMER.settings_caption}
+          className="ext-shot-popup"
+          sizes={POPUP_SIZES}
         />
       </section>
 
       <section id="features">
         <h2>{text.GENERAL.features}</h2>
-        <TranslatedList group={GROUP} keys={numberedKeys("feature", 9)} />
+        <TranslatedList group={GROUP} keys={numberedKeys("feature", 10)} />
         <Screenshot
           name="claimer-library"
-          width={380}
-          height={269}
+          width={360}
+          height={480}
           alt={text.CLAIMER.library_caption}
           caption={text.CLAIMER.library_caption}
+          className="ext-shot-popup"
+          sizes={POPUP_SIZES}
         />
+      </section>
+
+      <Donate source={extensionDonateSource(FREE_GAME_CLAIMER)} />
+
+      {/* The extension's popup links here: keep the id "whats-new". */}
+      <section id="whats-new">
+        <h2>{text.CLAIMER.whats_new_title}</h2>
+        <TranslatedList group={GROUP} keys={numberedKeys("new", 4)} />
       </section>
 
       <section id="privacy">
