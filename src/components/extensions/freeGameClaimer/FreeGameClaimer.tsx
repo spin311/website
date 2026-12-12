@@ -9,8 +9,9 @@ import {
 
 import { useLanguage } from "../../../context/LanguageContext";
 import { IMAGES_URL } from "../../../helpers/images";
-import { FREE_GAME_CLAIMER } from "../extensionInfo";
-import ExtensionPage from "../shared/ExtensionPage";
+import Donate from "../donate/Donate";
+import { FREE_GAME_CLAIMER, extensionDonateSource } from "../extensionInfo";
+import ExtensionPage, { donateSection } from "../shared/ExtensionPage";
 import ExtensionFacts from "../shared/ExtensionFacts";
 import FaqList from "../shared/FaqList";
 import Screenshot from "../shared/Screenshot";
@@ -24,6 +25,7 @@ function FreeGameClaimer() {
   const sections = [
     { id: "setup", icon: faListOl, text: text.EXTENSION.setup_title },
     { id: "features", icon: faLightbulb, text: text.GENERAL.features },
+    donateSection(text.GENERAL.donate),
     {
       id: "whats-new",
       icon: faWandMagicSparkles,
@@ -92,6 +94,8 @@ function FreeGameClaimer() {
           sizes={POPUP_SIZES}
         />
       </section>
+
+      <Donate source={extensionDonateSource(FREE_GAME_CLAIMER)} />
 
       {/* The extension's popup links here: keep the id "whats-new". */}
       <section id="whats-new">
