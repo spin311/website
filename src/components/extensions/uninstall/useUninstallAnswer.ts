@@ -15,6 +15,30 @@ const EXPIRED_STATUSES = [404, 410];
 
 const NOTHING_SENT: Sent = { message: "", contact: "" };
 
+export type SendAction = "blocked" | "confirm" | "edit" | "post";
+
+const isEditable = (handle: Handle): handle is AnswerHandle =>
+  handle !== null && handle !== "legacy";
+
+/**
+ * A tap already saved the reason, so Send with no new text only confirms it: both
+ * boxes are optional, and the button must not wait for something to be typed.
+ */
+export function sendAction(
+  selected: ReasonCode | null,
+  handle: Handle,
+  draft: Sent,
+  sent: Sent,
+): SendAction {
+  if (selected === null) {
+    return "blocked";
+  }
+  if (draft.message === sent.message && draft.contact === sent.contact) {
+    return "confirm";
+  }
+  return isEditable(handle) ? "edit" : "post";
+}
+
 /**
  * One answer per page visit: the first tap creates it, later taps and Send edit it.
  * While the API still answers with the old plain string ("legacy"), later taps only
@@ -104,20 +128,17 @@ export function useUninstallAnswer(base: UninstallOpenBody) {
         return;
       }
       const draft = { message, contact };
-      if (handle === null || handle === "legacy") {
-        const result = await postAnswer(fullBody(selected, draft));
-        setHandle(result);
-      } else {
+      const action = sendAction(selected, handle, draft, sent);
+      if (action === "post") {
+        setHandle(await postAnswer(fullBody(selected, draft)));
+      } else if (action === "edit" && isEditable(handle)) {
         await edit(handle, selected, draft);
       }
       setSent(draft);
       setStatus("sent");
     });
 
-  const canSend =
-    selected !== null &&
-    !isBusy &&
-    (message !== sent.message || contact !== sent.contact);
+  const canSend = selected !== null && !isBusy;
 
   return {
     selected,
