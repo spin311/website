@@ -31,7 +31,7 @@ function FreeGameClaimer() {
       icon: faWandMagicSparkles,
       text: text.CLAIMER.whats_new_nav,
     },
-    { id: "privacy", icon: faShieldHalved, text: text.EXTENSION.privacy_title },
+    { id: "privacy", icon: faShieldHalved, text: text.CLAIMER.permissions_nav },
     { id: "faq", icon: faCircleQuestion, text: text.EXTENSION.faq_title },
   ];
 
@@ -104,8 +104,13 @@ function FreeGameClaimer() {
       </section>
 
       <section id="privacy">
-        <h2>{text.EXTENSION.privacy_title}</h2>
-        <TranslatedList group={GROUP} keys={numberedKeys("privacy", 4)} />
+        <h2>{text.CLAIMER.permissions_title}</h2>
+        <p>{text.CLAIMER.permissions_intro}</p>
+        <TranslatedList group={GROUP} keys={numberedKeys("perm", 7)} />
+        <h3>{text.CLAIMER.cant_title}</h3>
+        <TranslatedList group={GROUP} keys={numberedKeys("cant", 3)} />
+        <h3>{text.EXTENSION.privacy_title}</h3>
+        <TranslatedList group={GROUP} keys={numberedKeys("privacy", 2)} />
         <p>{text.EXTENSION.privacy_uninstall}</p>
       </section>
 
