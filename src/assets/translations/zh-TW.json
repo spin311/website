@@ -7,6 +7,7 @@
     "website": "網站",
     "type": "類型",
     "sort_by": "排序方式",
+    "noSort": "不排序",
     "starsAsc": "GitHub 星號數（遞增）",
     "starsDesc": "GitHub 星號數（遞減）",
     "nameAsc": "專案名稱（遞增，A - Z）",

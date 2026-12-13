@@ -7,6 +7,7 @@
     "website": "Site web",
     "type": "Type",
     "sort_by": "Trier par",
+    "noSort": "Sans tri",
     "starsAsc": "Nombre d’étoiles GitHub, par ordre croissant",
     "starsDesc": "Nombre d’étoiles GitHub, par ordre décroissant",
     "nameAsc": "Nom du projet, par ordre croissant (A - Z)",

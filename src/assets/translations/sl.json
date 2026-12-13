@@ -8,6 +8,7 @@
     "website": "Spletna stran",
     "type": "Vrsta",
     "sort_by": "Razvrsti po",
+    "noSort": "Brez razvrščanja",
     "starsAsc": "Število GitHub zvezdic naraščajoče",
     "starsDesc": "Število GitHub zvezdic padajoče",
     "nameAsc": "Ime projekta naraščajoče (A - Ž)",

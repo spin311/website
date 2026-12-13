@@ -8,6 +8,7 @@
     "website": "Website",
     "type": "Type",
     "sort_by": "Sort by",
+    "noSort": "No sort",
     "starsAsc": "Number of GitHub stars ascending",
     "starsDesc": "Number of GitHub stars descending",
     "nameAsc": "Project name ascending (A - Z)",
