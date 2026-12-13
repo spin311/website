@@ -15,6 +15,7 @@ import { IMAGES_URL, retinaImage } from "../../helpers/images";
 import numeral from "numeral";
 import useFlipAnimation from "../../hooks/useFlipAnimation";
 import { fetchJson } from "../../helpers/api";
+import { NO_SORT, sortProjects } from "../../helpers/projectSort";
 import {
   FREE_GAME_CLAIMER,
   PROLIFIC_STUDIES_NOTIFIER,
@@ -47,24 +48,6 @@ function Main({ classes = "" }: MainProps) {
         created_at: "2025-09-03",
       },
       {
-        id: 1,
-        extensionId: "ocmmbfdhomnkljmjkmafegefcgcfkefo",
-        name: "Search Automatic Rewards",
-        ghName: "MicrosoftRewardsWebsite",
-        type: text.PROJECT.t_extension,
-        ghUrl: "https://github.com/spin311/MicrosoftRewardsWebsite",
-        description: text.PROJECT.p1_description,
-        img: retinaImage("microsoft", 150, 150),
-        website: "/microsoft-automatic-rewards",
-        download_link:
-          "https://chromewebstore.google.com/detail/microsoft-automatic-rewar/ocmmbfdhomnkljmjkmafegefcgcfkefo",
-        stars: 0,
-        forks: 0,
-        users: SEARCH_AUTOMATIC_REWARDS.fallbackUsers,
-        rating: 4.5,
-        created_at: null,
-      },
-      {
         id: 2,
         extensionId: "mndghaafpgiinfecbbbcppppiblmjepk",
         name: "Free Game Claimer",
@@ -79,6 +62,24 @@ function Main({ classes = "" }: MainProps) {
         stars: 0,
         forks: 0,
         users: FREE_GAME_CLAIMER.fallbackUsers,
+        rating: 4.5,
+        created_at: null,
+      },
+      {
+        id: 1,
+        extensionId: "ocmmbfdhomnkljmjkmafegefcgcfkefo",
+        name: "Search Automatic Rewards",
+        ghName: "MicrosoftRewardsWebsite",
+        type: text.PROJECT.t_extension,
+        ghUrl: "https://github.com/spin311/MicrosoftRewardsWebsite",
+        description: text.PROJECT.p1_description,
+        img: retinaImage("microsoft", 150, 150),
+        website: "/microsoft-automatic-rewards",
+        download_link:
+          "https://chromewebstore.google.com/detail/microsoft-automatic-rewar/ocmmbfdhomnkljmjkmafegefcgcfkefo",
+        stars: 0,
+        forks: 0,
+        users: SEARCH_AUTOMATIC_REWARDS.fallbackUsers,
         rating: 4.5,
         created_at: null,
       },
@@ -272,7 +273,7 @@ function Main({ classes = "" }: MainProps) {
     // eslint-disable-next-line
   }, [text]);
 
-  const [sortOption, setSortOption] = useState("");
+  const [sortOption, setSortOption] = useState(NO_SORT);
 
   const experiences: ExperienceType[] = [
     {
@@ -337,24 +338,8 @@ function Main({ classes = "" }: MainProps) {
     const option = event.target.value;
     setSortOption(option);
 
-    const sortFunctions: Record<
-      string,
-      (a: ProjectType, b: ProjectType) => number
-    > = {
-      "stars-": (a, b) => b.stars - a.stars,
-      "stars+": (a, b) => a.stars - b.stars,
-      "name+": (a, b) => a.name.localeCompare(b.name),
-      "name-": (a, b) => b.name.localeCompare(a.name),
-      "date+": (a, b) =>
-        new Date(a.created_at ?? 0).getTime() -
-        new Date(b.created_at ?? 0).getTime(),
-      "date-": (a, b) =>
-        new Date(b.created_at ?? 0).getTime() -
-        new Date(a.created_at ?? 0).getTime(),
-    };
-
     captureOrder();
-    setProjects([...projects].sort(sortFunctions[option]));
+    setProjects(sortProjects(projects, option, allProjects));
   };
 
   function formatBigNumbers(number: number) {
@@ -400,6 +385,7 @@ function Main({ classes = "" }: MainProps) {
           value={sortOption}
           className="sort-select"
         >
+          <option value={NO_SORT}>{text.GENERAL.noSort}</option>
           <option value="stars-">{text.GENERAL.starsDesc}</option>
           <option value="stars+">{text.GENERAL.starsAsc}</option>
           <option value="name+">{text.GENERAL.nameAsc}</option>

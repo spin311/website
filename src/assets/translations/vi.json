@@ -7,6 +7,7 @@
     "website": "Trang web",
     "type": "Loại",
     "sort_by": "Sắp xếp theo",
+    "noSort": "Không sắp xếp",
     "starsAsc": "Số sao GitHub tăng dần",
     "starsDesc": "Số sao GitHub giảm dần",
     "nameAsc": "Tên dự án tăng dần (A - Z)",
