@@ -154,7 +154,6 @@ export default function Contact({
           rows={6}
           value={inputs.body}
           onChange={handleChange}
-          placeholder={text.CONTACT.message_placeholder}
           required
         ></textarea>
 

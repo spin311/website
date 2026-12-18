@@ -1,7 +1,6 @@
-import React, { useEffect, useState, useMemo, ChangeEvent } from "react";
+import React, { useEffect, useState, useMemo } from "react";
 
 import { useLanguage } from "../../context/LanguageContext";
-import "./Main.css";
 import {
   ExperienceType,
   ProjectType,
@@ -13,9 +12,7 @@ import Project from "./project/Project";
 import { IMAGES_URL, retinaImage } from "../../helpers/images";
 
 import numeral from "numeral";
-import useFlipAnimation from "../../hooks/useFlipAnimation";
 import { fetchJson } from "../../helpers/api";
-import { NO_SORT, sortProjects } from "../../helpers/projectSort";
 import {
   FREE_GAME_CLAIMER,
   PROLIFIC_STUDIES_NOTIFIER,
@@ -163,8 +160,6 @@ function Main({ classes = "" }: MainProps) {
   );
 
   const [projects, setProjects] = useState<ProjectType[]>(allProjects);
-  const { containerRef: projectsRef, captureOrder } =
-    useFlipAnimation<HTMLDivElement>(projects);
 
   const [isLoading, setIsLoading] = useState(true);
 
@@ -218,8 +213,6 @@ function Main({ classes = "" }: MainProps) {
           return updatedProject;
         }),
       );
-      // Merge into the current list so a sort chosen while the requests were in
-      // flight is kept
       const updatedById = new Map(
         updatedProjects.map((project) => [project.id, project]),
       );
@@ -272,8 +265,6 @@ function Main({ classes = "" }: MainProps) {
     setProjects(updatedProjects);
     // eslint-disable-next-line
   }, [text]);
-
-  const [sortOption, setSortOption] = useState(NO_SORT);
 
   const experiences: ExperienceType[] = [
     {
@@ -334,14 +325,6 @@ function Main({ classes = "" }: MainProps) {
     },
   ];
 
-  const handleSortChange = (event: ChangeEvent<HTMLSelectElement>) => {
-    const option = event.target.value;
-    setSortOption(option);
-
-    captureOrder();
-    setProjects(sortProjects(projects, option, allProjects));
-  };
-
   function formatBigNumbers(number: number) {
     return numeral(number).format("0,0").replace(/,/g, " ");
   }
@@ -378,24 +361,9 @@ function Main({ classes = "" }: MainProps) {
       <hr />
       <div id="projects">
         <h2>{text.PROJECT.title}</h2>
-        <label htmlFor="sort">{text.GENERAL.sort_by}: </label>
-        <select
-          id="sort"
-          onChange={handleSortChange}
-          value={sortOption}
-          className="sort-select"
-        >
-          <option value={NO_SORT}>{text.GENERAL.noSort}</option>
-          <option value="stars-">{text.GENERAL.starsDesc}</option>
-          <option value="stars+">{text.GENERAL.starsAsc}</option>
-          <option value="name+">{text.GENERAL.nameAsc}</option>
-          <option value="name-">{text.GENERAL.nameDesc}</option>
-          <option value="date+">{text.GENERAL.dateAsc}</option>
-          <option value="date-">{text.GENERAL.dateDesc}</option>
-        </select>
-        <div className="projects" ref={projectsRef}>
+        <div className="projects">
           {projects.map((project) => (
-            <div key={project.id} data-flip-id={project.id}>
+            <div key={project.id}>
               <Project project={project} isLoading={isLoading} />
             </div>
           ))}

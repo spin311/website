@@ -88,8 +88,8 @@ body {
   margin: 0 auto;
   padding: 1em;
   background: var(--background-secondary-color);
-  border-radius: 5px;
-  box-shadow: 0 0 10px var(--shadow-color);
+  border: 1px solid rgba(128, 128, 128, 0.3);
+  border-radius: 6px;
 }
 
 .w-40 {

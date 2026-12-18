@@ -1,15 +1,15 @@
 .project-card {
-    border: 2px solid var(--border-color);
-    border-radius: 20px;
+    border: 1px solid rgba(128, 128, 128, 0.3);
+    border-radius: 6px;
     margin: 20px 0;
-    padding: 10px;
-    background: var(--background-secondary-color);
+    padding: 16px;
+    background: var(--background-card-color);
 }
 
 .project-image {
     max-width: 150px;
     max-height: 150px;
-    border-radius: 10%;
+    border-radius: 6px;
 }
 
 .project-header {
@@ -18,8 +18,7 @@
 }
 
 .project-date {
-    margin-right: 15px;
-    margin-top: 15px;
+    color: var(--text-secondary-color);
 }
 
 .project-links {
@@ -30,8 +29,4 @@
 
 .ml-small {
     margin-left: 0.5em;
-}
-
-.bold-light {
-    font-weight: 600;
 }

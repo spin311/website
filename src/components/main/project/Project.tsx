@@ -20,7 +20,7 @@ type ProjectProps = {
 };
 
 function Project({ project, isLoading }: ProjectProps) {
-  const { text } = useLanguage();
+  const { text, language } = useLanguage();
   const {
     name,
     description,
@@ -30,13 +30,13 @@ function Project({ project, isLoading }: ProjectProps) {
     ghUrl,
     stars,
     forks,
-    type,
     created_at,
   } = project;
   const formattedDate = created_at
-    ? new Date(created_at)
-        .toLocaleDateString("en-US", { month: "2-digit", year: "numeric" })
-        .replace("/", " /")
+    ? new Date(created_at).toLocaleDateString(language, {
+        month: "short",
+        year: "numeric",
+      })
     : '"';
   return (
     <div className="project-card">
@@ -50,11 +50,7 @@ function Project({ project, isLoading }: ProjectProps) {
           alt={name}
           className="project-image"
         />
-        {created_at && (
-          <span className="project-date">
-            <b>{formattedDate} </b>
-          </span>
-        )}
+        {created_at && <span className="project-date">{formattedDate}</span>}
       </span>
       <h3>
         {website ? (
@@ -100,9 +96,6 @@ function Project({ project, isLoading }: ProjectProps) {
           </a>
         )}
       </div>
-      <p>
-        {text.GENERAL.type}: <span className="bold-light">{type}</span>
-      </p>
       <p>{description}</p>
     </div>
   );
