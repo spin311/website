@@ -30,7 +30,6 @@ function Project({ project, isLoading }: ProjectProps) {
     ghUrl,
     stars,
     forks,
-    type,
     created_at,
   } = project;
   const formattedDate = created_at
@@ -97,9 +96,6 @@ function Project({ project, isLoading }: ProjectProps) {
           </a>
         )}
       </div>
-      <p>
-        {text.GENERAL.type}: <span className="bold-light">{type}</span>
-      </p>
       <p>{description}</p>
     </div>
   );
