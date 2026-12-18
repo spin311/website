@@ -49,6 +49,7 @@ export type ProjectType = {
   img: ImageType;
   website: string | null;
   download_link?: string;
+  extraLink?: { href: string; text: string; icon: IconDefinition };
   stars: number;
   forks: number;
   users?: number;

@@ -27,6 +27,7 @@ function Project({ project, isLoading }: ProjectProps) {
     img,
     website,
     download_link,
+    extraLink,
     ghUrl,
     stars,
     forks,
@@ -67,6 +68,11 @@ function Project({ project, isLoading }: ProjectProps) {
         {website && (
           <LinkComponent href={website}>
             <FontAwesomeIcon icon={faGlobe} /> {text.GENERAL.website}
+          </LinkComponent>
+        )}
+        {extraLink && (
+          <LinkComponent href={extraLink.href}>
+            <FontAwesomeIcon icon={extraLink.icon} /> {extraLink.text}
           </LinkComponent>
         )}
         {download_link && (

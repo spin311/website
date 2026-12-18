@@ -31,6 +31,8 @@ type ExtensionPageProps = {
   sections: Section[];
   /** What the install-time view (?welcome=1) shows. */
   welcome: WelcomeConfig;
+  /** Header links after the store and GitHub links. */
+  extraLinks?: Link[];
   children: ReactNode;
 };
 
@@ -44,6 +46,7 @@ function ExtensionPage({
   icon,
   sections,
   welcome,
+  extraLinks = [],
   children,
 }: ExtensionPageProps) {
   const { text } = useLanguage();
@@ -84,6 +87,7 @@ function ExtensionPage({
       link: true,
       internal: false,
     },
+    ...extraLinks,
   ];
 
   // Any non-empty value counts; the extensions send welcome=1 on install.

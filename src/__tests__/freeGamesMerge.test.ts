@@ -160,7 +160,7 @@ describe("following a GamerPower link to the store", () => {
     const requested: string[] = [];
     const spy = ((url: string) => {
       requested.push(url);
-      return redirect("https://store.steampowered.com/app/1/")();
+      return redirect("https://store.steampowered.com/app/1/")(url);
     }) as unknown as typeof fetch;
 
     expect(await resolveGiveawayLink(elsewhere, spy)).toEqual(elsewhere);
