@@ -5,7 +5,9 @@ import {
   claimLabel,
   endLabel,
   gameState,
+  giveawaySite,
   isStale,
+  splitIntoSections,
   startLabel,
   storeFilters,
 } from "../components/free-games/schedule";
@@ -53,6 +55,34 @@ describe("a game's state at a given time", () => {
   });
 });
 
+describe("sorting the list into the page's sections", () => {
+  it("keeps store games in free now and puts other sites' keys in giveaways", () => {
+    const sandrock = game({ id: "epic-sandrock", store: "Epic Games" });
+    const mystery = game({
+      id: "epic-mystery",
+      startsAt: "2026-12-18T16:00:00Z",
+    });
+    const dwarven = game({
+      id: "gp-3716",
+      isStoreLink: false,
+      url: "https://na.alienwarearena.com/ucf/show/2175676",
+    });
+    const ended = game({
+      id: "gp-1",
+      isStoreLink: false,
+      endsAt: "2026-12-17T23:59:59Z",
+    });
+
+    expect(splitIntoSections([sandrock, mystery, dwarven, ended], NOW)).toEqual(
+      {
+        free: [sandrock],
+        upcoming: [mystery],
+        giveaways: [dwarven],
+      },
+    );
+  });
+});
+
 describe("whether the list is out of date", () => {
   it("is stale more than 36 hours after its update", () => {
     expect(isStale("2026-12-16T20:59:00Z", NOW)).toBe(true);
@@ -76,6 +106,27 @@ describe("labels", () => {
 
     expect(endLabel(itch, "Europe/Ljubljana")).toBe("Free until 24 Dec");
     expect(endLabel(game({}), "UTC")).toBeNull();
+  });
+
+  it("doesn't call a giveaway free", () => {
+    const dwarven = game({
+      isStoreLink: false,
+      endsAt: "2026-12-24T23:59:59.000Z",
+      isEndDateOnly: true,
+    });
+
+    expect(endLabel(dwarven, "UTC")).toBe("Until 24 Dec");
+  });
+
+  it("names the giveaway's site by its main domain", () => {
+    expect(
+      giveawaySite(
+        game({ url: "https://na.alienwarearena.com/ucf/show/2175676" }),
+      ),
+    ).toBe("alienwarearena.com");
+    expect(
+      giveawaySite(game({ url: "https://www.gamerpower.com/open/a-game" })),
+    ).toBe("gamerpower.com");
   });
 
   it("says when an upcoming game becomes free", () => {
@@ -107,13 +158,13 @@ describe("the store filter", () => {
       game({ store: "STOVE" }),
       game({ store: "Epic Games" }),
       game({ store: "itch.io" }),
-      game({ store: "Rift" }),
+      game({ store: "Meta" }),
     ];
 
     expect(storeFilters(games)).toEqual([
       { store: "Epic Games", count: 1 },
       { store: "itch.io", count: 2 },
-      { store: "Rift", count: 1 },
+      { store: "Meta", count: 1 },
       { store: "STOVE", count: 1 },
     ]);
   });

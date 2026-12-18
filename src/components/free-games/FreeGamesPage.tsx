@@ -7,6 +7,7 @@ import {
   faArrowLeft,
   faCircleInfo,
   faGamepad,
+  faGift,
   faHourglassHalf,
   faHouse,
   faWandMagicSparkles,
@@ -26,7 +27,12 @@ import Header from "../header/Header";
 import SidebarMenu from "../sidebar-menu/SidebarMenu";
 import { FREE_GAMES_DATA } from "./freeGamesData";
 import GameCard from "./GameCard";
-import { formatMoment, gameState, isStale, storeFilters } from "./schedule";
+import {
+  formatMoment,
+  isStale,
+  splitIntoSections,
+  storeFilters,
+} from "./schedule";
 
 export const FREE_GAMES_PATH = "/free-games";
 // Installs from this page show up as "website / free-games" in the stores' reports.
@@ -62,16 +68,15 @@ function FreeGamesPage() {
   const { now, timeZone } = useClock(data?.updatedAt);
   const [selectedStore, setSelectedStore] = useState<string | null>(null);
 
-  const games = data?.games ?? [];
-  const current = games.filter((game) => gameState(game, now) === "now");
-  const upcoming = games.filter((game) => gameState(game, now) === "next");
-  const filters = storeFilters(current);
+  const { free, upcoming, giveaways } = splitIntoSections(
+    data?.games ?? [],
+    now,
+  );
+  const filters = storeFilters(free);
   const store = filters.some((filter) => filter.store === selectedStore)
     ? selectedStore
     : null;
-  const shown = store
-    ? current.filter((game) => game.store === store)
-    : current;
+  const shown = store ? free.filter((game) => game.store === store) : free;
 
   const sections: Section[] = [
     {
@@ -85,6 +90,9 @@ function FreeGamesPage() {
     { id: "games", icon: faGamepad, text: "Free now" },
     ...(upcoming.length > 0
       ? [{ id: "next", icon: faHourglassHalf, text: "Coming next" }]
+      : []),
+    ...(giveaways.length > 0
+      ? [{ id: "giveaways", icon: faGift, text: "Giveaways" }]
       : []),
     { id: "claimer", icon: faWandMagicSparkles, text: "Claim automatically" },
     { id: "about-list", icon: faCircleInfo, text: "About this list" },
@@ -134,7 +142,8 @@ function FreeGamesPage() {
           <section id="games">
             <p className="ext-lead">
               Games you can keep for free on Epic Games, Steam, GOG, itch.io and
-              other stores, in one list. It updates twice a day.
+              other stores, in one list. Keys that other sites give away are in
+              their own section. The list updates twice a day.
             </p>
             <h2>Free now</h2>
             {data && (
@@ -166,7 +175,7 @@ function FreeGamesPage() {
                   aria-pressed={store === null}
                   onClick={() => setSelectedStore(null)}
                 >
-                  All ({current.length})
+                  All ({free.length})
                 </button>
                 {filters.map((filter) => (
                   <button
@@ -216,6 +225,27 @@ function FreeGamesPage() {
             </section>
           )}
 
+          {giveaways.length > 0 && (
+            <section id="giveaways">
+              <h2>Giveaways</h2>
+              <p>
+                Other sites give away keys for these games. You usually sign in
+                on that site to get one, and the keys can run out before the
+                last day.
+              </p>
+              <ul className="fg-grid">
+                {giveaways.map((game) => (
+                  <GameCard
+                    key={game.id}
+                    game={game}
+                    state="now"
+                    timeZone={timeZone}
+                  />
+                ))}
+              </ul>
+            </section>
+          )}
+
           <section id="claimer">
             <h2>Claim them automatically</h2>
             <p>
@@ -250,8 +280,8 @@ function FreeGamesPage() {
             <h2>About this list</h2>
             <p>
               Epic&apos;s free games come from Epic&apos;s own feed, and
-              Steam&apos;s and GOG&apos;s from their stores. The giveaways on
-              other stores come from{" "}
+              Steam&apos;s and GOG&apos;s from their stores. Free games on other
+              stores and the giveaways come from{" "}
               <a
                 href="https://www.gamerpower.com/"
                 target="_blank"
@@ -259,7 +289,9 @@ function FreeGamesPage() {
               >
                 GamerPower
               </a>
-              . It lists games you keep after you claim them.
+              . A game is under Free now when you claim it on the store itself,
+              and under Giveaways when another site hands out its keys. Both
+              list only games you keep after you claim them.
             </p>
             <p>
               The list updates twice a day, at about 04:15 and 16:15 UTC, so

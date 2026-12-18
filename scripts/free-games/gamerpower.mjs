@@ -15,6 +15,7 @@ const STORES = [
   { name: "STOVE", pattern: /stove/i, hosts: ["onstove.com"] },
   { name: "Ubisoft", pattern: /ubisoft/i, hosts: ["ubisoft.com"] },
   { name: "Battle.net", pattern: /battle\.?net/i, hosts: ["battle.net"] },
+  { name: "Meta", pattern: /\b(rift|quest|oculus|meta)\b/i, hosts: ["meta.com", "oculus.com"] },
 ];
 
 /** Platforms that name a store or a PC, not a device worth mentioning. */

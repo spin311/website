@@ -80,11 +80,18 @@ describe("GamerPower's giveaways", () => {
     });
   });
 
-  it("keeps the giveaway's own label when it names no known store", () => {
+  it("names Meta's store for Rift and Quest games", () => {
     expect(byId("gp-3251")).toMatchObject({
       title: "Sharknado VR",
-      store: "Rift",
+      store: "Meta",
       platforms: "VR",
+    });
+  });
+
+  it("keeps the giveaway's own label when it names no known store", () => {
+    expect(byId("gp-3890")).toMatchObject({
+      title: "Rail Story",
+      store: "Humble",
     });
   });
 
@@ -108,7 +115,7 @@ describe("GamerPower's giveaways", () => {
     expect(byId("gp-9001")).toBeUndefined();
     expect(byId("gp-9002")).toBeUndefined();
     expect(byId("gp-9003")).toBeUndefined();
-    expect(games).toHaveLength(7);
+    expect(games).toHaveLength(8);
   });
 
   it("rejects an answer that isn't a list", () => {

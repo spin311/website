@@ -26,6 +26,34 @@ export function gameState(
   return "now";
 }
 
+/** The link goes to a site that hands out keys, not to the store where the game is free. */
+export function isGiveaway(game: Pick<FreeGame, "isStoreLink">): boolean {
+  return !game.isStoreLink;
+}
+
+export type PageSections = {
+  free: FreeGame[];
+  upcoming: FreeGame[];
+  giveaways: FreeGame[];
+};
+
+export function splitIntoSections(
+  games: FreeGame[],
+  now: number,
+): PageSections {
+  const current = games.filter((game) => gameState(game, now) === "now");
+  return {
+    free: current.filter((game) => !isGiveaway(game)),
+    upcoming: games.filter((game) => gameState(game, now) === "next"),
+    giveaways: current.filter(isGiveaway),
+  };
+}
+
+/** "na.alienwarearena.com" becomes "alienwarearena.com", the name readers know. */
+export function giveawaySite(game: Pick<FreeGame, "url">): string {
+  return new URL(game.url).hostname.split(".").slice(-2).join(".");
+}
+
 export function isStale(updatedAt: string, now: number): boolean {
   return now - Date.parse(updatedAt) > STALE_AFTER_MS;
 }
@@ -56,9 +84,11 @@ export function endLabel(game: FreeGame, timeZone?: string): string | null {
   if (!game.endsAt) {
     return null;
   }
-  return game.isEndDateOnly
-    ? `Free until ${formatDay(game.endsAt)}`
-    : `Ends ${formatMoment(game.endsAt, timeZone)}`;
+  if (!game.isEndDateOnly) {
+    return `Ends ${formatMoment(game.endsAt, timeZone)}`;
+  }
+  const day = formatDay(game.endsAt);
+  return isGiveaway(game) ? `Until ${day}` : `Free until ${day}`;
 }
 
 export function startLabel(game: FreeGame, timeZone?: string): string | null {

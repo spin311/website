@@ -129,6 +129,15 @@ describe("following a GamerPower link to the store", () => {
     });
   });
 
+  it("calls Meta's own page the store", async () => {
+    const linked = await resolveGiveawayLink(
+      game({ store: "Meta" }),
+      redirect("https://www.meta.com/en-gb/experiences/pcvr/sharknado-vr/1/"),
+    );
+
+    expect(linked).toMatchObject({ isStoreLink: true });
+  });
+
   it("links a giveaway site directly but doesn't call it the store", async () => {
     const linked = await resolveGiveawayLink(
       game({ store: "Steam" }),

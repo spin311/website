@@ -1,7 +1,14 @@
 import React from "react";
 
 import type { FreeGame } from "../../../scripts/free-games/model.mjs";
-import { claimLabel, endLabel, type GameState, startLabel } from "./schedule";
+import {
+  claimLabel,
+  endLabel,
+  type GameState,
+  giveawaySite,
+  isGiveaway,
+  startLabel,
+} from "./schedule";
 
 type GameCardProps = {
   game: FreeGame;
@@ -39,15 +46,19 @@ function GameCard({ game, state, timeZone }: GameCardProps) {
           {game.platforms ? `${game.store} · ${game.platforms}` : game.store}
         </p>
         <h3 className="fg-title">{game.title}</h3>
-        <p className="fg-price">
-          {game.worth && (
-            <>
-              <span className="fg-hidden">Normally </span>
-              <s>{game.worth}</s>{" "}
-            </>
-          )}
-          <strong>Free</strong>
-        </p>
+        {isGiveaway(game) ? (
+          <p className="fg-price">Giveaway on {giveawaySite(game)}</p>
+        ) : (
+          <p className="fg-price">
+            {game.worth && (
+              <>
+                <span className="fg-hidden">Normally </span>
+                <s>{game.worth}</s>{" "}
+              </>
+            )}
+            <strong>Free</strong>
+          </p>
+        )}
         {when && <p className="fg-when">{when}</p>}
         <a
           className="fg-claim"
