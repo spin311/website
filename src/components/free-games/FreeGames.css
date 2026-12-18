@@ -24,7 +24,7 @@
 .fg-filters button {
     padding: 0.35rem 0.85rem;
     border: 1px solid var(--ext-divider);
-    border-radius: 999px;
+    border-radius: 4px;
     background: var(--background-card-color);
     color: inherit;
     font: inherit;
@@ -57,9 +57,9 @@
     display: flex;
     flex-direction: column;
     overflow: hidden;
-    border-radius: var(--ext-radius);
+    border: 1px solid var(--ext-divider);
+    border-radius: 6px;
     background: var(--background-card-color);
-    box-shadow: 0 1px 4px var(--shadow-color);
 }
 
 .fg-image {
@@ -115,7 +115,7 @@
     align-self: flex-start;
     margin-top: auto;
     padding: 0.4rem 0.8rem;
-    border-radius: 6px;
+    border-radius: 4px;
     background: var(--active-color);
     color: white;
     font-size: 0.85rem;
