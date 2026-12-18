@@ -1,6 +1,6 @@
 # Svit Spindler
 
-> Svit Spindler is a full-stack software engineer in Ljubljana (Java, Spring Boot, Kotlin, TypeScript, React, Next.js) with a computer science degree from the University of Ljubljana. This portfolio lists his work experience, Digitalna Košarica, three free browser extensions with 40,000+ users in total, and hobby projects (mobile apps, websites and a video game), and tells you how to get in touch.
+> Svit Spindler is a full-stack software engineer in Ljubljana (Java, Spring Boot, Kotlin, TypeScript, React, Next.js) with a computer science degree from the University of Ljubljana. This portfolio lists his work experience, Digitalna Košarica, three free browser extensions with 90,000+ users in total, and hobby projects (mobile apps, websites and a video game), and tells you how to get in touch.
 
 The site is available in English and Slovenian (add `?lang=sl` to a URL for Slovenian).
 

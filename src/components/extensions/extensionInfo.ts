@@ -30,7 +30,7 @@ export const FREE_GAME_CLAIMER: ExtensionInfo = {
   chromeUrl: `https://chromewebstore.google.com/detail/free-game-claimer-for-ste/mndghaafpgiinfecbbbcppppiblmjepk?${UTM}`,
   firefoxUrl: `https://addons.mozilla.org/firefox/addon/free-game-claime-steam-epic/?${UTM}`,
   githubUrl: "https://github.com/spin311/epic-free-games-claim",
-  fallbackUsers: 5000,
+  fallbackUsers: 50000,
 };
 
 export const PROLIFIC_STUDIES_NOTIFIER: ExtensionInfo = {
