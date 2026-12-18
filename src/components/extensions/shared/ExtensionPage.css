@@ -3,7 +3,7 @@
 
 .extension-page {
     --ext-divider: rgba(128, 128, 128, 0.3);
-    --ext-radius: 10px;
+    --ext-radius: 6px;
 }
 
 .extension-page > section {
@@ -36,21 +36,21 @@
     line-height: 1.5;
 }
 
+/* One plain line of facts, as in the popups: no pills. */
 .ext-facts {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.5rem;
     margin: 1rem 0 1.5rem;
     padding: 0;
     list-style: none;
+    color: var(--text-secondary-color);
+    font-size: 0.95rem;
 }
 
-.ext-facts li {
-    padding: 0.3rem 0.8rem;
-    border-radius: 999px;
-    background: var(--background-card-color);
-    box-shadow: 0 1px 3px var(--shadow-color);
-    font-size: 0.85rem;
+/* After the item, so a wrapped line ends with the dot instead of starting with it. */
+.ext-facts li:not(:last-child)::after {
+    content: "\00B7";
+    margin-inline: 0.5rem;
 }
 
 .ext-list {
@@ -62,7 +62,7 @@
     line-height: 1.55;
 }
 
-/* Numbered setup steps with the number in a circle. */
+/* Numbered setup steps, the number in the accent colour at the left. */
 .ext-steps {
     counter-reset: ext-step;
     margin: 1rem 0;
@@ -73,26 +73,18 @@
 .ext-steps > li {
     counter-increment: ext-step;
     position: relative;
-    min-height: 1.8rem;
     margin-bottom: 1rem;
-    padding-left: 2.6rem;
+    padding-left: 1.75rem;
     line-height: 1.55;
 }
 
 .ext-steps > li::before {
-    content: counter(ext-step);
+    content: counter(ext-step) ".";
     position: absolute;
     top: 0;
     left: 0;
-    display: grid;
-    place-items: center;
-    width: 1.8rem;
-    height: 1.8rem;
-    border-radius: 50%;
-    background: var(--active-color);
-    color: white;
+    color: var(--active-color);
     font-weight: 600;
-    font-size: 0.9rem;
 }
 
 .ext-shot {
@@ -104,7 +96,6 @@
     width: 100%;
     height: auto;
     border-radius: var(--ext-radius);
-    box-shadow: 0 2px 12px var(--shadow-color);
 }
 
 .ext-shot figcaption {

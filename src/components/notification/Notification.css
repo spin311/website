@@ -2,8 +2,7 @@
     position: relative;
     margin-top: 10px;
     padding: 16px 20px 20px 50px;
-    border-radius: 12px;
-    border-left: 5px solid;
+    border-radius: 6px;
     color: #fff;
     font-size: 0.95em;
     font-weight: 500;
@@ -14,17 +13,14 @@
 
 .success {
     background-color: #2e7d32;
-    border-color: #66bb6a;
 }
 
 .error {
     background-color: #c62828;
-    border-color: #ef5350;
 }
 
 .warning {
     background-color: #ef6c00;
-    border-color: #ffa726;
 }
 
 .x-button {

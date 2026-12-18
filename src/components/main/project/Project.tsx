@@ -20,7 +20,7 @@ type ProjectProps = {
 };
 
 function Project({ project, isLoading }: ProjectProps) {
-  const { text } = useLanguage();
+  const { text, language } = useLanguage();
   const {
     name,
     description,
@@ -34,9 +34,10 @@ function Project({ project, isLoading }: ProjectProps) {
     created_at,
   } = project;
   const formattedDate = created_at
-    ? new Date(created_at)
-        .toLocaleDateString("en-US", { month: "2-digit", year: "numeric" })
-        .replace("/", " /")
+    ? new Date(created_at).toLocaleDateString(language, {
+        month: "short",
+        year: "numeric",
+      })
     : '"';
   return (
     <div className="project-card">
@@ -50,11 +51,7 @@ function Project({ project, isLoading }: ProjectProps) {
           alt={name}
           className="project-image"
         />
-        {created_at && (
-          <span className="project-date">
-            <b>{formattedDate} </b>
-          </span>
-        )}
+        {created_at && <span className="project-date">{formattedDate}</span>}
       </span>
       <h3>
         {website ? (
