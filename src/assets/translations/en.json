@@ -28,12 +28,12 @@
   "HEADER": {
     "role": "Full-stack software engineer in Ljubljana",
     "stack": "Java · Spring Boot · Kotlin · TypeScript · React · Next.js",
-    "proof": "I build and run <a href='https://digitalna-kosarica.si/?utm_source=svitspindler' target='_blank' rel='noopener noreferrer'>Digitalna Košarica</a> and <a href='#projects'>browser extensions</a> with 40,000+ users.",
+    "proof": "I build and run <a href='https://digitalna-kosarica.si/?utm_source=svitspindler' target='_blank' rel='noopener noreferrer'>Digitalna Košarica</a> and <a href='#projects'>browser extensions</a> with 90,000+ users.",
     "byline": "Made by <a href='/'>Svit Spindler</a>, full-stack software engineer"
   },
   "MAIN": {
     "title": "About me",
-    "description": "I'm a full-stack software engineer in Ljubljana. I work mostly with Java and Spring Boot on the backend and TypeScript with React or Next.js on the frontend, and I like owning a product end to end: the data model, the API, the UI, the deployment and the numbers after launch.\nIn my own time I build and run Digitalna Košarica, a price comparison site for Slovenian grocery stores, and three free, open-source browser extensions with more than 40,000 users."
+    "description": "I'm a full-stack software engineer in Ljubljana. I work mostly with Java and Spring Boot on the backend and TypeScript with React or Next.js on the frontend, and I like owning a product end to end: the data model, the API, the UI, the deployment and the numbers after launch.\nIn my own time I build and run Digitalna Košarica, a price comparison site for Slovenian grocery stores, and three free, open-source browser extensions with more than 90,000 users."
   },
   "EXPERIENCE": {
     "title": "Experience",

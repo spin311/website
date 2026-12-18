@@ -45,7 +45,7 @@ type RouteDefinition = {
 };
 
 const HOME_DESCRIPTION =
-  "Full-stack software engineer in Ljubljana working with Java, Spring Boot, Kotlin, TypeScript and React. Builder of Digitalna Košarica and browser extensions with 40,000+ users.";
+  "Full-stack software engineer in Ljubljana working with Java, Spring Boot, Kotlin, TypeScript and React. Builder of Digitalna Košarica and browser extensions with 90,000+ users.";
 
 const IMAGE_ALTS: Record<ShareImage, string> = {
   home: "Svit Spindler, full-stack software engineer in Ljubljana",

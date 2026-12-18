@@ -28,12 +28,12 @@
   "HEADER": {
     "role": "Full-stack razvijalec programske opreme, Ljubljana",
     "stack": "Java · Spring Boot · Kotlin · TypeScript · React · Next.js",
-    "proof": "Razvijam in vzdržujem <a href='https://digitalna-kosarica.si/?utm_source=svitspindler' target='_blank' rel='noopener noreferrer'>Digitalno Košarico</a> in <a href='#projects'>razširitve za brskalnik</a> z več kot 40.000 uporabniki.",
+    "proof": "Razvijam in vzdržujem <a href='https://digitalna-kosarica.si/?utm_source=svitspindler' target='_blank' rel='noopener noreferrer'>Digitalno Košarico</a> in <a href='#projects'>razširitve za brskalnik</a> z več kot 90.000 uporabniki.",
     "byline": "Avtor: <a href='/'>Svit Spindler</a>, full-stack razvijalec programske opreme"
   },
   "MAIN": {
     "title": "O meni",
-    "description": "Sem full-stack razvijalec programske opreme iz Ljubljane. Največ delam z Javo in Spring Bootom na zalednem delu ter s TypeScriptom in Reactom ali Next.js na čelnem delu. Rad skrbim za izdelek od začetka do konca: podatkovni model, API, uporabniški vmesnik, postavitev in številke po zagonu.\nV prostem času razvijam in vzdržujem Digitalno Košarico, spletno stran za primerjavo cen v slovenskih trgovinah, ter tri brezplačne odprtokodne razširitve za brskalnik z več kot 40.000 uporabniki."
+    "description": "Sem full-stack razvijalec programske opreme iz Ljubljane. Največ delam z Javo in Spring Bootom na zalednem delu ter s TypeScriptom in Reactom ali Next.js na čelnem delu. Rad skrbim za izdelek od začetka do konca: podatkovni model, API, uporabniški vmesnik, postavitev in številke po zagonu.\nV prostem času razvijam in vzdržujem Digitalno Košarico, spletno stran za primerjavo cen v slovenskih trgovinah, ter tri brezplačne odprtokodne razširitve za brskalnik z več kot 90.000 uporabniki."
   },
   "EXPERIENCE": {
     "title": "Izkušnje",
