@@ -21,9 +21,13 @@ function withoutQuery(url) {
 export function parseSteam(html) {
   const container = parse(html).querySelector("#search_result_container");
   if (!container) throw new Error("Steam's search page has no result list");
+  const rows = container.querySelectorAll("a.search_result_row");
+  if (rows.length > 0 && !rows.some((row) => row.querySelector("[data-discount]"))) {
+    throw new Error("Steam's search results carry no prices");
+  }
   /** @type {import("./model.mjs").FreeGameCandidate[]} */
   const games = [];
-  for (const row of container.querySelectorAll("a.search_result_row")) {
+  for (const row of rows) {
     const discount = row.querySelector(".search_discount_block");
     const isFree =
       discount?.getAttribute("data-discount") === "100" &&

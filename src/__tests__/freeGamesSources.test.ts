@@ -144,6 +144,13 @@ describe("Steam's free-to-keep search", () => {
     expect(parseSteam(empty)).toEqual([]);
   });
 
+  it("fails when the rows carry no prices, so a changed page isn't read as no games", () => {
+    const changed =
+      '<div id="search_result_container"><a class="search_result_row" data-ds-appid="1" href="https://store.steampowered.com/app/1/X/"><span class="title">X</span></a></div>';
+
+    expect(() => parseSteam(changed)).toThrow(/Steam/);
+  });
+
   it("fails when the page has no result list, so a changed page isn't read as no games", () => {
     expect(() => parseSteam("<html><body>Access denied</body></html>")).toThrow(
       /Steam/,

@@ -51,11 +51,12 @@ export function parseGog(html, now) {
   if (endsAt && Date.parse(endsAt) <= now) return [];
   const slug = typeof product.slug === "string" ? product.slug : "";
   const title = (typeof product.title === "string" && product.title.trim()) || titleFromSlug(slug);
-  if (!title) return [];
+  const id = slugId("gog", slug || title);
+  if (!title || !id) return [];
 
   return [
     {
-      id: slugId("gog", slug || title),
+      id,
       title,
       store: "GOG",
       isStoreLink: true,

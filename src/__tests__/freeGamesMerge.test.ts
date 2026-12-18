@@ -34,10 +34,28 @@ describe("merging the sources", () => {
       title: "My Time at Sandrock",
       store: "Epic Games",
     });
-    const gamerPower = game({ id: "gp-3888", title: "My time at Sandrock!" });
+    const gamerPower = game({
+      id: "gp-3888",
+      title: "My time at Sandrock!",
+      store: "Epic Games",
+    });
 
     expect(mergeGames([[epic], [gamerPower]], NOW).map((g) => g.id)).toEqual([
       "epic-sandrock",
+    ]);
+  });
+
+  it("keeps a game that is free on two stores once on each", () => {
+    const epic = game({
+      id: "epic-twice",
+      title: "Free Twice",
+      store: "Epic Games",
+    });
+    const gog = game({ id: "gog-twice", title: "Free Twice", store: "GOG" });
+
+    expect(mergeGames([[epic], [gog]], NOW).map((g) => g.id)).toEqual([
+      "epic-twice",
+      "gog-twice",
     ]);
   });
 
@@ -136,6 +154,18 @@ describe("following a GamerPower link to the store", () => {
       Promise.reject(new Error("offline"))) as unknown as typeof fetch;
     expect(await resolveGiveawayLink(original, failing)).toEqual(original);
   });
+
+  it("only follows GamerPower's own links", async () => {
+    const elsewhere = game({ url: "https://elsewhere.example/open/a-game" });
+    const requested: string[] = [];
+    const spy = ((url: string) => {
+      requested.push(url);
+      return redirect("https://store.steampowered.com/app/1/")();
+    }) as unknown as typeof fetch;
+
+    expect(await resolveGiveawayLink(elsewhere, spy)).toEqual(elsewhere);
+    expect(requested).toEqual([]);
+  });
 });
 
 describe("downloading a game's picture", () => {
@@ -193,5 +223,46 @@ describe("downloading a game's picture", () => {
         answer(new Uint8Array([1]), "image/jpeg"),
       ),
     ).toBeNull();
+  });
+
+  it("refuses a picture that says it is too big before reading it", async () => {
+    const tooBig = (() =>
+      Promise.resolve(
+        new Response(new Uint8Array([1]), {
+          headers: { "content-type": "image/jpeg", "content-length": "600000" },
+        }),
+      )) as unknown as typeof fetch;
+
+    expect(
+      await downloadImage("https://www.gamerpower.com/a.jpg", tooBig),
+    ).toBeNull();
+  });
+
+  it("follows a redirect only to another image host on the list", async () => {
+    const start = "https://www.gamerpower.com/offers/1b/a.jpg";
+    const requested: string[] = [];
+    const hops = (location: string) =>
+      ((url: string) => {
+        requested.push(url);
+        return Promise.resolve(
+          url === start
+            ? new Response(null, { status: 302, headers: { location } })
+            : new Response(new Uint8Array([7]), {
+                headers: { "content-type": "image/png" },
+              }),
+        );
+      }) as unknown as typeof fetch;
+
+    const moved = await downloadImage(
+      start,
+      hops("https://cdn1.epicgames.com/b.png"),
+    );
+    expect(moved?.extension).toBe("png");
+
+    requested.length = 0;
+    expect(
+      await downloadImage(start, hops("https://evil.example/b.png")),
+    ).toBeNull();
+    expect(requested).toEqual([start]);
   });
 });

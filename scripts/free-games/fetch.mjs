@@ -2,8 +2,8 @@
 // `npm run free-games` runs it alone for local development.
 //
 // Writes src/generated/free-games.json and the pictures into public/assets/free-games/ (both
-// gitignored). A source that can't be read is named in the data, and the page says so; the build
-// fails only when no source can be read, so Netlify keeps the last good deploy.
+// gitignored). Epic's games are why most people open the page, so the build fails without them
+// and Netlify keeps the last good deploy. Another source that can't be read is named on the page.
 import { mkdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -24,8 +24,10 @@ const IMAGE_PATH = "/assets/free-games";
 const USER_AGENT = "Mozilla/5.0 (compatible; free-games-list/1.0)";
 const TIMEOUT_MS = 20_000;
 const RETRIES = 2;
-// GamerPower asks for at most 10 requests a second.
+// GamerPower asks for at most 10 requests a second: 4 workers that pause 0.4 s after each
+// request stay under it.
 const CONCURRENCY = 4;
+const PAUSE_MS = 400;
 
 /** @param {string} url @param {string} accept */
 async function fetchText(url, accept) {
@@ -56,6 +58,7 @@ async function mapLimit(items, task) {
     while (next < items.length) {
       const index = next++;
       results[index] = await task(items[index]);
+      await new Promise((resolve) => setTimeout(resolve, PAUSE_MS));
     }
   };
   await Promise.all(Array.from({ length: CONCURRENCY }, worker));
@@ -71,7 +74,10 @@ const SOURCES = [
     name: "GamerPower",
     read: async (now) => {
       const games = parseGamerPower(await fetchJson(GAMERPOWER_URL), now);
-      return mapLimit(games, (game) => resolveGiveawayLink(game));
+      const linked = await mapLimit(games, (game) => resolveGiveawayLink(game));
+      const followed = linked.filter((game, index) => game.url !== games[index].url).length;
+      console.log(`free games: followed ${followed} of ${games.length} GamerPower links`);
+      return linked;
     },
   },
 ];
@@ -104,7 +110,9 @@ async function main() {
       console.error(`free games: couldn't read ${name}:`, result.reason);
     }
   });
-  if (lists.length === 0) throw new Error("No source of free games could be read");
+  if (failedSources.includes("Epic Games")) {
+    throw new Error("Epic's feed couldn't be read, so the last deploy stays");
+  }
 
   const games = await saveImages(mergeGames(lists, now));
   /** @type {import("./model.mjs").FreeGamesData} */

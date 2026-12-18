@@ -262,9 +262,9 @@ function FreeGamesPage() {
               . It lists games you keep after you claim them.
             </p>
             <p>
-              The list updates twice a day, at about 04:15 and 16:15 UTC. Epic
-              changes its free games at 16:00 UTC. Prime Gaming&apos;s games
-              aren&apos;t in the list.
+              The list updates twice a day, at about 04:15 and 16:15 UTC, so
+              Epic&apos;s new games show up within about an hour of the change.
+              Prime Gaming&apos;s games aren&apos;t in the list.
             </p>
             <p>
               Before you confirm an order, check that its total is 0. A store
