@@ -222,6 +222,15 @@ const ROUTES: RouteDefinition[] = [
     image: "free-game-claimer",
     jsonLd: softwareApplication(FREE_GAME_CLAIMER),
   },
+  {
+    path: "/free-games",
+    meta: () => ({
+      title: "Free Games Right Now: Epic, Steam, GOG and More",
+      description:
+        "Games you can keep for free today on Epic Games, Steam, GOG, itch.io and other stores, with end dates and links to claim them. Updated twice a day.",
+    }),
+    image: "free-game-claimer",
+  },
 ];
 
 /** Not a route of its own: the page behind the `*` route and Netlify's 404. */

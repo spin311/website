@@ -1,0 +1,120 @@
+import { describe, expect, it } from "vitest";
+
+import type { FreeGame } from "../../scripts/free-games/model.mjs";
+import {
+  claimLabel,
+  endLabel,
+  gameState,
+  isStale,
+  startLabel,
+  storeFilters,
+} from "../components/free-games/schedule";
+
+const NOW = Date.parse("2026-12-18T09:00:00Z");
+
+function game(overrides: Partial<FreeGame>): FreeGame {
+  return {
+    id: "gp-1",
+    title: "A Game",
+    store: "Steam",
+    isStoreLink: true,
+    url: "https://store.steampowered.com/app/1/",
+    image: null,
+    worth: null,
+    platforms: null,
+    startsAt: null,
+    endsAt: null,
+    isEndDateOnly: false,
+    ...overrides,
+  };
+}
+
+describe("a game's state at a given time", () => {
+  it("is free now between its start and end", () => {
+    expect(
+      gameState(
+        game({
+          startsAt: "2026-12-17T16:00:00Z",
+          endsAt: "2026-12-18T16:00:00Z",
+        }),
+        NOW,
+      ),
+    ).toBe("now");
+    expect(gameState(game({}), NOW)).toBe("now");
+  });
+
+  it("is next before its start and ended after its end", () => {
+    expect(gameState(game({ startsAt: "2026-12-18T16:00:00Z" }), NOW)).toBe(
+      "next",
+    );
+    expect(gameState(game({ endsAt: "2026-12-18T09:00:00Z" }), NOW)).toBe(
+      "ended",
+    );
+  });
+});
+
+describe("whether the list is out of date", () => {
+  it("is stale more than 36 hours after its update", () => {
+    expect(isStale("2026-12-16T20:59:00Z", NOW)).toBe(true);
+    expect(isStale("2026-12-17T09:00:00Z", NOW)).toBe(false);
+  });
+});
+
+describe("labels", () => {
+  it("gives an exact end in the visitor's time zone, and UTC before the page knows it", () => {
+    const sandrock = game({ endsAt: "2026-12-18T16:00:00.000Z" });
+
+    expect(endLabel(sandrock, "UTC")).toBe("Ends 18 Dec, 16:00 UTC");
+    expect(endLabel(sandrock, "Europe/Ljubljana")).toBe("Ends 18 Dec, 17:00");
+  });
+
+  it("gives only the last day when the source has no time", () => {
+    const itch = game({
+      endsAt: "2026-12-24T23:59:59.000Z",
+      isEndDateOnly: true,
+    });
+
+    expect(endLabel(itch, "Europe/Ljubljana")).toBe("Free until 24 Dec");
+    expect(endLabel(game({}), "UTC")).toBeNull();
+  });
+
+  it("says when an upcoming game becomes free", () => {
+    expect(
+      startLabel(
+        game({ startsAt: "2026-12-18T16:00:00.000Z" }),
+        "Europe/Ljubljana",
+      ),
+    ).toBe("Free from 18 Dec, 17:00");
+  });
+
+  it("names the store only when the link goes to it", () => {
+    expect(claimLabel(game({ store: "Epic Games" }), "now")).toBe(
+      "Claim on Epic Games",
+    );
+    expect(
+      claimLabel(game({ store: "Steam", isStoreLink: false }), "now"),
+    ).toBe("Open giveaway");
+    expect(claimLabel(game({ store: "Epic Games" }), "next")).toBe(
+      "Open on Epic Games",
+    );
+  });
+});
+
+describe("the store filter", () => {
+  it("counts games per store, the big stores first", () => {
+    const games = [
+      game({ store: "itch.io" }),
+      game({ store: "STOVE" }),
+      game({ store: "Epic Games" }),
+      game({ store: "itch.io" }),
+      game({ store: "Rift" }),
+    ];
+
+    expect(storeFilters(games)).toEqual([
+      { store: "Epic Games", count: 1 },
+      { store: "itch.io", count: 2 },
+      { store: "Rift", count: 1 },
+      { store: "STOVE", count: 1 },
+    ]);
+  });
+});

@@ -1,0 +1,121 @@
+{
+ "data": {
+  "Catalog": {
+   "searchStore": {
+    "elements": [
+     {
+      "title": "My Time at Sandrock",
+      "productSlug": "my-time-at-sandrock",
+      "catalogNs": {
+       "mappings": []
+      },
+      "offerMappings": [],
+      "keyImages": [
+       {
+        "type": "OfferImageWide",
+        "url": "https://cdn1.epicgames.com/offer/e65d8864e0e84d6eb7fe228b2041c15f/EGS_MyTimeatSandrock_PatheaGames_S1_2560x1440-12c91c4639a51adc5d9064f72a35efe5"
+       },
+       {
+        "type": "VaultClosed",
+        "url": "https://cdn1.epicgames.com/offer/d5241c76f178492ea1540fce45616757/free-games-teaser-2560x1440_2560x1440-2a6ef856b44a4833ab7363fe5789f471"
+       }
+      ],
+      "price": {
+       "totalPrice": {
+        "fmtPrice": {
+         "originalPrice": "0"
+        }
+       }
+      },
+      "promotions": {
+       "promotionalOffers": [
+        {
+         "promotionalOffers": [
+          {
+           "startDate": "2026-12-17T16:00:00.000Z",
+           "endDate": "2026-12-18T16:00:00.000Z",
+           "discountSetting": {
+            "discountType": "PERCENTAGE",
+            "discountPercentage": 0
+           }
+          }
+         ]
+        }
+       ],
+       "upcomingPromotionalOffers": []
+      }
+     },
+     {
+      "title": "Mystery Game 3 - Holiday Sale 2026",
+      "productSlug": "[]",
+      "catalogNs": {
+       "mappings": []
+      },
+      "offerMappings": [],
+      "keyImages": [
+       {
+        "type": "OfferImageWide",
+        "url": "https://cdn1.epicgames.com/offer/d5241c76f178492ea1540fce45616757/free-games-teaser-2560x1440_2560x1440-22f2e717cf57489bb6d4ec544532dcf5"
+       },
+       {
+        "type": "VaultClosed",
+        "url": "https://cdn1.epicgames.com/offer/d5241c76f178492ea1540fce45616757/free-games-teaser-2560x1440_2560x1440-2a6ef856b44a4833ab7363fe5789f471"
+       }
+      ],
+      "price": {
+       "totalPrice": {
+        "fmtPrice": {
+         "originalPrice": "0"
+        }
+       }
+      },
+      "promotions": {
+       "promotionalOffers": [],
+       "upcomingPromotionalOffers": [
+        {
+         "promotionalOffers": [
+          {
+           "startDate": "2026-12-18T16:00:00.000Z",
+           "endDate": "2026-12-19T16:00:00.000Z",
+           "discountSetting": {
+            "discountType": "PERCENTAGE",
+            "discountPercentage": 0
+           }
+          }
+         ]
+        }
+       ]
+      }
+     },
+     {
+      "title": "Half Price Game",
+      "productSlug": "half-price-game",
+      "catalogNs": {
+       "mappings": []
+      },
+      "offerMappings": [],
+      "keyImages": [],
+      "price": null,
+      "promotions": {
+       "promotionalOffers": [
+        {
+         "promotionalOffers": [
+          {
+           "startDate": "2026-12-17T16:00:00.000Z",
+           "endDate": "2026-12-24T16:00:00.000Z",
+           "discountSetting": {
+            "discountType": "PERCENTAGE",
+            "discountPercentage": 50
+           }
+          }
+         ]
+        }
+       ],
+       "upcomingPromotionalOffers": []
+      }
+     }
+    ]
+   }
+  }
+ }
+}

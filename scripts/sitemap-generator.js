@@ -19,6 +19,7 @@ const links = [
     { url: '/microsoft-automatic-rewards/mobile/test-app' },
     { url: '/prolific-studies-notifier' },
     { url: '/free-game-claimer' },
+    { url: '/free-games' },
 ].map((link) => ({ ...link, lastmod }));
 
 // Create the stream and define your site hostname

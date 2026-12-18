@@ -1,0 +1,27 @@
+name: Rebuild the free games page
+
+# /free-games reads the stores during Netlify's build (scripts/free-games/fetch.mjs), so the
+# list only changes when the site is rebuilt. This asks Netlify for a rebuild twice a day:
+# 16:15 UTC follows Epic's change at 16:00 UTC. GitHub stops scheduled workflows in a public
+# repository after 60 days without a commit; re-enable it under Actions if that happens.
+on:
+  schedule:
+    - cron: "15 4,16 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Ask Netlify to rebuild the site
+        env:
+          BUILD_HOOK: ${{ secrets.NETLIFY_BUILD_HOOK }}
+        run: |
+          if [ -z "$BUILD_HOOK" ]; then
+            echo "::error::The NETLIFY_BUILD_HOOK secret isn't set (Netlify: Site configuration > Build & deploy > Build hooks)"
+            exit 1
+          fi
+          curl --fail --silent --show-error --max-time 30 -X POST -d '{}' "$BUILD_HOOK?trigger_title=Free+games+update"

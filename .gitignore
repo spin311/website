@@ -28,3 +28,7 @@ yarn-error.log*
 /website-api-bruno
 /.github/.idea
 dist-ssr
+
+# The /free-games data and pictures, read from the stores by scripts/free-games/fetch.mjs at build time
+/src/generated
+/public/assets/free-games

@@ -1,4 +1,5 @@
 import React from "react";
+import { Link } from "react-router-dom";
 import {
   faCircleQuestion,
   faLightbulb,
@@ -53,6 +54,9 @@ function FreeGameClaimer() {
           factKeys={["fact_browsers", "fact_free", "fact_open_source"]}
         />
         <p>{text.CLAIMER.intro}</p>
+        <p>
+          <Link to="/free-games">{text.CLAIMER.free_games_link}</Link>
+        </p>
         <Screenshot
           name="claimer-promo"
           width={700}

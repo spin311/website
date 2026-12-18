@@ -241,6 +241,7 @@
     "meta_description": "Brezplačna razširitev brskalnika, ki samodejno prevzema brezplačne igre z Epic Games (za računalnik in telefon ter 100-odstotno znižane igre), Steama, GOG-a, IndieGale in Prime Gaming, z računi, v katere ste že prijavljeni. Odprta koda, za Chrome in Firefox.",
     "tagline": "Namesto vas prevzema brezplačne igre z Epic Games, Steama, GOG-a, IndieGale in Prime Gaming, po urniku, ki ga izberete.",
     "intro": "Trgovine vsak teden podarjajo igre, a le tistim, ki jih pravočasno prevzamejo. Free Game Claimer preverja trgovine, ki jih izberete, in vsako ponudbo prevzame z računi, v katere ste v brskalniku že prijavljeni. Vaših gesel nikoli ne zahteva.",
+    "free_games_link": "Poglejte, katere igre so zdaj brezplačne",
     "promo_alt": "Okno razširitve Free Game Claimer s seznamom tedenskih brezplačnih iger z Epic Games in Prime Gaming",
     "whats_new_nav": "Novosti",
     "whats_new_title": "Novosti v različici 4.3",
