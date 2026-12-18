@@ -13,7 +13,6 @@ import Project from "./project/Project";
 import { IMAGES_URL, retinaImage } from "../../helpers/images";
 
 import numeral from "numeral";
-import { faGamepad } from "@fortawesome/free-solid-svg-icons";
 import useFlipAnimation from "../../hooks/useFlipAnimation";
 import { fetchJson } from "../../helpers/api";
 import { NO_SORT, sortProjects } from "../../helpers/projectSort";
@@ -58,11 +57,6 @@ function Main({ classes = "" }: MainProps) {
         description: text.PROJECT.p7_description,
         img: { src: `${IMAGES_URL}/claimer.webp`, width: 128, height: 128 },
         website: "/free-game-claimer",
-        extraLink: {
-          href: "/free-games",
-          text: text.PROJECT.free_games,
-          icon: faGamepad,
-        },
         download_link:
           "https://chromewebstore.google.com/detail/free-game-claimer-for-ste/mndghaafpgiinfecbbbcppppiblmjepk",
         stars: 0,
