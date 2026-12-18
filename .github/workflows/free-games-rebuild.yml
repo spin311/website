@@ -22,7 +22,7 @@ jobs:
           BUILD_HOOK: ${{ secrets.NETLIFY_BUILD_HOOK }}
         run: |
           if [ -z "$BUILD_HOOK" ]; then
-            echo "::error::The NETLIFY_BUILD_HOOK secret isn't set (Netlify: Site configuration > Build & deploy > Build hooks)"
+            echo "::error::The NETLIFY_BUILD_HOOK secret isn't set (Netlify: Project configuration > Developer settings > Continuous deployment > Build hooks)"
             exit 1
           fi
           curl --fail --silent --show-error --max-time 30 -X POST -d '{}' "$BUILD_HOOK?trigger_title=Free+games+update"
