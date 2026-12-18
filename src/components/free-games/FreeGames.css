@@ -1,0 +1,140 @@
+/* The /free-games list. It reuses the extension pages' section layout (ExtensionPage.css). */
+
+.fg-updated {
+    margin-top: -0.5rem;
+    color: var(--text-secondary-color);
+    font-size: 0.85rem;
+}
+
+.fg-notice {
+    padding: 0.6rem 0.9rem;
+    border-left: 3px solid var(--active-color);
+    border-radius: 4px;
+    background: var(--background-card-color);
+    font-size: 0.9rem;
+}
+
+.fg-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 1rem 0 1.25rem;
+}
+
+.fg-filters button {
+    padding: 0.35rem 0.85rem;
+    border: 1px solid var(--ext-divider);
+    border-radius: 4px;
+    background: var(--background-card-color);
+    color: inherit;
+    font: inherit;
+    font-size: 0.85rem;
+    cursor: pointer;
+}
+
+.fg-filters button[aria-pressed="true"] {
+    border-color: var(--active-color);
+    background: var(--active-color);
+    color: white;
+}
+
+.fg-filters button:focus-visible,
+.fg-claim:focus-visible {
+    outline: 2px solid var(--active-color);
+    outline-offset: 2px;
+}
+
+.fg-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.fg-card {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid var(--ext-divider);
+    border-radius: 6px;
+    background: var(--background-card-color);
+}
+
+.fg-image {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 460 / 215;
+    object-fit: cover;
+}
+
+.fg-image-empty {
+    display: grid;
+    place-items: center;
+    background: var(--ext-divider);
+    color: var(--text-secondary-color);
+    font-size: 0.85rem;
+}
+
+.fg-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.35rem;
+    padding: 0.75rem 0.9rem 0.9rem;
+}
+
+.fg-body p {
+    margin: 0;
+}
+
+.fg-store,
+.fg-when {
+    color: var(--text-secondary-color);
+    font-size: 0.8rem;
+}
+
+.extension-page .fg-title {
+    margin: 0;
+    font-size: 1rem;
+    line-height: 1.35;
+}
+
+.fg-price {
+    font-size: 0.9rem;
+}
+
+.fg-price s {
+    color: var(--text-secondary-color);
+}
+
+.extension-page section a.fg-claim {
+    display: inline-block;
+    align-self: flex-start;
+    margin-top: auto;
+    padding: 0.4rem 0.8rem;
+    border-radius: 4px;
+    background: var(--active-color);
+    color: white;
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.fg-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.fg-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}

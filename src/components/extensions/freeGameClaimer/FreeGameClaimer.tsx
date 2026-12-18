@@ -1,6 +1,8 @@
 import React from "react";
+import { Link } from "react-router-dom";
 import {
   faCircleQuestion,
+  faGamepad,
   faLightbulb,
   faListOl,
   faShieldHalved,
@@ -40,6 +42,15 @@ function FreeGameClaimer() {
       extension={FREE_GAME_CLAIMER}
       icon={{ src: `${IMAGES_URL}/claimer.webp`, alt: "" }}
       sections={sections}
+      extraLinks={[
+        {
+          href: "/free-games",
+          text: text.PROJECT.free_games,
+          icon: faGamepad,
+          link: true,
+          internal: true,
+        },
+      ]}
       welcome={{
         group: GROUP,
         stepKeys: ["step2", "step3", "step4"],
@@ -53,6 +64,9 @@ function FreeGameClaimer() {
           factKeys={["fact_browsers", "fact_free", "fact_open_source"]}
         />
         <p>{text.CLAIMER.intro}</p>
+        <p>
+          <Link to="/free-games">{text.CLAIMER.free_games_link}</Link>
+        </p>
         <Screenshot
           name="claimer-promo"
           width={700}

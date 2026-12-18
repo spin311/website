@@ -50,6 +50,7 @@
     "website": "Website"
   },
   "PROJECT": {
+    "free_games": "Free games now",
     "title": "Projects",
     "download": "Download",
     "t_extension": "Extension",
@@ -231,6 +232,7 @@
     "meta_description": "Free browser extension that automatically claims free games from Epic Games (PC and mobile, plus 100%-off sales), Steam, GOG, IndieGala and Prime Gaming, using the store accounts you're already logged into. Open source, for Chrome and Firefox.",
     "tagline": "Claims free games from Epic Games, Steam, GOG, IndieGala and Prime Gaming for you, on a schedule you choose.",
     "intro": "Stores give games away every week, but only to people who claim them in time. Free Game Claimer checks the stores you pick and claims each giveaway with the accounts you're already logged into in your browser. It never asks for your passwords.",
+    "free_games_link": "See which games are free right now",
     "promo_alt": "Free Game Claimer popup listing this week's free games from Epic Games and Prime Gaming",
     "whats_new_nav": "What's new",
     "whats_new_title": "What's new in 4.3",
