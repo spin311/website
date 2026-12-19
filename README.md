@@ -12,7 +12,6 @@ Welcome to the GitHub repository for **Svit Spindler's portfolio**. This project
 - [Usage](#usage)
 - [Project Structure](#project-structure)
 - [Features](#features)
-- [Contributing](#contributing)
 - [License](#license)
 - [Contact](#contact)
 
@@ -24,9 +23,10 @@ This portfolio is designed to highlight my experience as a web developer, includ
 
 The following technologies were used in building this portfolio:
 
-- **JavaScript**
+- **TypeScript**
 - **React**
-- **Go**
+- **Vite**
+- **Go** (API in `websiteApi/`)
 - **npm**
 ## Setup
 
@@ -34,24 +34,24 @@ To run this project locally, follow these steps:
 
 1. Clone the repository:
     ```sh
-    git clone https://github.com/spin311/portfolio.git
+    git clone https://github.com/spin311/website.git
     ```
 2. Navigate to the project directory:
     ```sh
-    cd portfolio
+    cd website
     ```
 3. Install the dependencies:
     ```sh
-    npm install
+    npm ci
     ```
 4. Start the development server:
     ```sh
-    npm start
+    npm run dev
     ```
 
 ## Usage
 
-Once the development server is running, you can view the portfolio in your browser at `http://localhost:3000`.
+Once the development server is running, you can view the portfolio in your browser at `http://localhost:5173` (the URL Vite prints on startup).
 
 ## Project Structure
 
@@ -62,12 +62,20 @@ Once the development server is running, you can view the portfolio in your brows
 - `scripts/optimize-image.sh`: Exports a new image to WebP at its display size and at 2x, e.g. `scripts/optimize-image.sh ~/logo.png myproject 150 150`, then reference it with `retinaImage("myproject", 150, 150)`.
 
 ## Features
--**Projects**: Fetches and displays GitHub projects and their stats using the GitHub API.
+- **Projects**: Fetches and displays GitHub projects and their stats using the GitHub API.
 - **Language Toggle**: Switch between English and Slovenian.
 - **Dark Mode**: Toggle between light and dark themes.
 - **Project Sorting**: Sort projects by stars, name, or date.
 - **Responsive Design**: Optimized for both desktop and mobile devices.
 - **Contact Form**: Send an email directly from the portfolio.
+
+## Checks
+
+```sh
+npm test       # unit tests (Vitest)
+npm run lint   # ESLint
+npm run build  # production build into build/
+```
 
 ## License
 
