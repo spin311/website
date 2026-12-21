@@ -8,6 +8,7 @@ import { mkdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { compressImage } from "./compress.mjs";
 import { EPIC_FEED_URL, parseEpic } from "./epic.mjs";
 import { GAMERPOWER_URL, parseGamerPower } from "./gamerpower.mjs";
 import { GOG_HOMEPAGE_URL, parseGog } from "./gog.mjs";
@@ -87,8 +88,9 @@ async function saveImages(games) {
   await rm(IMAGE_DIR, { recursive: true, force: true });
   await mkdir(IMAGE_DIR, { recursive: true });
   return mapLimit(games, async ({ imageUrl, ...game }) => {
-    const image = imageUrl ? await downloadImage(imageUrl) : null;
-    if (!image) return { ...game, image: null };
+    const downloaded = imageUrl ? await downloadImage(imageUrl) : null;
+    if (!downloaded) return { ...game, image: null };
+    const image = (await compressImage(downloaded)) ?? downloaded;
     const file = `${game.id}.${image.extension}`;
     await writeFile(path.join(IMAGE_DIR, file), image.bytes);
     return { ...game, image: `${IMAGE_PATH}/${file}` };

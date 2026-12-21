@@ -8,6 +8,10 @@
   command = "npm run build"
   publish = "build"
 
+# sharp (the free games pictures) needs Node 20.9 or newer.
+[build.environment]
+  NODE_VERSION = "22"
+
 [[redirects]]
   from = "/contact"
   to = "/contact/index.html"
