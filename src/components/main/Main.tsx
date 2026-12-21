@@ -19,6 +19,10 @@ import {
   SEARCH_AUTOMATIC_REWARDS,
 } from "../extensions/extensionInfo";
 
+// Served by GitHub, not the site: Netlify's free plan caps the site's monthly bandwidth.
+const APP_DOWNLOADS =
+  "https://github.com/spin311/website/releases/download/android-apps";
+
 type MainProps = {
   classes?: string;
 };
@@ -107,7 +111,7 @@ function Main({ classes = "" }: MainProps) {
         description: text.PROJECT.p3_description,
         img: retinaImage("gobar", 150, 150),
         website: "https://juicevodka.github.io/Gobar/",
-        download_link: `${import.meta.env.PUBLIC_URL ?? ""}/assets/files/Gobar.apk`,
+        download_link: `${APP_DOWNLOADS}/Gobar.apk`,
         stars: 0,
         forks: 0,
         created_at: null,
@@ -137,7 +141,7 @@ function Main({ classes = "" }: MainProps) {
         description: text.PROJECT.p6_description,
         img: retinaImage("kesi", 150, 82),
         website: "https://juicevodka.github.io/KeSi/",
-        download_link: `${import.meta.env.PUBLIC_URL ?? ""}/assets/files/KeSi.apk`,
+        download_link: `${APP_DOWNLOADS}/KeSi.apk`,
         stars: 0,
         forks: 0,
         created_at: null,

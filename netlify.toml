@@ -78,6 +78,17 @@
   status = 200
   force = true
 
+# The app downloads moved to a GitHub release (bandwidth); old links still reach them.
+[[redirects]]
+  from = "/assets/files/Gobar.apk"
+  to = "https://github.com/spin311/website/releases/download/android-apps/Gobar.apk"
+  status = 301
+
+[[redirects]]
+  from = "/assets/files/KeSi.apk"
+  to = "https://github.com/spin311/website/releases/download/android-apps/KeSi.apk"
+  status = 301
+
 # Everything else doesn't exist: the prerendered "Page not found" page, with a real 404
 # status. Crawlers and agents (e.g. /.well-known/ard.json) then see a missing
 # page instead of a 200, and a tab from an older deploy that asks for a removed /static/
