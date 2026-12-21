@@ -299,6 +299,8 @@
     "a9": "Na Androidu da: v Firefoxu za Android jo namestite s strani <a href='https://addons.mozilla.org/firefox/addon/free-game-claime-steam-epic/?utm_source=website&utm_medium=landing-page' target='_blank' rel='noopener noreferrer'>Firefox Add-ons</a> (različica 4.2.0 ali novejša). Android Firefox v ozadju ustavi, zato razširitev preveri igre, ko Firefox znova odprete. Za Chrome na Androidu in za iPhone različice ni.",
     "q10": "Ali prevzema igre, ko je računalnik izklopljen?",
     "a10": "Ne. Igre prevzema, dokler je brskalnik odprt. Da bi jih prevzemala tudi, ko je vaš računalnik izklopljen, mora brskalnik teči na računalniku, ki je stalno vklopljen, in to v običajnem oknu, saj Epic blokira brskalnike brez okna (headless). Za strežnike je narejeno orodje za ukazno vrstico <a href='https://github.com/vogler/free-games-claimer' target='_blank' rel='noopener noreferrer'>vogler/free-games-claimer</a>.",
+    "q11": "Zakaj me Epic vedno znova odjavi?",
+    "a11": "Prijava v Epic traja približno 8 ur, razen če ob prijavi označite »Zapomni si me«. Potem razširitev najde odjavo in Epicovih iger ne more prevzeti, dokler se znova ne prijavite. Epic to možnost ponudi, ko se prijavite z e-poštnim naslovom in geslom za Epic: označite jo, preden vpišete geslo. Epic vas odjavi tudi, kadar brskalnik ob zapiranju izbriše piškotke (nastavitev zasebnosti, program za čiščenje ali zasebno okno), zato dovolite, da epicgames.com svoje piškotke obdrži. Ko ste prijavljeni, v oknu razširitve pritisnite »Prevzemi zdaj«, da prevzame zamujene igre.",
     "welcome_support_text": "Donacije omogočajo, da deluje tudi, ko trgovine kaj spremenijo."
   },
   "UNINSTALL": {

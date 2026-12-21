@@ -132,7 +132,7 @@ function FreeGameClaimer() {
 
       <section id="faq">
         <h2>{text.EXTENSION.faq_title}</h2>
-        <FaqList group={GROUP} count={10} />
+        <FaqList group={GROUP} count={11} ids={{ 11: "epic-sign-in" }} />
         <p>
           {text.EXTENSION.faq_bug}{" "}
           <a
