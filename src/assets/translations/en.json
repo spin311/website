@@ -299,6 +299,8 @@
     "a9": "On Android, yes: in Firefox for Android, install it from <a href='https://addons.mozilla.org/firefox/addon/free-game-claime-steam-epic/?utm_source=website&utm_medium=landing-page' target='_blank' rel='noopener noreferrer'>Firefox Add-ons</a> (version 4.2.0 or later). Android stops Firefox in the background, so the check runs when you open Firefox again. There's no version for Chrome on Android or for iPhone.",
     "q10": "Does it claim while my computer is off?",
     "a10": "No. It claims while your browser is running. To claim while your computer is off, the browser has to run on a machine that stays on, in a normal window, because Epic blocks headless browsers. <a href='https://github.com/vogler/free-games-claimer' target='_blank' rel='noopener noreferrer'>vogler/free-games-claimer</a> is a command-line tool made for servers.",
+    "q11": "Why does Epic keep signing me out?",
+    "a11": "Epic's sign-in lasts about 8 hours unless you tick Remember me when you sign in. After that the extension finds you signed out and can't claim Epic's games until you sign in again. Epic offers Remember me when you sign in with your Epic email and password: tick it before you enter your password. Epic also signs you out when your browser deletes cookies as it closes (a privacy setting, a cleaner app or a private window), so let epicgames.com keep its cookies. Once you're signed in, press Claim now in the popup to claim what was missed.",
     "welcome_support_text": "Donations keep it working when stores change."
   },
   "UNINSTALL": {
