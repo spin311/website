@@ -8,6 +8,7 @@ import { BrowserRouter } from "react-router-dom";
 import AppRoutes, { preloadRoute } from "./AppRoutes";
 import {
   canHydratePrerenderedHtml,
+  localizedLanding,
   visitLanguage,
 } from "./helpers/preferences";
 import { loadedTranslations, loadTranslations } from "./helpers/translations";
@@ -53,10 +54,21 @@ const app = (
 // chunk, and the text of a language only the extension views have, are loaded first so
 // the prerendered page stays on screen until the app can replace it, with no blank
 // frame or English flash in between.
+const landing = localizedLanding(
+  window.location.pathname,
+  window.location.search,
+  window.location.hash,
+);
+if (landing) {
+  window.history.replaceState(null, "", landing);
+}
 const { pathname, search } = window.location;
 const language = visitLanguage(pathname, search);
+// After a move to another language's URL the HTML is still the English page's
 const canHydrate =
-  container.hasChildNodes() && canHydratePrerenderedHtml(pathname, search);
+  !landing &&
+  container.hasChildNodes() &&
+  canHydratePrerenderedHtml(pathname, search);
 if (canHydrate && loadedTranslations(language)) {
   hydrateRoot(container, app);
 } else {
