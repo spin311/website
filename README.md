@@ -63,7 +63,7 @@ Once the development server is running, you can view the portfolio in your brows
 
 ## Features
 -**Projects**: Fetches and displays GitHub projects and their stats using the GitHub API.
-- **Languages**: Every page is in 13 languages, each at its own URL, e.g. `/pl/contact` (`src/seo/localizedPages.json`). The texts are in `src/assets/translations`. `npm run check-translations` fails when a language misses a key, so a new English text needs all of them.
+- **Languages**: Every page is in 13 languages, each at its own URL, e.g. `/pl/contact` (`src/seo/localizedPages.json`). `/uninstall` has one URL and follows `?lang=` or the browser. The texts are in `src/assets/translations`. `npm run check-translations` fails when a language misses a key, so a new English text needs all of them.
 - **Free games list**: `scripts/free-games/fetch.mjs` reads the stores before every build. `netlify/functions/rebuild-free-games.mjs` asks for a build when the list is out of date; it needs a Netlify build hook in the `FREE_GAMES_BUILD_HOOK` environment variable.
 - **Dark Mode**: Toggle between light and dark themes.
 - **Project Sorting**: Sort projects by stars, name, or date.

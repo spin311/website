@@ -26,10 +26,6 @@ type Inputs = {
   isWordsSelected: boolean;
 };
 
-function isValueNotSet(value: string | null | undefined | number): boolean {
-  return value === null || value === undefined;
-}
-
 function Website() {
   const stop = useRef(false);
   const { text } = useLanguage();
@@ -148,9 +144,17 @@ function Website() {
 
   useEffect(() => {
     setDisabledSend(
-      isValueNotSet(inputs.searchNu) || isValueNotSet(inputs.searchDelay),
+      !Number.isFinite(inputs.searchNu) || !Number.isFinite(inputs.searchDelay),
     );
   }, [inputs]);
+
+  // Leaving the page ends a running search: its Stop button is gone.
+  useEffect(() => {
+    stop.current = false;
+    return () => {
+      stop.current = true;
+    };
+  }, []);
 
   useEffect(() => {
     localStorage.setItem("websiteFormInputs", JSON.stringify(inputs));
