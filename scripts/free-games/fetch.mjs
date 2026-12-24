@@ -30,6 +30,8 @@ const SHARE_BASE = path.join(root, "scripts", "og", "free-games-base.png");
 const IMAGE_PATH = "/assets/free-games";
 
 const USER_AGENT = "Mozilla/5.0 (compatible; free-games-list/1.0)";
+// CheapShark refuses names it finds generic; from Netlify that includes the one above.
+const CHEAPSHARK_USER_AGENT = "FreeGamesList/1.0";
 const TIMEOUT_MS = 20_000;
 const RETRIES = 2;
 // GamerPower asks for at most 10 requests a second: 4 workers that pause 0.4 s after each
@@ -37,18 +39,21 @@ const RETRIES = 2;
 const CONCURRENCY = 4;
 const PAUSE_MS = 400;
 
-/** @param {string} url @param {string} accept */
-async function fetchText(url, accept) {
+/** @param {string} url @param {string} accept @param {string} [userAgent] */
+async function fetchText(url, accept, userAgent = USER_AGENT) {
   let lastError;
   for (let attempt = 0; attempt <= RETRIES; attempt += 1) {
     if (attempt > 0) await new Promise((resolve) => setTimeout(resolve, attempt * 2000));
     try {
       const response = await fetch(url, {
-        headers: { "user-agent": USER_AGENT, accept },
+        headers: { "user-agent": userAgent, accept },
         signal: AbortSignal.timeout(TIMEOUT_MS),
       });
-      if (!response.ok) throw new Error(`HTTP ${response.status} from ${url}`);
-      return await response.text();
+      const body = await response.text();
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status} from ${url}: ${body.slice(0, 200)}`);
+      }
+      return body;
     } catch (error) {
       lastError = error;
     }
@@ -56,7 +61,8 @@ async function fetchText(url, accept) {
   throw lastError;
 }
 
-const fetchJson = async (url) => JSON.parse(await fetchText(url, "application/json"));
+const fetchJson = async (url, userAgent) =>
+  JSON.parse(await fetchText(url, "application/json", userAgent));
 
 /** @template T, R @param {T[]} items @param {(item: T) => Promise<R>} task @returns {Promise<R[]>} */
 async function mapLimit(items, task) {
@@ -120,7 +126,8 @@ async function addNormalPrices(games) {
   return mapLimit(games, async (game) => {
     if (game.worth || !game.isStoreLink) return game;
     try {
-      return { ...game, worth: normalPrice(game, await fetchJson(dealsUrl(game.title))) };
+      const deals = await fetchJson(dealsUrl(game.title), CHEAPSHARK_USER_AGENT);
+      return { ...game, worth: normalPrice(game, deals) };
     } catch (error) {
       console.error(`free games: couldn't read the price of ${game.title}:`, error);
       return game;
