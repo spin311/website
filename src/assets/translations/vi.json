@@ -116,6 +116,8 @@
     "users": "{users}+ người dùng",
     "why_text": "Chúng phụ thuộc vào những trang web tôi không kiểm soát. Khi Bing, Epic hay Prolific thay đổi một trang, tiện ích có thể hỏng chỉ sau một đêm và tôi phải dành các buổi tối để sửa. Các khoản quyên góp bù đắp cho thời gian đó và giúp các tiện ích luôn miễn phí, không quảng cáo hay tính năng trả phí.",
     "options_title": "Cách quyên góp",
+    "sponsor_title": "Nhà tài trợ hiện tại",
+    "sponsor_note": "{name} trả tiền để được hiển thị ở đây và trong README của các tiện ích. Bản thân các tiện ích không bao giờ hiển thị nhà tài trợ.",
     "help_title": "Những cách giúp đỡ khác",
     "help1": "Đánh giá một tiện ích trên Chrome Web Store hoặc Firefox Add-ons.",
     "help2": "Báo lỗi và đề xuất tính năng trong mục Issues trên GitHub của tiện ích.",

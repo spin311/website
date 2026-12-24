@@ -117,6 +117,8 @@
     "users": "{users}+ usuarios",
     "why_text": "Dependen de sitios que no controlo. Cuando Bing, Epic o Prolific cambian una página, una extensión puede dejar de funcionar de un día para otro y paso las noches arreglándola. Las donaciones pagan ese tiempo y mantienen las extensiones gratis, sin anuncios ni funciones de pago.",
     "options_title": "Cómo donar",
+    "sponsor_title": "Patrocinador actual",
+    "sponsor_note": "{name} paga por aparecer aquí y en los README de las extensiones. Las extensiones nunca muestran patrocinadores.",
     "help_title": "Otras formas de ayudar",
     "help1": "Valora una extensión en Chrome Web Store o en Firefox Add-ons.",
     "help2": "Reporta errores y sugiere funciones en la sección Issues de la extensión en GitHub.",

@@ -118,6 +118,8 @@
     "users": "{users}+ usuários",
     "why_text": "Elas dependem de sites que eu não controlo. Quando o Bing, a Epic ou o Prolific mudam uma página, uma extensão pode parar de funcionar de uma hora para outra, e eu passo as noites consertando. As doações pagam esse tempo e mantêm as extensões grátis, sem anúncios nem recursos pagos.",
     "options_title": "Como doar",
+    "sponsor_title": "Patrocinador atual",
+    "sponsor_note": "{name} paga para aparecer aqui e nos READMEs das extensões. As extensões nunca mostram patrocinadores.",
     "help_title": "Outras formas de ajudar",
     "help1": "Avalie uma extensão na Chrome Web Store ou no Firefox Add-ons.",
     "help2": "Relate bugs e sugira recursos nas Issues da extensão no GitHub.",
