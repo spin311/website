@@ -1,4 +1,5 @@
-import type { FreeGame } from "../../../scripts/free-games/model.mjs";
+import { type FreeGame, titleKey } from "../../../scripts/free-games/model.mjs";
+import { type Tag, TAGS } from "../../../scripts/free-games/tags.mjs";
 
 export const SORTS = ["ending", "newest", "price"] as const;
 export type Sort = (typeof SORTS)[number];
@@ -6,15 +7,24 @@ export type Sort = (typeof SORTS)[number];
 export const DEVICES = ["pc", "mobile", "vr", "console"] as const;
 export type Device = (typeof DEVICES)[number];
 
+export const EXCLUSIONS = ["ai", "mature"] as const;
+export type Exclusion = (typeof EXCLUSIONS)[number];
+
 export type Controls = {
+  query: string;
   store: string | null;
   device: Device | null;
+  tag: Tag | null;
+  hidden: Exclusion[];
   sort: Sort;
 };
 
 export const DEFAULT_CONTROLS: Controls = {
+  query: "",
   store: null,
   device: null,
+  tag: null,
+  hidden: [],
   sort: "ending",
 };
 
@@ -40,6 +50,28 @@ export function devicesIn(games: FreeGame[]): Device[] {
   return DEVICES.filter((device) => present.has(device));
 }
 
+export type TagCount = { tag: Tag; count: number };
+
+/** The tags the games have, most common first. */
+export function tagsIn(games: FreeGame[]): TagCount[] {
+  return TAGS.map(({ key }) => ({
+    tag: key,
+    count: games.filter((game) => game.details?.tags.includes(key)).length,
+  }))
+    .filter(({ count }) => count > 0)
+    .sort((a, b) => b.count - a.count);
+}
+
+export function matchesQuery(title: string, query: string): boolean {
+  return titleKey(title).includes(titleKey(query));
+}
+
+/** Only what a store said counts: a game nobody labelled stays in the list. */
+const IS_EXCLUDED: Record<Exclusion, (game: FreeGame) => boolean> = {
+  ai: (game) => game.details?.usesAi === true,
+  mature: (game) => game.details?.isMature === true,
+};
+
 const addedTime = (game: FreeGame) =>
   Date.parse(game.addedAt ?? game.startsAt ?? "") || 0;
 const price = (game: FreeGame) => Number(game.worth?.slice(1) ?? 0);
@@ -53,9 +85,12 @@ const COMPARE: Record<Sort, (a: FreeGame, b: FreeGame) => number> = {
 
 export function applyControls(
   games: FreeGame[],
-  { store, device, sort }: Controls,
+  { query, store, device, tag, hidden, sort }: Controls,
 ): FreeGame[] {
   return games
+    .filter((game) => matchesQuery(game.title, query))
+    .filter((game) => !hidden.some((exclusion) => IS_EXCLUDED[exclusion](game)))
+    .filter((game) => !tag || game.details?.tags.includes(tag))
     .filter((game) => !store || game.store === store)
     .filter((game) => !device || devicesOf(game).includes(device))
     .sort(COMPARE[sort]);
@@ -63,7 +98,11 @@ export function applyControls(
 
 export function controlsFromSearch(search: string): Controls {
   const params = new URLSearchParams(search);
+  const hidden = params.get("hide")?.split(",") ?? [];
   return {
+    query: params.get("q") ?? "",
+    tag: TAGS.find(({ key }) => key === params.get("tag"))?.key ?? null,
+    hidden: EXCLUSIONS.filter((exclusion) => hidden.includes(exclusion)),
     store: params.get("store") || null,
     device: DEVICES.find((device) => device === params.get("device")) ?? null,
     sort:
@@ -75,6 +114,9 @@ export function controlsFromSearch(search: string): Controls {
 export function searchWithControls(search: string, controls: Controls): string {
   const params = new URLSearchParams(search);
   const values = {
+    q: controls.query.trim(),
+    tag: controls.tag,
+    hide: controls.hidden.join(","),
     store: controls.store,
     device: controls.device,
     sort: controls.sort === DEFAULT_CONTROLS.sort ? null : controls.sort,

@@ -7,6 +7,12 @@
     flex-wrap: wrap;
 }
 
+.header-link-image {
+    width: 1.35em;
+    height: 1.35em;
+    vertical-align: -0.3em;
+}
+
 @media screen and (max-width: 768px) {
     .header-links {
         font-size: 1rem;

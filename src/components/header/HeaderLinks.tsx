@@ -11,7 +11,18 @@ function HeaderLinks({ links }: { links: Link[] }) {
         <React.Fragment key={i}>
           <LinkComponent internal={link.internal} href={link.href}>
             <>
-              {link.text} <FontAwesomeIcon icon={link.icon} />
+              {link.text}{" "}
+              {link.image ? (
+                <img
+                  className="header-link-image"
+                  src={link.image}
+                  alt=""
+                  width={24}
+                  height={24}
+                />
+              ) : (
+                <FontAwesomeIcon icon={link.icon} />
+              )}
             </>
           </LinkComponent>
         </React.Fragment>

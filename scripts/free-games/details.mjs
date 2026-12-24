@@ -1,0 +1,168 @@
+// Tags, AI and mature content labels and reviews, from Steam and the game's own store page.
+// Free Game Claimer's skip rules read the same Steam fields.
+import { parse } from "node-html-parser";
+
+import { isOnStore } from "./gamerpower.mjs";
+import { titleKey } from "./model.mjs";
+import { tagsFromNames, tagsFromSteam } from "./tags.mjs";
+
+/** @typedef {import("./model.mjs").GameDetails} GameDetails */
+/** @typedef {Partial<GameDetails> & { steamAppId?: number }} PageDetails */
+
+const STORES_WITH_DETAILS = ["itch.io", "IndieGala", "STOVE"];
+const STEAM_APP_LINK = /^https:\/\/store\.steampowered\.com\/app\/(\d+)/;
+// Nudity or sexual content, violence or gore, adult only, frequent nudity, general mature content.
+const MATURE_DESCRIPTORS = [1, 2, 3, 4, 5];
+const ADULT_TAGS = ["adult", "nsfw", "erotic", "hentai", "porn", "nudity", "sexualcontent", "18"];
+// Steam itself gives no score for fewer.
+const FEWEST_REVIEWS = 10;
+
+/** @param {import("./model.mjs").FreeGameCandidate} game */
+export function hasDetailsPage(game) {
+  return STORES_WITH_DETAILS.includes(game.store) && isOnStore(game.store, game.url);
+}
+
+/** @param {string} url */
+export function steamAppIdIn(url) {
+  const id = STEAM_APP_LINK.exec(url)?.[1];
+  return id ? Number(id) : null;
+}
+
+const texts = (nodes) => nodes.map((node) => node.text.replace(/^#/, "").replace(/,\s*$/, "").trim());
+const isAdult = (names) => names.map(titleKey).some((name) => ADULT_TAGS.includes(name));
+
+/** @returns {PageDetails} */
+function itchDetails(page) {
+  const rows = new Map(
+    page.querySelectorAll(".game_info_panel_widget tr").map((row) => {
+      const [label, value] = row.querySelectorAll("td");
+      return [label?.text.trim(), value];
+    }),
+  );
+  const names = ["Genre", "Tags"].flatMap((label) => texts(rows.get(label)?.querySelectorAll("a") ?? []));
+  const steamAppId = (rows.get("Links")?.querySelectorAll("a") ?? [])
+    .map((link) => steamAppIdIn(link.getAttribute("href") ?? ""))
+    .find((id) => id !== null);
+  const deniesAi = rows.get("Content")?.querySelector('a[href$="/tag-no-ai"]');
+  const hasWarning = page.querySelector(".content_warning_widget") !== null;
+  return {
+    tags: tagsFromNames(names),
+    usesAi: rows.has("AI Disclosure") ? true : deniesAi ? false : null,
+    isMature: hasWarning || isAdult(names) ? true : null,
+    ...(steamAppId ? { steamAppId } : {}),
+  };
+}
+
+/** @returns {PageDetails} */
+function indieGalaDetails(page) {
+  const block = (title) =>
+    page
+      .querySelectorAll(".developer-product-contents-aside-block")
+      .find((node) => node.querySelector(".developer-product-contents-aside-title")?.text.trim() === title);
+  const names = [
+    ...texts(block("Tags")?.querySelectorAll("span") ?? []),
+    ...texts(block("Categories")?.querySelectorAll("li") ?? []),
+  ];
+  return { tags: tagsFromNames(names), isMature: isAdult(names) ? true : null };
+}
+
+/** @returns {PageDetails} */
+function stoveDetails(page) {
+  return { tags: tagsFromNames(texts(page.querySelectorAll('dd a[href*="genres="]'))) };
+}
+
+/** @param {string} store @param {string} html @returns {PageDetails} */
+export function pageDetails(store, html) {
+  const page = parse(html);
+  if (store === "itch.io") return itchDetails(page);
+  return store === "IndieGala" ? indieGalaDetails(page) : stoveDetails(page);
+}
+
+/** @param {string} title */
+export function steamSearchUrl(title) {
+  const query = new URLSearchParams({ term: title, l: "english", cc: "us" });
+  return `https://store.steampowered.com/api/storesearch/?${query}`;
+}
+
+/**
+ * The app with exactly this title. Two games can share one, and then neither is used: another
+ * game's labels are worse than none.
+ * @param {string} title @param {any} answer @returns {number | null}
+ */
+export function steamAppIdFromSearch(title, answer) {
+  const matches = (Array.isArray(answer?.items) ? answer.items : []).filter(
+    (item) =>
+      item?.type === "app" &&
+      typeof item.name === "string" &&
+      item.name.trim().toLowerCase() === title.trim().toLowerCase(),
+  );
+  return matches.length === 1 && Number.isInteger(matches[0].id) ? matches[0].id : null;
+}
+
+/** @param {number[]} appIds */
+export function steamItemsUrl(appIds) {
+  const input = {
+    ids: appIds.map((appid) => ({ appid })),
+    // Steam answers nothing without a country
+    context: { language: "english", country_code: "US" },
+    data_request: { include_extra_details: true, include_tag_count: 20, include_reviews: true },
+  };
+  return `https://api.steampowered.com/IStoreBrowseService/GetItems/v1/?input_json=${encodeURIComponent(JSON.stringify(input))}`;
+}
+
+/** @param {any} answer @returns {Map<number, GameDetails>} */
+export function parseSteamItems(answer) {
+  const items = answer?.response?.store_items;
+  if (!Array.isArray(items)) throw new Error("Steam's GetItems answered in an unexpected shape");
+  return new Map(
+    items
+      .filter((item) => item?.success === 1 && Number.isInteger(item.appid))
+      .map((item) => {
+        const notes = item.extra_details?.content_survey_ai_notes;
+        const reviews = item.reviews?.summary_filtered;
+        const hasScore = reviews?.review_count >= FEWEST_REVIEWS && Number.isFinite(reviews.percent_positive);
+        return [
+          item.appid,
+          {
+            tags: tagsFromSteam(Array.isArray(item.tagids) ? item.tagids : []),
+            // Older games may never have been asked, so no note isn't a "no"
+            usesAi: typeof notes === "string" && notes.trim() ? true : null,
+            isMature: (item.content_descriptorids ?? []).some((id) => MATURE_DESCRIPTORS.includes(id)),
+            positivePercent: hasScore ? reviews.percent_positive : null,
+          },
+        ];
+      }),
+  );
+}
+
+const eitherSays = (a, b) => (a || b ? true : (a ?? b ?? null));
+
+/**
+ * The store's own page and Steam together. Steam's tags win: thousands of players vote on them.
+ * @param {PageDetails | undefined} page @param {GameDetails | undefined} steam
+ * @returns {GameDetails | undefined}
+ */
+export function combineDetails(page, steam) {
+  if (!page && !steam) return undefined;
+  return {
+    tags: steam?.tags.length ? steam.tags : (page?.tags ?? []),
+    usesAi: eitherSays(page?.usesAi, steam?.usesAi),
+    isMature: eitherSays(page?.isMature, steam?.isMature),
+    positivePercent: steam?.positivePercent ?? null,
+  };
+}
+
+/**
+ * The details in the published list, for a build that can't reach Steam.
+ * @param {any} game An entry of /free-games.json.
+ * @returns {GameDetails | undefined}
+ */
+export function publishedDetails(game) {
+  if (!Array.isArray(game?.tags)) return undefined;
+  return {
+    tags: tagsFromNames(game.tags),
+    usesAi: game.usesGenerativeAi ?? null,
+    isMature: game.isMature ?? null,
+    positivePercent: game.steamPositivePercent ?? null,
+  };
+}

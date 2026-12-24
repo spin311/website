@@ -9,6 +9,17 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { compressImage } from "./compress.mjs";
+import {
+  combineDetails,
+  hasDetailsPage,
+  pageDetails,
+  parseSteamItems,
+  publishedDetails,
+  steamAppIdFromSearch,
+  steamAppIdIn,
+  steamItemsUrl,
+  steamSearchUrl,
+} from "./details.mjs";
 import { EPIC_FEED_URL, parseEpic } from "./epic.mjs";
 import { JSON_PATH, RSS_PATH, SITE_URL, toPublicJson, toRss } from "./feeds.mjs";
 import { GAMERPOWER_EXTRAS_URL, GAMERPOWER_URL, parseGamerPower } from "./gamerpower.mjs";
@@ -17,7 +28,7 @@ import { recentlyEnded } from "./history.mjs";
 import { downloadImage } from "./images.mjs";
 import { resolveGiveawayLink } from "./links.mjs";
 import { mergeGames } from "./merge.mjs";
-import { dealsUrl, normalPrice } from "./prices.mjs";
+import { dealsUrl, normalPrice, steamAppId } from "./prices.mjs";
 import { shareImage } from "./shareImage.mjs";
 import { parseSteam, STEAM_SEARCH_URL } from "./steam.mjs";
 import { applyStorePage, hasReadablePage } from "./storePage.mjs";
@@ -96,12 +107,19 @@ const SOURCES = [
   },
 ];
 
-/** Checks games on their own store page and drops those the store charges for again. */
-async function checkStorePages(games, now) {
+/**
+ * Reads games' own store pages: drops those the store charges for again and collects what the
+ * page says about each game, by id.
+ */
+async function readStorePages(games, now) {
+  /** @type {Map<string, import("./details.mjs").PageDetails>} */
+  const pages = new Map();
   const checked = await mapLimit(games, async (game) => {
-    if (!hasReadablePage(game)) return game;
+    if (!hasReadablePage(game) && !hasDetailsPage(game)) return game;
     try {
-      const current = applyStorePage(game, await fetchText(game.url, "text/html"), now);
+      const html = await fetchText(game.url, "text/html");
+      if (hasDetailsPage(game)) pages.set(game.id, pageDetails(game.store, html));
+      const current = hasReadablePage(game) ? applyStorePage(game, html, now) : game;
       if (!current) console.log(`free games: ${game.title} is no longer free on ${game.store}`);
       return current;
     } catch (error) {
@@ -109,7 +127,7 @@ async function checkStorePages(games, now) {
       return game;
     }
   });
-  return checked.filter((game) => game !== null);
+  return { games: checked.filter((game) => game !== null), pages };
 }
 
 /** Steam and GOG don't say when an offer began: use the first build that listed it. */
@@ -121,24 +139,55 @@ function withAddedTimes(games, published, now) {
   }));
 }
 
-/** A price that can't be read is left out: the list is still useful without it. */
-async function addNormalPrices(games) {
-  return mapLimit(games, async (game) => {
-    if (game.worth || !game.isStoreLink) return game;
-    try {
-      const deals = await fetchJson(dealsUrl(game.title), CHEAPSHARK_USER_AGENT);
-      return { ...game, worth: normalPrice(game, deals) };
-    } catch (error) {
+/** The game's Steam app id: from a link to it, CheapShark's deals, or Steam's search. */
+async function findSteamAppId(game, page, deals) {
+  const known = steamAppIdIn(game.url) ?? page?.steamAppId ?? steamAppId(game, deals);
+  if (known) return known;
+  try {
+    return steamAppIdFromSearch(game.title, await fetchJson(steamSearchUrl(game.title)));
+  } catch (error) {
+    console.error(`free games: couldn't look up ${game.title} on Steam:`, error);
+    return null;
+  }
+}
+
+/** Adds the normal prices and finds the games on Steam. What can't be read is left out. */
+async function addPrices(games, pages) {
+  /** @type {Map<string, number>} */
+  const appIds = new Map();
+  const priced = await mapLimit(games, async (game) => {
+    const deals = await fetchJson(dealsUrl(game.title), CHEAPSHARK_USER_AGENT).catch((error) => {
       console.error(`free games: couldn't read the price of ${game.title}:`, error);
-      return game;
-    }
+      return [];
+    });
+    const appId = await findSteamAppId(game, pages.get(game.id), deals);
+    if (appId) appIds.set(game.id, appId);
+    return { ...game, worth: game.worth ?? (game.isStoreLink ? normalPrice(game, deals) : null) };
+  });
+  return { priced, appIds };
+}
+
+/** Without Steam's answer a game keeps the details it was published with, and its labels. */
+async function addDetails(games, pages, appIds, published) {
+  let steam = null;
+  try {
+    const ids = [...new Set(appIds.values())];
+    steam = ids.length ? parseSteamItems(await fetchJson(steamItemsUrl(ids))) : new Map();
+  } catch (error) {
+    console.error("free games: couldn't read the games' details on Steam:", error);
+  }
+  const known = new Map((published?.games ?? []).map((game) => [game.id, publishedDetails(game)]));
+  return games.map((game) => {
+    const fromSteam = steam ? steam.get(appIds.get(game.id)) : known.get(game.id);
+    const details = combineDetails(pages.get(game.id), fromSteam);
+    return details ? { ...game, details } : game;
   });
 }
 
 async function readExtras(now) {
   try {
     const extras = parseGamerPower(await fetchJson(GAMERPOWER_EXTRAS_URL), now);
-    return extras.map(({ title, store, url, endsAt }) => ({ title, store, url, endsAt }));
+    return extras;
   } catch (error) {
     console.error("free games: couldn't read the DLC list:", error);
     return [];
@@ -166,8 +215,6 @@ async function saveShareImage(games, now) {
 
 /** @param {import("./model.mjs").FreeGameCandidate[]} games */
 async function saveImages(games) {
-  await rm(IMAGE_DIR, { recursive: true, force: true });
-  await mkdir(IMAGE_DIR, { recursive: true });
   return mapLimit(games, async ({ imageUrl, ...game }) => {
     const downloaded = imageUrl ? await downloadImage(imageUrl) : null;
     if (!downloaded) return { ...game, image: null };
@@ -197,19 +244,22 @@ async function main() {
     throw new Error("Epic's feed couldn't be read, so the last deploy stays");
   }
 
-  const listed = await checkStorePages(mergeGames(lists, now), now);
-  const [priced, extras, published] = await Promise.all([
-    addNormalPrices(mergeGames([listed], now)),
-    readExtras(now),
+  await rm(IMAGE_DIR, { recursive: true, force: true });
+  await mkdir(IMAGE_DIR, { recursive: true });
+  const [published, extras, { games: listed, pages }] = await Promise.all([
     readPublished(),
+    readExtras(now).then(saveImages),
+    readStorePages(mergeGames(lists, now), now),
   ]);
-  const games = await saveImages(withAddedTimes(priced, published, now));
+  const { priced, appIds } = await addPrices(mergeGames([listed], now), pages);
+  const detailed = await addDetails(priced, pages, appIds, published);
+  const games = await saveImages(withAddedTimes(detailed, published, now));
   await saveShareImage(games, now);
   /** @type {import("./model.mjs").FreeGamesData} */
   const data = {
     updatedAt: new Date(now).toISOString(),
     games,
-    extras,
+    extras: extras.map(({ id, title, store, url, endsAt, image }) => ({ id, title, store, url, endsAt, image })),
     past: recentlyEnded(published, games, now),
     failedSources,
   };
@@ -218,7 +268,8 @@ async function main() {
   await writeFile(path.join(PUBLIC_DIR, JSON_PATH), `${JSON.stringify(toPublicJson(data), null, 2)}\n`);
   await writeFile(path.join(PUBLIC_DIR, RSS_PATH), toRss(data));
   const pictures = games.filter((game) => game.image).length;
-  console.log(`free games: wrote ${games.length} games (${pictures} with a picture)`);
+  const tagged = games.filter((game) => game.details?.tags.length).length;
+  console.log(`free games: wrote ${games.length} games (${pictures} with a picture, ${tagged} with tags)`);
 }
 
 main().catch((error) => {

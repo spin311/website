@@ -83,23 +83,10 @@ describe("sorting the list into the page's sections", () => {
     expect(splitIntoSections([sandrock, mystery, dwarven, ended], NOW)).toEqual(
       {
         free: [sandrock],
-        openEnded: [],
         upcoming: [mystery],
         giveaways: [dwarven],
       },
     );
-  });
-});
-
-describe("games without an end date", () => {
-  it("get their own section, except from stores whose offers always end", () => {
-    const indieGala = game({ id: "gp-3334", store: "IndieGala" });
-    const steam = game({ id: "steam-1" });
-
-    expect(splitIntoSections([indieGala, steam], NOW)).toMatchObject({
-      free: [steam],
-      openEnded: [indieGala],
-    });
   });
 });
 
