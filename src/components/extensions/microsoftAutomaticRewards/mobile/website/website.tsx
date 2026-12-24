@@ -159,7 +159,7 @@ function Website() {
     <>
       <RouteMeta path="/microsoft-automatic-rewards/mobile/website" />
       <BackArrow />
-      <div className="website center">
+      <main className="website center">
         <div className="solo">
           <h1>{text.WEBSITE.title ?? "Microsoft Rewards"}</h1>
           <div className="website-header">
@@ -248,7 +248,7 @@ function Website() {
             {disabledSend && <Tooltip id="disabled-btn-tooltip" />}
           </form>
         </div>
-      </div>
+      </main>
     </>
   );
 }

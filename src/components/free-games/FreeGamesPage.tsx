@@ -18,7 +18,9 @@ import { faFirefoxBrowser } from "@fortawesome/free-brands-svg-icons/faFirefoxBr
 import { useLanguage } from "../../context/LanguageContext";
 import { IMAGES_URL } from "../../helpers/images";
 import { parseWithInternalLinks } from "../../helpers/parseInternalLinks";
+import JsonLd from "../../seo/JsonLd";
 import RouteMeta from "../../seo/RouteMeta";
+import { freeGamesList } from "../../seo/structuredData";
 import { Link, Section } from "../../types/ComponentTypes";
 import { FREE_GAME_CLAIMER } from "../extensions/extensionInfo";
 import Contact from "../footer/contact/Contact";
@@ -125,9 +127,12 @@ function FreeGamesPage() {
   return (
     <>
       <RouteMeta path={FREE_GAMES_PATH} />
+      {free.length > 0 && (
+        <JsonLd data={freeGamesList("Free games right now", free)} />
+      )}
       <div className="App">
         <SidebarMenu classes="SidebarMenu" sections={sections} />
-        <div className="Content extension-page free-games-page">
+        <main className="Content extension-page free-games-page">
           <Header
             title={{ text: "Free games right now", class: "md-text" }}
             tagline={
@@ -306,7 +311,7 @@ function FreeGamesPage() {
 
           <Contact />
           <Footer />
-        </div>
+        </main>
       </div>
     </>
   );

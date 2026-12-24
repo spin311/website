@@ -32,7 +32,7 @@ function WelcomeView({ extension, icon, welcome }: WelcomeViewProps) {
 
   return (
     <div className="App welcome-app">
-      <div className="Content extension-page welcome-view">
+      <main className="Content extension-page welcome-view">
         <Header
           title={{ text: extension.name, class: "md-text" }}
           links={[]}
@@ -68,7 +68,7 @@ function WelcomeView({ extension, icon, welcome }: WelcomeViewProps) {
           </p>
         </section>
         <Footer />
-      </div>
+      </main>
     </div>
   );
 }

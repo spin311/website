@@ -12,14 +12,14 @@ function NotFound() {
     <>
       <RouteMeta path={NOT_FOUND_PATH} />
       <BackArrow />
-      <div className={"notFound"}>
+      <main className={"notFound"}>
         <h1>404 {text.GENERAL.not_found}</h1>
         <img
           className={"dogImg"}
           src={`${import.meta.env.PUBLIC_URL ?? ""}/assets/images/sniffer.jpg`}
           alt="dog"
         />
-      </div>
+      </main>
     </>
   );
 }

@@ -41,7 +41,7 @@ function TestList() {
     <>
       <RouteMeta path="/microsoft-automatic-rewards/mobile/test-app" />
       <BackArrow />
-      <div className="website center">
+      <main className="website center">
         <div className="solo">
           <h1 className={"app-title"}>
             {text.MICROSOFT.test_title ?? "Microsoft Rewards"}
@@ -79,7 +79,7 @@ function TestList() {
 
           <p>{text.MICROSOFT.test_description ?? "Download the app."}</p>
         </div>
-      </div>
+      </main>
     </>
   );
 }
