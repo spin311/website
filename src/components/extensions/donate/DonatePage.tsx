@@ -123,7 +123,7 @@ function DonatePage() {
         </ul>
         <p>{text.DONATE.why_text}</p>
 
-        <h2>{text.DONATE.options_title}</h2>
+        <h2 id="how-to-donate">{text.DONATE.options_title}</h2>
         <DonateOptions source={source} />
 
         {CURRENT_SPONSOR && <SponsorCard sponsor={CURRENT_SPONSOR} />}
