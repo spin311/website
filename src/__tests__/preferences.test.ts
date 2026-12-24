@@ -151,7 +151,16 @@ describe("localizedLanding", () => {
       "#whats-new",
       "/sl/free-game-claimer#whats-new",
     ],
+    [
+      "/free-game-claimer",
+      "?lang=pl",
+      "#whats-new",
+      "/pl/free-game-claimer#whats-new",
+    ],
     ["/donate", "?src=x&lang=sl", "", "/sl/donate?src=x"],
+    ["/donate", "?lang=zh-HK", "", "/zh-tw/donate"],
+    ["/contact", "?lang=pl", "", "/pl/contact"],
+    ["/", "?lang=de", "", "/de"],
   ])("opens %s%s%s at %s", (pathname, search, hash, expected) => {
     expect(localizedLanding(pathname, search, hash)).toBe(expected);
   });
@@ -159,12 +168,8 @@ describe("localizedLanding", () => {
   it.each([
     ["/free-games", "", ""],
     ["/free-games", "?lang=en-US", ""],
-    ["/free-games", "?lang=vi", ""],
     ["/free-games", "?lang=xx", ""],
-    ["/contact", "?lang=pl", ""],
-    ["/donate", "?lang=es", ""],
-    ["/free-game-claimer", "?welcome=1&lang=vi", "#setup"],
-    ["/free-game-claimer", "?lang=pl", "#whats-new"],
+    ["/uninstall", "?lang=es", ""],
     ["/pl/free-games", "?lang=de", ""],
   ])("stays on %s%s%s", (pathname, search, hash) => {
     expect(localizedLanding(pathname, search, hash)).toBeNull();
@@ -177,10 +182,6 @@ describe("localizedLanding", () => {
     expect(localizedLanding("/free-games", "?lang=pl", "")).toBe(
       "/de/free-games",
     );
-    stubBrowser({ languageChoice: "vi" }, ["pl-PL"]);
-    expect(
-      localizedLanding("/free-game-claimer", "?welcome=1&lang=pl", ""),
-    ).toBeNull();
   });
 });
 
@@ -193,8 +194,8 @@ describe("canHydratePrerenderedHtml", () => {
     ).toBe(true);
   });
 
-  it("hydrates when the hint is a language the view does not offer", () => {
-    expect(canHydratePrerenderedHtml("/", "?lang=zh-CN")).toBe(true);
+  it("hydrates when the hint is a language the site does not have", () => {
+    expect(canHydratePrerenderedHtml("/", "?lang=nl")).toBe(true);
   });
 
   it("does not hydrate a visit in another language", () => {
@@ -236,6 +237,10 @@ describe("canHydratePrerenderedHtml", () => {
     expect(canHydratePrerenderedHtml("/free-game-claimer", "?welcome=1")).toBe(
       false,
     );
+    stubBrowser({ websiteFormInputs: "{}" }, ["en-US"]);
+    const form = "/microsoft-automatic-rewards/mobile/website";
+    expect(canHydratePrerenderedHtml(form, "")).toBe(false);
+    expect(canHydratePrerenderedHtml(`/de${form}`, "")).toBe(false);
     stubBrowser({ darkMode: "true" }, ["en-US"]);
     expect(canHydratePrerenderedHtml("/", "")).toBe(false);
   });

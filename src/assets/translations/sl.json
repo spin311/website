@@ -1,7 +1,6 @@
 {
   "GENERAL": {
     "back": "Nazaj",
-    "change_language": "Spremeni jezik v angleščino",
     "language": "Jezik",
     "toggle_darkMode": "Preklopi na temni način",
     "toggle_lightMode": "Preklopi na svetli način",
@@ -12,9 +11,8 @@
     "not_found": "Stran ni bila najdena",
     "donate": "Doniraj",
     "features": "Funkcije",
-    "e_mail": "E-pošta",
-    "mobile": "Telefon",
-    "privacy": "Zasebnost"
+    "privacy": "Zasebnost",
+    "not_found_text": "Ta stran ne obstaja."
   },
   "HEADER": {
     "role": "Full-stack razvijalec programske opreme, Ljubljana",
@@ -42,12 +40,10 @@
     "xp4_desc1": "Načrtovanje in implementacija z uporabo Java, Kotlin, MySQL",
     "xp4_desc2": "Test driven development z unit testi",
     "xp4_desc3": "QA, code reviews, K9s",
-    "xp4_desc4": "Uporaba ter integracija z AWS (S3, Terraform, SNS/SQS)",
     "xp5_desc1": "Razvoj spletnih aplikacij, CRM sistemov in AI rešitev za stranke",
     "xp5_desc2": "Integracije z zunanjimi API-ji, avtomatizirano pošiljanje sporočil in obdelava dokumentov",
     "xp5_desc3": "Strežniška infrastruktura, Docker, CI/CD in nadzor sistemov",
-    "present": "danes",
-    "website": "Spletna stran"
+    "present": "danes"
   },
   "PROJECT": {
     "title": "Projekti",
@@ -78,7 +74,6 @@
     "contact_placeholder": "Vaš e-naslov",
     "disabled_tooltip": "Pred pošiljanjem sporočila izpolnite vsa polja.",
     "success": "Sporočilo je bilo uspešno poslano. Odgovoril vam bom v najkrajšem možnem času.",
-    "success_test_app": "Zahteva za testiranje aplikacije je bila uspešno poslana. V najkrajšem možnem času (do 24 ur) vam bom odgovoril.",
     "error": "Prišlo je do napake pri pošiljanju sporočila. Prosimo, poskusite kasneje.",
     "meta_title": "Kontakt | Svit Spindler",
     "meta_description": "Pišite Svitu Spindlerju o delu, projektu ali eni od razširitev za brskalnik."
@@ -109,7 +104,9 @@
     "download": "Prenesi aplikacijo",
     "test_title": "Search automatic rewards aplikacija",
     "test_description": "Mobilna aplikacija za avtomatizacijo točk Microsoft Rewards točk. V aplikaciji odpre Bing zavihke.",
-    "welcome_support_text": "Donacije omogočajo, da deluje tudi, ko Bing kaj spremeni."
+    "welcome_support_text": "Donacije omogočajo, da deluje tudi, ko Bing kaj spremeni.",
+    "test_meta_title": "Mobilna aplikacija Search Automatic Rewards",
+    "test_meta_description": "Odprite mobilno aplikacijo Search Automatic Rewards na telefonu: skenirajte kodo QR ali uporabite spletno različico."
   },
   "PROLIFIC": {
     "meta_title": "Prolific Studies Notifier: takojšnja obvestila o novih študijah na Prolificu",
@@ -147,7 +144,8 @@
     "a5": "Večina študij na Prolificu plačuje v funtih. Študije v dolarjih pretvori po fiksnem tečaju (1 $ = 0,80 £), zato so lahko filtri pri njih nekoliko nenatančni.",
     "q6": "Ali obstaja različica za Microsoft Edge?",
     "a6": "V trgovini Edge Add-ons je še ni, a Edge lahko namesti različico za Chrome: odprite povezavo do Chrome Web Store na vrhu strani in dovolite razširitve iz drugih trgovin, ko vas Edge vpraša.",
-    "welcome_support_text": "Donacije omogočajo, da deluje tudi, ko Prolific kaj spremeni."
+    "welcome_support_text": "Donacije omogočajo, da deluje tudi, ko Prolific kaj spremeni.",
+    "image_alt": "Prolific Studies Notifier, razširitev za brskalnik, ki vas opozori na nove študije na Prolificu"
   },
   "EXTENSION": {
     "add_chrome": "Dodaj v Chrome",
@@ -228,7 +226,12 @@
     "search_delay": "Zamik med iskanji",
     "get_rewards": "Pridobi nagrade",
     "stop_searches": "Ustavi iskanja",
-    "scan": "Odpri na telefonu"
+    "scan": "Odpri na telefonu",
+    "meta_title": "Search Automatic Rewards v brskalniku na telefonu",
+    "meta_description": "Spletna različica razširitve Search Automatic Rewards za mobilne naprave. Za vaša dnevna iskanja odpira nove zavihke Binga.",
+    "use_random": "Uporabi naključne:",
+    "words": "Besede",
+    "letters": "Črke"
   },
   "CLAIMER": {
     "meta_title": "Free Game Claimer: samodejno prevzemanje brezplačnih iger z Epica, Steama, GOG-a in Prime",
@@ -304,7 +307,8 @@
     "a10": "Ne. Igre prevzema, dokler je brskalnik odprt. Da bi jih prevzemala tudi, ko je vaš računalnik izklopljen, mora brskalnik teči na računalniku, ki je stalno vklopljen, in to v običajnem oknu, saj Epic blokira brskalnike brez okna (headless). Za strežnike je narejeno orodje za ukazno vrstico <a href='https://github.com/vogler/free-games-claimer' target='_blank' rel='noopener noreferrer'>vogler/free-games-claimer</a>.",
     "q11": "Zakaj me Epic vedno znova odjavi?",
     "a11": "Prijava v Epic traja približno 8 ur, razen če ob prijavi označite »Zapomni si me«. Potem razširitev najde odjavo in Epicovih iger ne more prevzeti, dokler se znova ne prijavite. Epic to možnost ponudi, ko se prijavite z e-poštnim naslovom in geslom za Epic: označite jo, preden vpišete geslo. Epic vas odjavi tudi, kadar brskalnik ob zapiranju izbriše piškotke (nastavitev zasebnosti, program za čiščenje ali zasebno okno), zato dovolite, da epicgames.com svoje piškotke obdrži. Ko ste prijavljeni, v oknu razširitve pritisnite »Prevzemi zdaj«, da prevzame zamujene igre.",
-    "welcome_support_text": "Donacije omogočajo, da deluje tudi, ko trgovine kaj spremenijo."
+    "welcome_support_text": "Donacije omogočajo, da deluje tudi, ko trgovine kaj spremenijo.",
+    "image_alt": "Free Game Claimer, razširitev za brskalnik, ki prevzame brezplačne igre iz trgovin Epic, Steam, GOG, IndieGala in Prime Gaming"
   },
   "UNINSTALL": {
     "title_named": "Razširitev {name} je odstranjena",
@@ -341,7 +345,9 @@
     "message_label": "Še kaj? (neobvezno)",
     "contact_label": "Vaš e-naslov, če želite odgovor (neobvezno)",
     "contact_note": "E-naslov uporabim samo za odgovor vam.",
-    "sent": "Hvala, poslano."
+    "sent": "Hvala, poslano.",
+    "meta_title": "Mnenje ob odstranitvi | Svit Spindler",
+    "meta_description": "Povejte Svitu Spindlerju, zakaj ste odstranili eno od njegovih razširitev za brskalnik."
   },
   "PRIVACY": {
     "meta_title": "Politika zasebnosti | Svit Spindler",
@@ -378,7 +384,8 @@
   },
   "HOME": {
     "meta_title": "Svit Spindler, full-stack razvijalec programske opreme, Ljubljana",
-    "meta_description": "Full-stack razvijalec programske opreme iz Ljubljane: Java, Spring Boot, Kotlin, TypeScript in React. Avtor Digitalne Košarice in razširitev za brskalnik z več kot 140.000 uporabniki."
+    "meta_description": "Full-stack razvijalec programske opreme iz Ljubljane: Java, Spring Boot, Kotlin, TypeScript in React. Avtor Digitalne Košarice in razširitev za brskalnik z več kot 140.000 uporabniki.",
+    "image_alt": "Svit Spindler, full-stack programski inženir v Ljubljani"
   },
   "FREE_GAMES": {
     "meta_title": "Brezplačne igre zdaj: Epic, Steam, GOG in drugi",
@@ -500,6 +507,13 @@
     "store_other": "Drugo",
     "tag_search": "Išči oznake",
     "remove_filter": "Odstrani {name}",
-    "tag_none": "Nobena oznaka ne ustreza."
+    "tag_none": "Nobena oznaka ne ustreza.",
+    "image_alt": "Trenutno brezplačne igre s slikami iger, ki jih lahko brezplačno obdržite"
+  },
+  "APP_PRIVACY": {
+    "meta_title": "Politika zasebnosti aplikacije Search Automatic Rewards",
+    "meta_description": "Katere podatke zbira mobilna aplikacija Search Automatic Rewards Svita Spindlerja in kako se uporabljajo.",
+    "title": "Politika zasebnosti aplikacije Search automatic rewards",
+    "body": "<p><strong>Velja od:</strong> 16. april 2025</p><p>Aplikacija <strong>Search automatic rewards</strong> je neodvisno orodje, ki avtomatizira iskanja v Bingu za uporabnike programa Microsoft Rewards.</p><h2>1. Podatki, ki jih zbiramo</h2><p>Osebnih podatkov uporabnikov <strong>ne</strong> zbiramo, ne shranjujemo in ne prenašamo.</p><h2>2. Kako aplikacija deluje</h2><p>Aplikacija samodejno odpira zavihke z iskanji v Bingu na podlagi vnaprej določenih ali naključnih poizvedb. Deluje lokalno na napravi in ne komunicira z zunanjimi strežniki ali API-ji, razen da v privzetem brskalniku odpira bing.com.</p><h2>3. Uporaba podatkov</h2><ul><li>Iskalni izrazi, piškotki in podatki o uporabnikih se ne zbirajo in ne shranjujejo.</li><li>Aplikacija ne dostopa do podatkov Microsoftovega računa in jih ne prenaša.</li><li>Ne uporabljamo analitike ali orodij tretjih oseb za sledenje.</li></ul><h2>4. Dovoljenja</h2><p>Aplikacija dostop do interneta uporablja samo za odpiranje iskalnih strani Binga. Drugih dovoljenj ne potrebuje in ne uporablja.</p><h2>5. Zasebnost otrok</h2><p>Aplikacija je namenjena osebam, starim 13 let ali več. Podatkov uporabnikov zavestno ne zbiramo in ne shranjujemo.</p><h2>6. Storitve tretjih oseb</h2><p>Aplikacija ni povezana z družbo Microsoft Corporation, ta je ne podpira in ne priporoča. Microsoft® in Bing® sta registrirani blagovni znamki družbe Microsoft.</p><h2>7. Stik</h2><p>Če imate vprašanja ali pomisleke glede te politike zasebnosti, nam pišite na: <a href='mailto:spin311pro@gmail.com'>spin311pro@gmail.com</a></p>"
   }
 }

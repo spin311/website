@@ -54,20 +54,18 @@ export type PageMeta = {
 
 type RouteDefinition = {
   path: string;
-  /** Title and description; translations are passed so extension pages follow the language. */
+  /** Title and description; from the page's language. */
   meta: (text: Translations) => { title: string; description: string };
   image?: ShareImage;
   jsonLd?: (meta: { title: string; description: string }) => object[];
 };
 
-const IMAGE_ALTS: Record<ShareImage, string> = {
-  home: "Svit Spindler, full-stack software engineer in Ljubljana",
-  "free-game-claimer":
-    "Free Game Claimer, a browser extension that claims free games from Epic, Steam, GOG, IndieGala and Prime Gaming",
-  "prolific-studies-notifier":
-    "Prolific Studies Notifier, a browser extension that alerts you to new Prolific studies",
-  "free-games":
-    "Free games right now, with pictures of games you can keep for free",
+/** The translation group whose `image_alt` describes the image. */
+const IMAGE_ALT_GROUPS: Record<ShareImage, string> = {
+  home: "HOME",
+  "free-game-claimer": "CLAIMER",
+  "prolific-studies-notifier": "PROLIFIC",
+  "free-games": "FREE_GAMES",
 };
 
 const withoutQuery = (url: string) => url.split("?")[0];
@@ -180,10 +178,9 @@ const ROUTES: RouteDefinition[] = [
   },
   {
     path: "/uninstall",
-    meta: () => ({
-      title: "Uninstall feedback | Svit Spindler",
-      description:
-        "Tell Svit Spindler why you uninstalled one of his browser extensions.",
+    meta: (text) => ({
+      title: text.UNINSTALL.meta_title,
+      description: text.UNINSTALL.meta_description,
     }),
   },
   {
@@ -196,26 +193,23 @@ const ROUTES: RouteDefinition[] = [
   },
   {
     path: "/microsoft-automatic-rewards/mobile/privacy",
-    meta: () => ({
-      title: "Privacy policy of the Search Automatic Rewards app",
-      description:
-        "What data the Search Automatic Rewards mobile app by Svit Spindler collects and how it is used.",
+    meta: (text) => ({
+      title: text.APP_PRIVACY.meta_title,
+      description: text.APP_PRIVACY.meta_description,
     }),
   },
   {
     path: "/microsoft-automatic-rewards/mobile/website",
-    meta: () => ({
-      title: "Search Automatic Rewards on your phone's browser",
-      description:
-        "Website version of Search Automatic Rewards for mobile devices. It opens new Bing tabs to run your daily searches.",
+    meta: (text) => ({
+      title: text.WEBSITE.meta_title,
+      description: text.WEBSITE.meta_description,
     }),
   },
   {
     path: "/microsoft-automatic-rewards/mobile/test-app",
-    meta: () => ({
-      title: "Search Automatic Rewards mobile app",
-      description:
-        "Open the Search Automatic Rewards mobile app on your phone: scan the QR code or use the website version.",
+    meta: (text) => ({
+      title: text.MICROSOFT.test_meta_title,
+      description: text.MICROSOFT.test_meta_description,
     }),
   },
   {
@@ -252,7 +246,7 @@ const NOT_FOUND: RouteDefinition = {
   path: NOT_FOUND_PATH,
   meta: (text) => ({
     title: `404 ${text.GENERAL.not_found} | ${SITE_NAME}`,
-    description: "This page does not exist.",
+    description: text.GENERAL.not_found_text,
   }),
 };
 
@@ -301,7 +295,7 @@ export function getPageMeta(
     noindex: route === NOT_FOUND || NOINDEX_PATHS.includes(route.path),
     image: {
       url: `${SITE_URL}${SHARE_IMAGE_PATHS[image]}`,
-      alt: IMAGE_ALTS[image],
+      alt: text[IMAGE_ALT_GROUPS[image]].image_alt,
       width: OG_IMAGE_WIDTH,
       height: OG_IMAGE_HEIGHT,
     },

@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useMemo } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 
 import { useLanguage } from "../../context/LanguageContext";
 import {
@@ -11,8 +11,8 @@ import Experience from "./experience/Experience";
 import Project from "./project/Project";
 import { IMAGES_URL, retinaImage } from "../../helpers/images";
 
-import numeral from "numeral";
 import { fetchJson } from "../../helpers/api";
+import { ProjectStats, withNumbers } from "../../helpers/projectNumbers";
 import {
   FREE_GAME_CLAIMER,
   PROLIFIC_STUDIES_NOTIFIER,
@@ -32,8 +32,48 @@ interface ExtensionValues {
   ratingValue?: number;
 }
 
+/** GitHub's and the Chrome Web Store's numbers for each project, by project id. */
+async function fetchStats(
+  projects: ProjectType[],
+): Promise<Record<number, ProjectStats>> {
+  // Start every request before awaiting any, so the extension lookups run in
+  // parallel with starredRepos instead of queueing behind it.
+  const starredReposRequest = fetchJson<RepositoryType[]>("/starredRepos");
+  const extensionRequests = projects.map(({ extensionId }) =>
+    extensionId
+      ? fetchJson<ExtensionValues>(`/extension?id=${extensionId}`).catch(
+          (error: unknown) => {
+            console.error("Error fetching extension data:", error);
+            return null;
+          },
+        )
+      : Promise.resolve(null),
+  );
+  const starredRepos = await starredReposRequest;
+  const extensions = await Promise.all(extensionRequests);
+  return Object.fromEntries(
+    projects.map((project, index): [number, ProjectStats] => {
+      const repo = starredRepos.find(({ name }) => name === project.ghName);
+      const extension = extensions[index];
+      const rating = parseFloat(extension?.ratingValue?.toFixed(1) ?? "0");
+      return [
+        project.id,
+        {
+          ...(repo && {
+            stars: repo.stargazers_count || 0,
+            forks: repo.forks_count || 0,
+            created_at: repo.created_at || null,
+          }),
+          ...(extension?.userCount && { users: extension.userCount }),
+          ...(rating && { rating }),
+        },
+      ];
+    }),
+  );
+}
+
 function Main({ classes = "" }: MainProps) {
-  const { text, formatTextWithLineBreaks } = useLanguage();
+  const { text, language, formatTextWithLineBreaks } = useLanguage();
 
   const allProjects: ProjectType[] = useMemo(
     () => [
@@ -163,112 +203,23 @@ function Main({ classes = "" }: MainProps) {
     [text],
   );
 
-  const [projects, setProjects] = useState<ProjectType[]>(allProjects);
-
+  const [stats, setStats] = useState<Record<number, ProjectStats>>({});
   const [isLoading, setIsLoading] = useState(true);
-
-  const getProjectStars = async () => {
-    setIsLoading(true);
-    // Start every request before awaiting any, so the extension lookups run in
-    // parallel with starredRepos instead of queueing behind it.
-    const starredReposRequest = fetchJson<RepositoryType[]>("/starredRepos");
-    const extensionRequests = projects.map((project) =>
-      project.type === text.PROJECT.t_extension && project.extensionId
-        ? fetchJson<ExtensionValues>(
-            `/extension?id=${project.extensionId}`,
-          ).catch((e: unknown) => {
-            console.error("Error fetching extension data:", e);
-            return null;
-          })
-        : null,
-    );
-    try {
-      const starredRepos = await starredReposRequest;
-      const updatedProjects: ProjectType[] = await Promise.all(
-        projects.map(async (project, index) => {
-          const matchingRepo = starredRepos.find(
-            (repo) => repo.name === project.ghName,
-          );
-          let updatedProject: ProjectType = { ...project };
-
-          if (matchingRepo) {
-            updatedProject = {
-              ...updatedProject,
-              stars: matchingRepo.stargazers_count || 0,
-              forks: matchingRepo.forks_count || 0,
-              created_at: matchingRepo.created_at || null,
-            };
-          }
-
-          const extensionRequest = extensionRequests[index];
-          if (extensionRequest) {
-            const extensionValues = await extensionRequest;
-            const users = extensionValues?.userCount || project.users;
-            const rating =
-              parseFloat(extensionValues?.ratingValue?.toFixed(1) ?? "0") ||
-              project.rating;
-            updatedProject = {
-              ...updatedProject,
-              users,
-              rating,
-              description: replaceDescription(project, users!, rating!),
-            };
-          }
-          return updatedProject;
-        }),
-      );
-      const updatedById = new Map(
-        updatedProjects.map((project) => [project.id, project]),
-      );
-      setProjects((current) =>
-        current.map((project) => updatedById.get(project.id) ?? project),
-      );
-    } catch (error) {
-      console.error("Error fetching project stars:", error);
-    } finally {
-      setIsLoading(false);
-    }
-  };
+  // Filled in here, not in the fetch: the prerendered page and a language change need it too
+  const projects = allProjects.map((project) =>
+    withNumbers({ ...project, ...stats[project.id] }, language),
+  );
 
   useEffect(() => {
-    const fetchData = async () => {
-      await getProjectStars();
-    };
-    void fetchData();
-    // eslint-disable-next-line
+    fetchStats(allProjects)
+      .then(setStats)
+      .catch((error: unknown) => {
+        console.error("Error fetching project stars:", error);
+      })
+      .finally(() => setIsLoading(false));
+    // Once: a language change gives new texts, not new projects
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
-  useEffect(() => {
-    const updatedProjects: ProjectType[] = projects.map((project) => {
-      const matchingProject = allProjects.find((p) => p.id === project.id);
-      if (!matchingProject) {
-        return project;
-      }
-      if (
-        matchingProject &&
-        matchingProject.type === text.PROJECT.t_extension &&
-        project.users &&
-        project.rating
-      ) {
-        return {
-          ...project,
-          type: matchingProject.type,
-          description: replaceDescription(
-            matchingProject,
-            project.users,
-            project.rating,
-          ),
-        };
-      }
-      return {
-        ...project,
-        type: matchingProject.type,
-        description: matchingProject?.description,
-      };
-    });
-    setProjects(updatedProjects);
-    // eslint-disable-next-line
-  }, [text]);
 
   const experiences: ExperienceType[] = [
     {
@@ -328,20 +279,6 @@ function Main({ classes = "" }: MainProps) {
       logo: `${IMAGES_URL}/ds.webp`,
     },
   ];
-
-  function formatBigNumbers(number: number) {
-    return numeral(number).format("0,0").replace(/,/g, " ");
-  }
-
-  function replaceDescription(
-    project: ProjectType,
-    users: number,
-    rating: number,
-  ) {
-    return project.description
-      .replace("{users}", formatBigNumbers(users))
-      .replace("{rating}", rating.toString());
-  }
 
   return (
     <main className={`Main ${classes}`}>

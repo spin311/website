@@ -2,7 +2,7 @@
 
 > Svit Spindler is a full-stack software engineer in Ljubljana (Java, Spring Boot, Kotlin, TypeScript, React, Next.js) with a computer science degree from the University of Ljubljana. This portfolio lists his work experience, Digitalna Košarica, three free browser extensions with 140,000+ users in total, and hobby projects (mobile apps, websites and a video game), and tells you how to get in touch.
 
-The main pages are also in Slovenian under `/sl` (for example https://svitspindler.com/sl/free-games). The Free Game Claimer and free games pages are also in Spanish (`/es`), Polish (`/pl`), Brazilian Portuguese (`/pt-br`), Italian (`/it`), French (`/fr`), Japanese (`/ja`), German (`/de`) and Thai (`/th`).
+Every page listed here is also in 12 more languages, under its own path (for example https://svitspindler.com/de/free-games): Slovenian (`/sl`), Spanish (`/es`), French (`/fr`), Brazilian Portuguese (`/pt-br`), Vietnamese (`/vi`), Simplified Chinese (`/zh-cn`), Traditional Chinese (`/zh-tw`), Polish (`/pl`), Italian (`/it`), German (`/de`), Japanese (`/ja`) and Thai (`/th`).
 
 ## About
 

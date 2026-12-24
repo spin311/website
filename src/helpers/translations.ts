@@ -65,7 +65,7 @@ const PARTIAL_LOADERS: Partial<Record<Language, () => Promise<PartialModule>>> =
     [Language.THAI]: () => import("../assets/translations/th.json"),
   };
 
-// English and Slovenian are complete and in the main bundle; loaded languages are added
+// English and Slovenian are in the main bundle; loaded languages are added
 const loaded = new Map<Language, Translations>([
   [Language.ENGLISH, english],
   [Language.SLOVENIAN, slText],
@@ -78,7 +78,7 @@ export function loadedTranslations(
   return loaded.get(language);
 }
 
-/** The language's text, fetching its file first if it is a partial language. */
+/** The language's text, fetching its file first if it isn't in the main bundle. */
 export async function loadTranslations(
   language: Language,
 ): Promise<Translations> {

@@ -100,6 +100,11 @@
 
 /* Responsive Adjustments */
 @media (max-width: 768px) {
+    /* Room for the back arrow and the language menu */
+    .website.center {
+        padding-top: 4rem;
+    }
+
     .website .solo {
         padding: 1.5rem;
     }

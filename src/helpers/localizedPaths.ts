@@ -5,9 +5,7 @@ import { Language } from "../types/enums";
  * Pages that also exist at a URL of their own per language, e.g. /pl/free-games. The list
  * (src/seo/localizedPages.json) is shared with the sitemap script. English has no prefix.
  */
-const LOCALIZED_PAGES = new Map(
-  Object.entries(localizedPages) as [string, Language[]][],
-);
+const URL_LANGUAGES = localizedPages.languages as Language[];
 
 /** The router matches paths ignoring case and a trailing slash, so this does too. */
 export function normalizePath(pathname: string): string {
@@ -15,7 +13,9 @@ export function normalizePath(pathname: string): string {
 }
 
 export function localizedLanguages(path: string): readonly Language[] {
-  return LOCALIZED_PAGES.get(normalizePath(path)) ?? [];
+  return localizedPages.paths.includes(normalizePath(path))
+    ? URL_LANGUAGES
+    : [];
 }
 
 type PagePath = {
@@ -48,10 +48,9 @@ export function localizedPath(href: string, language: Language): string {
 }
 
 /** Every localized page's path and language, for the prerender. */
-export const LOCALIZED_PATHS = [...LOCALIZED_PAGES].flatMap(
-  ([path, languages]) =>
-    languages.map((language) => ({
-      path: localizedPath(path, language),
-      language,
-    })),
+export const LOCALIZED_PATHS = localizedPages.paths.flatMap((path) =>
+  URL_LANGUAGES.map((language) => ({
+    path: localizedPath(path, language),
+    language,
+  })),
 );

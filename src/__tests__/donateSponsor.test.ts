@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
-import { EXTENSION_LANGUAGES } from "../helpers/languages";
+import { ALL_LANGUAGES } from "../helpers/languages";
 import { CURRENT_SPONSOR } from "../components/extensions/donate/sponsor";
 
 describe.runIf(CURRENT_SPONSOR)("current sponsor", () => {
@@ -10,7 +10,7 @@ describe.runIf(CURRENT_SPONSOR)("current sponsor", () => {
   });
 
   it("has its line in every language of the donate page", () => {
-    for (const language of EXTENSION_LANGUAGES) {
+    for (const language of ALL_LANGUAGES) {
       expect(CURRENT_SPONSOR?.line[language], language).toBeTruthy();
     }
   });

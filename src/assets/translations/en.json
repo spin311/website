@@ -1,7 +1,6 @@
 {
   "GENERAL": {
     "back": "Back",
-    "change_language": "Change language to slovene",
     "language": "Language",
     "toggle_darkMode": "Change to dark mode",
     "toggle_lightMode": "Change to light mode",
@@ -12,9 +11,8 @@
     "not_found": "Page not found",
     "donate": "Donate",
     "features": "Features",
-    "e_mail": "E-mail",
-    "mobile": "Mobile",
-    "privacy": "Privacy policy"
+    "privacy": "Privacy policy",
+    "not_found_text": "This page does not exist."
   },
   "HEADER": {
     "role": "Full-stack software engineer in Ljubljana",
@@ -34,7 +32,7 @@
     "xp1_desc3": "Development of systems on top of Oracle databases",
     "xp2_desc1": "Responsible for frontend on Formaviva project",
     "xp2_desc2": "CI/CD pipeline, docker and backend",
-    "xp2_desc3": "Improved  tests & QA",
+    "xp2_desc3": "Improved tests & QA",
     "xp3_title": "Programming Teacher",
     "xp3_desc1": "Teaching programming to children and teenagers, developing curriculums",
     "xp3_desc2": "Coordinating multiple groups and assistants",
@@ -42,12 +40,10 @@
     "xp4_desc1": "Planning and implementing using Java, Kotlin, MySQL",
     "xp4_desc2": "Test driven development with unit tests",
     "xp4_desc3": "QA, code reviews, K9s",
-    "xp4_desc4": "Integration with AWS (S3, Terraform, SNS/SQS)",
     "xp5_desc1": "Development of web applications, CRMs and AI solutions for clients",
     "xp5_desc2": "Integrations with third-party APIs, automated outreach and document processing",
     "xp5_desc3": "Server infrastructure, Docker, CI/CD and monitoring",
-    "present": "present",
-    "website": "Website"
+    "present": "present"
   },
   "PROJECT": {
     "title": "Projects",
@@ -78,7 +74,6 @@
     "contact_placeholder": "Your email address",
     "disabled_tooltip": "Before sending the message, fill in all the fields.",
     "success": "Your message has been sent successfully. I’ll get back to you as soon as possible.",
-    "success_test_app": "Request to test the app has been sent successfully. I’ll get back to you as soon as possible (up to 24h).",
     "error": "An error occurred while sending the message. Please try again later.",
     "meta_title": "Contact Svit Spindler",
     "meta_description": "Send Svit Spindler a message about work, a project or one of the browser extensions."
@@ -109,7 +104,9 @@
     "download": "Download App",
     "test_title": "Search automatic rewards app",
     "test_description": "Mobile app for automating Microsoft Rewards points generation. It opens Bing tabs inside the app.",
-    "welcome_support_text": "Donations keep it working when Bing changes."
+    "welcome_support_text": "Donations keep it working when Bing changes.",
+    "test_meta_title": "Search Automatic Rewards mobile app",
+    "test_meta_description": "Open the Search Automatic Rewards mobile app on your phone: scan the QR code or use the website version."
   },
   "PROLIFIC": {
     "meta_title": "Prolific Studies Notifier: instant alerts for new Prolific studies",
@@ -147,7 +144,8 @@
     "a5": "Most Prolific studies pay in pounds. Studies paid in dollars are converted at a fixed rate ($1 = £0.80), so filters can be slightly off for them.",
     "q6": "Is there a version for Microsoft Edge?",
     "a6": "Not on Edge Add-ons yet, but Edge can install the Chrome version: open the Chrome Web Store link at the top of this page and allow extensions from other stores when Edge asks.",
-    "welcome_support_text": "Donations keep it working when Prolific changes."
+    "welcome_support_text": "Donations keep it working when Prolific changes.",
+    "image_alt": "Prolific Studies Notifier, a browser extension that alerts you to new Prolific studies"
   },
   "EXTENSION": {
     "add_chrome": "Add to Chrome",
@@ -228,7 +226,12 @@
     "search_delay": "Delay between searches",
     "get_rewards": "Get Rewards",
     "stop_searches": "Stop Searches",
-    "scan": "Open on phone"
+    "scan": "Open on phone",
+    "meta_title": "Search Automatic Rewards on your phone's browser",
+    "meta_description": "Website version of Search Automatic Rewards for mobile devices. It opens new Bing tabs to run your daily searches.",
+    "use_random": "Use random:",
+    "words": "Words",
+    "letters": "Letters"
   },
   "CLAIMER": {
     "meta_title": "Free Game Claimer: auto claim free Epic, Steam, GOG & Prime games",
@@ -304,7 +307,8 @@
     "a10": "No. It claims while your browser is running. To claim while your computer is off, the browser has to run on a machine that stays on, in a normal window, because Epic blocks headless browsers. <a href='https://github.com/vogler/free-games-claimer' target='_blank' rel='noopener noreferrer'>vogler/free-games-claimer</a> is a command-line tool made for servers.",
     "q11": "Why does Epic keep signing me out?",
     "a11": "Epic's sign-in lasts about 8 hours unless you tick Remember me when you sign in. After that the extension finds you signed out and can't claim Epic's games until you sign in again. Epic offers Remember me when you sign in with your Epic email and password: tick it before you enter your password. Epic also signs you out when your browser deletes cookies as it closes (a privacy setting, a cleaner app or a private window), so let epicgames.com keep its cookies. Once you're signed in, press Claim now in the popup to claim what was missed.",
-    "welcome_support_text": "Donations keep it working when stores change."
+    "welcome_support_text": "Donations keep it working when stores change.",
+    "image_alt": "Free Game Claimer, a browser extension that claims free games from Epic, Steam, GOG, IndieGala and Prime Gaming"
   },
   "UNINSTALL": {
     "title_named": "{name} is uninstalled",
@@ -341,7 +345,9 @@
     "message_label": "Anything else? (optional)",
     "contact_label": "Your email, if you'd like a reply (optional)",
     "contact_note": "Your email is used only to reply to you.",
-    "sent": "Thanks, sent."
+    "sent": "Thanks, sent.",
+    "meta_title": "Uninstall feedback | Svit Spindler",
+    "meta_description": "Tell Svit Spindler why you uninstalled one of his browser extensions."
   },
   "PRIVACY": {
     "meta_title": "Privacy policy | Svit Spindler",
@@ -378,7 +384,8 @@
   },
   "HOME": {
     "meta_title": "Svit Spindler, Full-Stack Software Engineer in Ljubljana",
-    "meta_description": "Full-stack software engineer in Ljubljana working with Java, Spring Boot, Kotlin, TypeScript and React. Builder of Digitalna Košarica and browser extensions with 140,000+ users."
+    "meta_description": "Full-stack software engineer in Ljubljana working with Java, Spring Boot, Kotlin, TypeScript and React. Builder of Digitalna Košarica and browser extensions with 140,000+ users.",
+    "image_alt": "Svit Spindler, full-stack software engineer in Ljubljana"
   },
   "FREE_GAMES": {
     "meta_title": "Free Games Right Now: Epic, Steam, GOG and More",
@@ -500,6 +507,13 @@
     "store_other": "Other",
     "tag_search": "Search tags",
     "remove_filter": "Remove {name}",
-    "tag_none": "No tag matches."
+    "tag_none": "No tag matches.",
+    "image_alt": "Free games right now, with pictures of games you can keep for free"
+  },
+  "APP_PRIVACY": {
+    "meta_title": "Privacy policy of the Search Automatic Rewards app",
+    "meta_description": "What data the Search Automatic Rewards mobile app by Svit Spindler collects and how it is used.",
+    "title": "Privacy Policy for Search automatic rewards",
+    "body": "<p><strong>Effective Date:</strong> April 16, 2025</p><p>This app, <strong>Search automatic rewards</strong>, is a third-party utility designed to automate Bing searches for users participating in the Microsoft Rewards program.</p><h2>1. Information We Collect</h2><p>We do <strong>not</strong> collect, store, or transmit any personally identifiable information (PII) from users.</p><h2>2. How the App Works</h2><p>The app opens Bing search tabs automatically based on preconfigured or randomized queries. It operates locally on the device and does not interact with any external servers or APIs, other than opening bing.com via the default browser.</p><h2>3. Data Usage</h2><ul><li>No search terms, cookies, or user data are collected or stored.</li><li>The app does not access or transmit Microsoft account information.</li><li>No analytics or third-party tracking tools are used.</li></ul><h2>4. Permissions</h2><p>This app uses internet access solely to open Bing search pages. No other permissions are required or used.</p><h2>5. Children’s Privacy</h2><p>Target audience is 13 years old and older. We do not knowingly collect or store data from users</p><h2>6. Third-party Services</h2><p>This app is not affiliated with, endorsed by, or supported by Microsoft Corporation. Microsoft® and Bing® are registered trademarks of Microsoft.</p><h2>7. Contact</h2><p>If you have any questions or concerns about this Privacy Policy, please contact us at: <a href='mailto:spin311pro@gmail.com'>spin311pro@gmail.com</a></p>"
   }
 }
