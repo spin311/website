@@ -116,6 +116,8 @@
     "users": "{users}+ 位用户",
     "why_text": "它们依赖于我无法控制的网站。Bing、Epic 或 Prolific 一改页面，扩展可能一夜之间就失效，我就得花晚上的时间修复。捐赠用来支付这些时间，让扩展保持免费，没有广告，也没有付费功能。",
     "options_title": "捐赠方式",
+    "sponsor_title": "当前赞助商",
+    "sponsor_note": "{name} 付费在此处和扩展的 README 中展示。扩展本身从不展示赞助商。",
     "help_title": "其他帮助方式",
     "help1": "在 Chrome 网上应用店或 Firefox 附加组件网站上给扩展评分。",
     "help2": "在扩展的 GitHub Issues 中报告错误、建议新功能。",

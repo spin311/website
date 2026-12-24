@@ -19,6 +19,8 @@ import {
   sanitizeDonateSource,
 } from "../extensionInfo";
 import DonateOptions from "./DonateOptions";
+import SponsorCard from "./SponsorCard";
+import { CURRENT_SPONSOR } from "./sponsor";
 
 type SupportedProject = {
   extension: ExtensionInfo;
@@ -123,6 +125,8 @@ function DonatePage() {
 
         <h2>{text.DONATE.options_title}</h2>
         <DonateOptions source={source} />
+
+        {CURRENT_SPONSOR && <SponsorCard sponsor={CURRENT_SPONSOR} />}
 
         <h2>{text.DONATE.help_title}</h2>
         <TranslatedList group="DONATE" keys={numberedKeys("help", 3)} />

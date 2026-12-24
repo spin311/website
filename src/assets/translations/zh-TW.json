@@ -116,6 +116,8 @@
     "users": "{users}+ 位使用者",
     "why_text": "它們依賴我無法掌控的網站。只要 Bing、Epic 或 Prolific 改了頁面，擴充功能可能一夜之間就無法運作，我就得花晚上的時間修正。捐款用來支付這些時間，讓擴充功能維持免費，沒有廣告，也沒有付費功能。",
     "options_title": "捐款方式",
+    "sponsor_title": "目前的贊助商",
+    "sponsor_note": "{name} 付費在此處和擴充功能的 README 中展示。擴充功能本身從不顯示贊助商。",
     "help_title": "其他幫忙方式",
     "help1": "在 Chrome 線上應用程式商店或 Firefox 附加元件網站上為擴充功能評分。",
     "help2": "在擴充功能的 GitHub Issues 中回報錯誤、建議新功能。",
