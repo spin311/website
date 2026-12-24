@@ -6,7 +6,7 @@ function Privacy() {
   return (
     <>
       <RouteMeta path="/microsoft-automatic-rewards/mobile/privacy" />
-      <div className="terms">
+      <main className="terms">
         <h1 className="titles">Privacy Policy for Search automatic rewards</h1>
         <p>
           <strong>Effective Date:</strong> April 16, 2025
@@ -68,7 +68,7 @@ function Privacy() {
           please contact us at:{" "}
           <a href="mailto:spin311pro@gmail.com">spin311pro@gmail.com</a>
         </p>
-      </div>
+      </main>
     </>
   );
 }

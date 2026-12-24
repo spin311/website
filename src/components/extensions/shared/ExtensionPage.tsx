@@ -105,7 +105,7 @@ function ExtensionPage({
       <RouteMeta path={extension.page} />
       <div className="App">
         <SidebarMenu classes="SidebarMenu" sections={navSections} />
-        <div className="Content extension-page">
+        <main className="Content extension-page">
           <Header
             title={{ text: extension.name, class: "md-text" }}
             tagline={
@@ -122,7 +122,7 @@ function ExtensionPage({
           )}
           <Contact />
           <Footer />
-        </div>
+        </main>
       </div>
     </>
   );

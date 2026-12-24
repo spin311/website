@@ -2,6 +2,8 @@ import React, { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 
 import { useLanguage } from "../../../context/LanguageContext";
+import JsonLd from "../../../seo/JsonLd";
+import { faqPage } from "../../../seo/structuredData";
 
 type FaqListProps = {
   group: string;
@@ -26,6 +28,14 @@ function FaqList({ group, count, ids = {} }: FaqListProps) {
 
   return (
     <div className="ext-faq">
+      <JsonLd
+        data={faqPage(
+          numbers.map((n) => ({
+            question: text[group][`q${n}`],
+            answer: text[group][`a${n}`],
+          })),
+        )}
+      />
       {numbers.map((n) => (
         <details key={n} id={ids[n]}>
           <summary>{text[group][`q${n}`]}</summary>

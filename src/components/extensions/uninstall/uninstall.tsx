@@ -78,7 +78,7 @@ function Uninstall() {
   return (
     <>
       <RouteMeta path="/uninstall" />
-      <div className="uninstall-form center" id="contact">
+      <main className="uninstall-form center" id="contact">
         <h1>{title}</h1>
         <p id="uninstall-lead">{u.lead}</p>
         <div
@@ -143,7 +143,7 @@ function Uninstall() {
             </p>
           </form>
         )}
-      </div>
+      </main>
     </>
   );
 }

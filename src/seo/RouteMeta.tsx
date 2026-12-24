@@ -3,10 +3,7 @@ import { Helmet } from "react-helmet";
 
 import { useLanguage } from "../context/LanguageContext";
 import { getPageMeta, SITE_NAME } from "./routes";
-
-/** `<` is escaped so a value can never close the script tag. */
-const serializeJsonLd = (data: object) =>
-  JSON.stringify(data).replace(/</g, "\\u003c");
+import { serializeJsonLd } from "./structuredData";
 
 /**
  * Sets a page's <head> from src/seo/routes.ts. The same component runs in the prerender,
