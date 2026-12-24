@@ -35,8 +35,11 @@ function candidate(
 }
 
 function game(overrides: Partial<FreeGame> = {}): FreeGame {
-  const { imageUrl: _imageUrl, ...rest } = candidate();
-  return { ...rest, image: "/assets/free-games/gp-1.webp", ...overrides };
+  return {
+    ...candidate(),
+    image: "/assets/free-games/gp-1.webp",
+    ...overrides,
+  } as FreeGame;
 }
 
 const productPage = (offer: object, body = "") =>
@@ -72,9 +75,9 @@ describe("reading a game's own store page", () => {
 
     expect(applyStorePage(original, "<html></html>", NOW)).toEqual(original);
     expect(applyStorePage(original, broken, NOW)).toEqual(original);
-    expect(
-      applyStorePage(original, productPage({ price: "" }), NOW),
-    ).toEqual(original);
+    expect(applyStorePage(original, productPage({ price: "" }), NOW)).toEqual(
+      original,
+    );
   });
 
   it("ignores an end that has already passed", () => {
@@ -150,7 +153,11 @@ describe("the history of ended games", () => {
   };
 
   it("moves games that ended since the last update to the top", () => {
-    const older = { ...ended, title: "Older", endsAt: "2026-12-20T16:00:00.000Z" };
+    const older = {
+      ...ended,
+      title: "Older",
+      endsAt: "2026-12-20T16:00:00.000Z",
+    };
     const previous = {
       games: [{ ...ended, type: "store" }, toPublicJson(data()).games[0]],
       recentlyEnded: [older],

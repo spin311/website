@@ -8,6 +8,7 @@ import {
   type GameState,
   giveawaySite,
   isGiveaway,
+  lastDayLabel,
   startLabel,
 } from "./schedule";
 
@@ -16,13 +17,17 @@ type GameCardProps = {
   state: GameState;
   /** Undefined for the visitor's own zone, "UTC" before the page knows it. */
   timeZone?: string;
+  /** The visitor's clock, for a game that is free now. */
+  now?: number;
+  /** Left out where a game can't be marked as the visitor's. */
+  owned?: { isOwned: boolean; onToggle: () => void };
 };
 
 // The pictures are 460x215 (Steam's and GamerPower's size); others are cropped to it.
 const IMAGE_WIDTH = 460;
 const IMAGE_HEIGHT = 215;
 
-function GameCard({ game, state, timeZone }: GameCardProps) {
+function GameCard({ game, state, timeZone, now, owned }: GameCardProps) {
   const { text: allText, language } = useLanguage();
   const text = allText.FREE_GAMES;
   const labels = { text, language };
@@ -30,6 +35,8 @@ function GameCard({ game, state, timeZone }: GameCardProps) {
     state === "next"
       ? startLabel(game, labels, timeZone)
       : endLabel(game, labels, timeZone);
+  const moment = state === "next" ? game.startsAt : game.endsAt;
+  const lastDay = now ? lastDayLabel(game, labels, now) : null;
   const label = claimLabel(game, state, labels);
   return (
     <li className="fg-card">
@@ -67,16 +74,37 @@ function GameCard({ game, state, timeZone }: GameCardProps) {
             <strong>{text.price_free}</strong>
           </p>
         )}
-        {when && <p className="fg-when">{when}</p>}
-        <a
-          className="fg-claim"
-          href={game.url}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label={`${label}: ${game.title}`}
-        >
-          {label}
-        </a>
+        {when && moment && (
+          <p className={lastDay ? "fg-when fg-last-day" : "fg-when"}>
+            <time
+              dateTime={game.isEndDateOnly ? moment.slice(0, 10) : moment}
+              title={lastDay ? when : undefined}
+            >
+              {lastDay ?? when}
+            </time>
+          </p>
+        )}
+        <div className="fg-buttons">
+          <a
+            className="fg-claim"
+            href={game.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`${label}: ${game.title}`}
+          >
+            {label}
+          </a>
+          {owned && (
+            <button
+              type="button"
+              className="fg-own"
+              aria-label={`${owned.isOwned ? text.dont_own_it : text.own_it}: ${game.title}`}
+              onClick={owned.onToggle}
+            >
+              {owned.isOwned ? text.dont_own_it : text.own_it}
+            </button>
+          )}
+        </div>
       </div>
     </li>
   );
