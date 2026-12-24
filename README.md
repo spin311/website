@@ -64,6 +64,7 @@ Once the development server is running, you can view the portfolio in your brows
 ## Features
 -**Projects**: Fetches and displays GitHub projects and their stats using the GitHub API.
 - **Languages**: English and Slovenian everywhere. `/free-game-claimer` and `/free-games` also have a URL in each of eight more languages, e.g. `/pl/free-games` (`src/seo/localizedPages.json`).
+- **Free games list**: `scripts/free-games/fetch.mjs` reads the stores before every build. `netlify/functions/rebuild-free-games.mjs` asks for a build when the list is out of date; it needs a Netlify build hook in the `FREE_GAMES_BUILD_HOOK` environment variable.
 - **Dark Mode**: Toggle between light and dark themes.
 - **Project Sorting**: Sort projects by stars, name, or date.
 - **Responsive Design**: Optimized for both desktop and mobile devices.

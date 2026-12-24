@@ -39,7 +39,7 @@ function game(overrides: Partial<FreeGame> = {}): FreeGame {
     ...candidate(),
     image: "/assets/free-games/gp-1.webp",
     ...overrides,
-  } as FreeGame;
+  };
 }
 
 const productPage = (offer: object, body = "") =>
