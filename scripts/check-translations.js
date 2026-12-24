@@ -1,14 +1,24 @@
 // Checks the translation files in src/assets/translations (or the folder given as the
 // first argument):
 // - sl.json has exactly en.json's keys;
-// - each partial file (the languages only the extension views have) holds a subset of
+// - each partial file (the languages only some pages have) holds a subset of
 //   en.json's keys, and every value it has keeps the English value's {placeholders},
-//   HTML tag names and link targets. Missing keys are fine: the site shows English.
+//   HTML tag names and link targets. Missing keys are fine: the site shows English;
+// - except on the pages with a URL per language (src/seo/localizedPages.json): Google
+//   indexes those, so each of their languages needs every key they show.
 const fs = require('fs');
 const path = require('path');
 
 const dir = path.resolve(process.argv[2] || path.join(__dirname, '../src/assets/translations'));
-const PARTIAL_LANGUAGES = ['es', 'fr', 'pt-BR', 'vi', 'zh-CN', 'zh-TW'];
+const PARTIAL_LANGUAGES = ['es', 'fr', 'pt-BR', 'vi', 'zh-CN', 'zh-TW', 'pl', 'it', 'de', 'ja', 'th'];
+
+const localizedPages = require('../src/seo/localizedPages.json');
+// Slovenian has every key, so only the other languages' pages need this list
+const localizedLanguages = new Set(Object.values(localizedPages).flat().filter(language => language !== 'sl'));
+const LOCALIZED_GROUPS = ['GENERAL', 'HEADER', 'CONTACT', 'EXTENSION', 'CLAIMER', 'FREE_GAMES'];
+// Not on those pages: other pages' text, and What's new, which only English and Slovenian show
+const NOT_REQUIRED = /^(HEADER\.(role|stack|proof)|CONTACT\.(meta_\w+|success_test_app)|CLAIMER\.(whats_new\w*|new\d+|prev\d+))$/;
+const REQUIRED_DONATE = /^DONATE\.(lead|github_preferred|monthly_\w+|paypal\w*|perks_title|tier\d\w*|sponsors_button|once_\w+|kofi|bitcoin\w*|cop\w+)$/;
 
 function readJson(name) {
     return JSON.parse(fs.readFileSync(path.join(dir, `${name}.json`), 'utf8'));
@@ -105,10 +115,19 @@ if (missingInSl.length > 0 || missingInEn.length > 0) {
     console.log('✅ Translation files match.');
 }
 
+const requiredKeys = enKeys.filter(
+    key => (LOCALIZED_GROUPS.includes(key.split('.')[0]) && !NOT_REQUIRED.test(key)) || REQUIRED_DONATE.test(key)
+);
+
 for (const language of PARTIAL_LANGUAGES) {
     let problems;
     try {
-        problems = checkPartial(en, readJson(language));
+        const partial = readJson(language);
+        problems = checkPartial(en, partial);
+        if (localizedLanguages.has(language)) {
+            const keys = new Set(getAllKeys(partial));
+            problems.push(...requiredKeys.filter(key => !keys.has(key)).map(key => `${key}: missing, but the ${language} pages show it`));
+        }
     } catch (error) {
         problems = [`cannot read: ${error.message}`];
     }

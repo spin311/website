@@ -4,9 +4,31 @@ import {
   PROLIFIC_STUDIES_NOTIFIER,
   SEARCH_AUTOMATIC_REWARDS,
 } from "../components/extensions/extensionInfo";
+import {
+  localizedLanguages,
+  normalizePath,
+  splitLanguagePath,
+} from "./localizedPaths";
 
 /** Every language, in the order the language menu lists them. */
 export const ALL_LANGUAGES: readonly Language[] = [
+  Language.ENGLISH,
+  Language.SLOVENIAN,
+  Language.SPANISH,
+  Language.FRENCH,
+  Language.PORTUGUESE_BRAZIL,
+  Language.VIETNAMESE,
+  Language.CHINESE_SIMPLIFIED,
+  Language.CHINESE_TRADITIONAL,
+  Language.POLISH,
+  Language.ITALIAN,
+  Language.GERMAN,
+  Language.JAPANESE,
+  Language.THAI,
+];
+
+/** The languages of the pages the extensions open. */
+export const EXTENSION_LANGUAGES: readonly Language[] = [
   Language.ENGLISH,
   Language.SLOVENIAN,
   Language.SPANISH,
@@ -33,9 +55,14 @@ export const LANGUAGE_NAMES: Record<Language, string> = {
   [Language.VIETNAMESE]: "Tiếng Việt",
   [Language.CHINESE_SIMPLIFIED]: "简体中文",
   [Language.CHINESE_TRADITIONAL]: "繁體中文",
+  [Language.POLISH]: "Polski",
+  [Language.ITALIAN]: "Italiano",
+  [Language.GERMAN]: "Deutsch",
+  [Language.JAPANESE]: "日本語",
+  [Language.THAI]: "ไทย",
 };
 
-/** True for the languages only the extension views have. */
+/** True for the languages only some pages have. */
 export function isPartialLanguage(language: Language): boolean {
   return !SITE_LANGUAGES.includes(language);
 }
@@ -48,25 +75,33 @@ const WELCOME_VIEW_PATHS = [
   PROLIFIC_STUDIES_NOTIFIER.page,
 ];
 
-/** The router matches paths ignoring case and a trailing slash, so this does too. */
-function normalizePath(pathname: string): string {
-  return pathname.toLowerCase().replace(/(.)\/$/, "$1");
-}
-
-/** The languages a view can be shown in: all of them on the extension views, else en and sl. */
+/**
+ * The languages a URL without a language can be shown in: the extensions' languages on the
+ * views they open, else en and sl.
+ */
 export function viewLanguages(
   pathname: string,
   search: string,
 ): readonly Language[] {
   const path = normalizePath(pathname);
   if (EXTENSION_VIEW_PATHS.includes(path)) {
-    return ALL_LANGUAGES;
+    return EXTENSION_LANGUAGES;
   }
   // Any non-empty value counts, as in ExtensionPage
   const isWelcome = Boolean(new URLSearchParams(search).get("welcome"));
   return isWelcome && WELCOME_VIEW_PATHS.includes(path)
-    ? ALL_LANGUAGES
+    ? EXTENSION_LANGUAGES
     : SITE_LANGUAGES;
+}
+
+/** The language menu's entries: what this URL can show, plus the page's own URLs per language. */
+export function menuLanguages(
+  pathname: string,
+  search: string,
+): readonly Language[] {
+  const { path } = splitLanguagePath(pathname);
+  const offered = [...viewLanguages(path, search), ...localizedLanguages(path)];
+  return ALL_LANGUAGES.filter((language) => offered.includes(language));
 }
 
 // A Map, not an object: a tag like "constructor" must not find Object.prototype's members
@@ -77,6 +112,11 @@ const BY_PRIMARY_SUBTAG = new Map<string, Language>([
   ["fr", Language.FRENCH],
   ["pt", Language.PORTUGUESE_BRAZIL],
   ["vi", Language.VIETNAMESE],
+  ["pl", Language.POLISH],
+  ["it", Language.ITALIAN],
+  ["de", Language.GERMAN],
+  ["ja", Language.JAPANESE],
+  ["th", Language.THAI],
 ]);
 const TRADITIONAL_REGIONS = ["tw", "hk", "mo"];
 
@@ -134,8 +174,8 @@ export type LanguageInputs = {
 };
 
 /**
- * The language to show: the first candidate the view offers, in the order saved
- * choice, URL hint, browser languages; English when none fits.
+ * The language to show: the URL's own (/pl/...), else the first candidate the view
+ * offers, in the order saved choice, URL hint, browser languages; English when none fits.
  */
 export function resolveLanguage({
   pathname,
@@ -144,6 +184,10 @@ export function resolveLanguage({
   urlHint,
   browser,
 }: LanguageInputs): Language {
+  const { urlLanguage } = splitLanguagePath(pathname);
+  if (urlLanguage) {
+    return urlLanguage;
+  }
   const offered = viewLanguages(pathname, search);
   const match = [saved, urlHint, ...browser]
     .map(normalizeLanguage)

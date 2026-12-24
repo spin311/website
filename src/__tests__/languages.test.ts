@@ -2,8 +2,10 @@ import { describe, expect, it } from "vitest";
 
 import {
   ALL_LANGUAGES,
+  EXTENSION_LANGUAGES,
   LANGUAGE_NAMES,
   SITE_LANGUAGES,
+  menuLanguages,
   normalizeLanguage,
   numberLocale,
   resolveLanguage,
@@ -42,6 +44,11 @@ describe("normalizeLanguage", () => {
     ["fr-CA", Language.FRENCH],
     ["vi", Language.VIETNAMESE],
     ["vi-VN", Language.VIETNAMESE],
+    ["pl-PL", Language.POLISH],
+    ["it", Language.ITALIAN],
+    ["de-AT", Language.GERMAN],
+    ["ja-JP", Language.JAPANESE],
+    ["th", Language.THAI],
     ["sl", Language.SLOVENIAN],
     ["SL-si", Language.SLOVENIAN],
     ["en", Language.ENGLISH],
@@ -52,8 +59,8 @@ describe("normalizeLanguage", () => {
   });
 
   it.each([
-    "de",
-    "de-DE",
+    "nl",
+    "nl-NL",
     "eng",
     "english",
     "zh-Latn",
@@ -77,8 +84,8 @@ describe("viewLanguages", () => {
     ["/free-game-claimer", "?welcome=1"],
     ["/microsoft-automatic-rewards", "?welcome=1&lang=pt-BR"],
     ["/prolific-studies-notifier/", "?welcome=yes"],
-  ])("offers every language on %s%s", (pathname, search) => {
-    expect(viewLanguages(pathname, search)).toEqual(ALL_LANGUAGES);
+  ])("offers the extension languages on %s%s", (pathname, search) => {
+    expect(viewLanguages(pathname, search)).toEqual(EXTENSION_LANGUAGES);
   });
 
   it.each([
@@ -103,7 +110,32 @@ describe("viewLanguages", () => {
       "Tiếng Việt",
       "简体中文",
       "繁體中文",
+      "Polski",
+      "Italiano",
+      "Deutsch",
+      "日本語",
+      "ไทย",
     ]);
+  });
+});
+
+describe("menuLanguages", () => {
+  it("adds the languages the page has URLs in", () => {
+    const languages = menuLanguages("/free-games", "");
+    expect(languages).toContain(Language.POLISH);
+    expect(languages).not.toContain(Language.VIETNAMESE);
+    expect(menuLanguages("/pl/free-games", "")).toEqual(languages);
+  });
+
+  it("stays English and Slovenian on the home page", () => {
+    expect(menuLanguages("/", "")).toEqual(SITE_LANGUAGES);
+    expect(menuLanguages("/sl", "")).toEqual(SITE_LANGUAGES);
+  });
+
+  it("keeps the extension languages on the welcome view", () => {
+    expect(menuLanguages("/free-game-claimer", "?welcome=1")).toEqual(
+      ALL_LANGUAGES,
+    );
   });
 });
 
@@ -120,6 +152,29 @@ describe("resolveLanguage", () => {
         browser: ["vi-VN"],
       }),
     ).toBe(Language.FRENCH);
+  });
+
+  it("puts the URL's own language before everything", () => {
+    const inputs = {
+      saved: Language.SLOVENIAN,
+      urlHint: "fr",
+      browser: ["en-US"],
+    };
+    expect(
+      resolveLanguage({ pathname: "/pl/free-games", search: "", ...inputs }),
+    ).toBe(Language.POLISH);
+  });
+
+  it("doesn't switch an English URL to a language with its own URL", () => {
+    expect(
+      resolveLanguage({
+        pathname: "/free-games",
+        search: "",
+        saved: null,
+        urlHint: null,
+        browser: ["pl-PL"],
+      }),
+    ).toBe(Language.ENGLISH);
   });
 
   it("puts the URL hint before the browser", () => {

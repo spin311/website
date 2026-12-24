@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 
+import enText from "../assets/translations/en.json";
+import slText from "../assets/translations/sl.json";
 import type { FreeGame } from "../../scripts/free-games/model.mjs";
 import {
   claimLabel,
@@ -11,7 +13,10 @@ import {
   startLabel,
   storeFilters,
 } from "../components/free-games/schedule";
+import { Language } from "../types/enums";
 
+const EN = { text: enText.FREE_GAMES, language: Language.ENGLISH };
+const SL = { text: slText.FREE_GAMES, language: Language.SLOVENIAN };
 const NOW = Date.parse("2026-12-18T09:00:00Z");
 
 function game(overrides: Partial<FreeGame>): FreeGame {
@@ -94,8 +99,10 @@ describe("labels", () => {
   it("gives an exact end in the visitor's time zone, and UTC before the page knows it", () => {
     const sandrock = game({ endsAt: "2026-12-18T16:00:00.000Z" });
 
-    expect(endLabel(sandrock, "UTC")).toBe("Ends 18 Dec, 16:00 UTC");
-    expect(endLabel(sandrock, "Europe/Ljubljana")).toBe("Ends 18 Dec, 17:00");
+    expect(endLabel(sandrock, EN, "UTC")).toBe("Ends 18 Dec, 16:00 UTC");
+    expect(endLabel(sandrock, EN, "Europe/Ljubljana")).toBe(
+      "Ends 18 Dec, 17:00",
+    );
   });
 
   it("gives only the last day when the source has no time", () => {
@@ -104,8 +111,8 @@ describe("labels", () => {
       isEndDateOnly: true,
     });
 
-    expect(endLabel(itch, "Europe/Ljubljana")).toBe("Free until 24 Dec");
-    expect(endLabel(game({}), "UTC")).toBeNull();
+    expect(endLabel(itch, EN, "Europe/Ljubljana")).toBe("Free until 24 Dec");
+    expect(endLabel(game({}), EN, "UTC")).toBeNull();
   });
 
   it("doesn't call a giveaway free", () => {
@@ -115,7 +122,7 @@ describe("labels", () => {
       isEndDateOnly: true,
     });
 
-    expect(endLabel(dwarven, "UTC")).toBe("Until 24 Dec");
+    expect(endLabel(dwarven, EN, "UTC")).toBe("Until 24 Dec");
   });
 
   it("names the giveaway's site by its main domain", () => {
@@ -129,23 +136,34 @@ describe("labels", () => {
     ).toBe("gamerpower.com");
   });
 
+  it("follows the page's language, dates included", () => {
+    const itch = game({
+      endsAt: "2026-12-24T23:59:59.000Z",
+      isEndDateOnly: true,
+    });
+
+    expect(endLabel(itch, SL)).toBe("Brezplačno do 24. dec.");
+    expect(claimLabel(itch, "now", SL)).toBe("Prevzemi: Steam");
+  });
+
   it("says when an upcoming game becomes free", () => {
     expect(
       startLabel(
         game({ startsAt: "2026-12-18T16:00:00.000Z" }),
+        EN,
         "Europe/Ljubljana",
       ),
     ).toBe("Free from 18 Dec, 17:00");
   });
 
   it("names the store only when the link goes to it", () => {
-    expect(claimLabel(game({ store: "Epic Games" }), "now")).toBe(
+    expect(claimLabel(game({ store: "Epic Games" }), "now", EN)).toBe(
       "Claim on Epic Games",
     );
     expect(
-      claimLabel(game({ store: "Steam", isStoreLink: false }), "now"),
+      claimLabel(game({ store: "Steam", isStoreLink: false }), "now", EN),
     ).toBe("Open giveaway");
-    expect(claimLabel(game({ store: "Epic Games" }), "next")).toBe(
+    expect(claimLabel(game({ store: "Epic Games" }), "next", EN)).toBe(
       "Open on Epic Games",
     );
   });

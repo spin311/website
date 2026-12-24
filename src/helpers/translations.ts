@@ -58,6 +58,11 @@ const PARTIAL_LOADERS: Partial<Record<Language, () => Promise<PartialModule>>> =
       import("../assets/translations/zh-CN.json"),
     [Language.CHINESE_TRADITIONAL]: () =>
       import("../assets/translations/zh-TW.json"),
+    [Language.POLISH]: () => import("../assets/translations/pl.json"),
+    [Language.ITALIAN]: () => import("../assets/translations/it.json"),
+    [Language.GERMAN]: () => import("../assets/translations/de.json"),
+    [Language.JAPANESE]: () => import("../assets/translations/ja.json"),
+    [Language.THAI]: () => import("../assets/translations/th.json"),
   };
 
 // English and Slovenian are complete and in the main bundle; loaded languages are added

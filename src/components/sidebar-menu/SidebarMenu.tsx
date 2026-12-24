@@ -1,10 +1,10 @@
 import "./SidebarMenu.css";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { Link } from "react-router-dom";
 import React from "react";
 
 import useActiveSection from "../../hooks/useActiveSection";
 import { Section } from "../../types/ComponentTypes";
+import LocalLink from "../local-link/LocalLink";
 
 type SidebarMenuProps = {
   sections: Section[];
@@ -24,11 +24,11 @@ const SidebarMenu = ({ sections, classes = "" }: SidebarMenuProps) => {
             className={activeSection === section.id ? "active" : ""}
           >
             {section.link && section.href && (
-              <Link to={section.href}>
+              <LocalLink to={section.href}>
                 {" "}
                 <FontAwesomeIcon icon={section.icon} />{" "}
                 <span className="sidebar-text">{section.text}</span>{" "}
-              </Link>
+              </LocalLink>
             )}
             {!section.link && (
               <a href={`#${section.id}`}>

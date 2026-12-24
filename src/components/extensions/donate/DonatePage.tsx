@@ -1,12 +1,13 @@
 import "./Donate.css";
 import React, { useEffect, useState } from "react";
 import RouteMeta from "../../../seo/RouteMeta";
-import { Link, useLocation, useSearchParams } from "react-router-dom";
+import { useLocation, useSearchParams } from "react-router-dom";
 
 import { useLanguage } from "../../../context/LanguageContext";
 import useExtensionUsers from "../../../hooks/useExtensionUsers";
 import { IMAGES_URL } from "../../../helpers/images";
 import BackArrow from "../../back-arrow/BackArrow";
+import LocalLink from "../../local-link/LocalLink";
 import { formatUsers } from "../shared/ExtensionFacts";
 import TranslatedList, { numberedKeys } from "../shared/TranslatedList";
 import {
@@ -95,7 +96,7 @@ function DonatePage() {
         <ul className="donate-projects">
           {projects.map(({ extension, icon, descriptionKey, users }) => (
             <li key={extension.page}>
-              <Link to={extension.page} className="donate-project">
+              <LocalLink to={extension.page} className="donate-project">
                 <img
                   src={`${IMAGES_URL}/${icon}`}
                   alt=""
@@ -114,7 +115,7 @@ function DonatePage() {
                     formatUsers(users, language),
                   )}
                 </span>
-              </Link>
+              </LocalLink>
             </li>
           ))}
         </ul>

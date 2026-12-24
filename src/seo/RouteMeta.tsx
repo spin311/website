@@ -11,8 +11,8 @@ import { serializeJsonLd } from "./structuredData";
  * data-react-helmet), and in the browser, where it replaces those tags.
  */
 function RouteMeta({ path }: { path: string }) {
-  const { text } = useLanguage();
-  const meta = getPageMeta(path, text);
+  const { text, urlLanguage } = useLanguage();
+  const meta = getPageMeta(path, text, urlLanguage ?? undefined);
 
   return (
     <Helmet>
@@ -20,6 +20,9 @@ function RouteMeta({ path }: { path: string }) {
       <meta name="description" content={meta.description} />
       {/* A noindex page with a canonical sends Google two conflicting signals */}
       {!meta.noindex && <link rel="canonical" href={meta.canonical} />}
+      {meta.alternates.map(({ hrefLang, href }) => (
+        <link key={hrefLang} rel="alternate" hrefLang={hrefLang} href={href} />
+      ))}
       {meta.noindex && <meta name="robots" content="noindex" />}
       <meta property="og:site_name" content={SITE_NAME} />
       <meta property="og:type" content="website" />

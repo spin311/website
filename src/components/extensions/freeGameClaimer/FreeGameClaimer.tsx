@@ -1,5 +1,4 @@
 import React from "react";
-import { Link } from "react-router-dom";
 import {
   faCircleQuestion,
   faGamepad,
@@ -10,6 +9,7 @@ import {
 } from "@fortawesome/free-solid-svg-icons";
 
 import { useLanguage } from "../../../context/LanguageContext";
+import { isPartialLanguage } from "../../../helpers/languages";
 import { IMAGES_URL } from "../../../helpers/images";
 import Donate from "../donate/Donate";
 import { FREE_GAME_CLAIMER, extensionDonateSource } from "../extensionInfo";
@@ -18,21 +18,28 @@ import ExtensionFacts from "../shared/ExtensionFacts";
 import FaqList from "../shared/FaqList";
 import Screenshot from "../shared/Screenshot";
 import TranslatedList, { numberedKeys } from "../shared/TranslatedList";
+import LocalLink from "../../local-link/LocalLink";
 
 const GROUP = "CLAIMER";
 const POPUP_SIZES = "(max-width: 767px) 80vw, 340px";
 
 function FreeGameClaimer() {
-  const { text } = useLanguage();
+  const { text, language } = useLanguage();
+  // Changes with every release, so only the fully translated languages have it
+  const hasWhatsNew = !isPartialLanguage(language);
   const sections = [
     { id: "setup", icon: faListOl, text: text.EXTENSION.setup_title },
     { id: "features", icon: faLightbulb, text: text.GENERAL.features },
     donateSection(text.GENERAL.donate),
-    {
-      id: "whats-new",
-      icon: faWandMagicSparkles,
-      text: text.CLAIMER.whats_new_nav,
-    },
+    ...(hasWhatsNew
+      ? [
+          {
+            id: "whats-new",
+            icon: faWandMagicSparkles,
+            text: text.CLAIMER.whats_new_nav,
+          },
+        ]
+      : []),
     { id: "privacy", icon: faShieldHalved, text: text.CLAIMER.permissions_nav },
     { id: "faq", icon: faCircleQuestion, text: text.EXTENSION.faq_title },
   ];
@@ -45,7 +52,7 @@ function FreeGameClaimer() {
       extraLinks={[
         {
           href: "/free-games",
-          text: text.PROJECT.free_games,
+          text: text.FREE_GAMES.title,
           icon: faGamepad,
           link: true,
           internal: true,
@@ -65,7 +72,7 @@ function FreeGameClaimer() {
         />
         <p>{text.CLAIMER.intro}</p>
         <p>
-          <Link to="/free-games">{text.CLAIMER.free_games_link}</Link>
+          <LocalLink to="/free-games">{text.CLAIMER.free_games_link}</LocalLink>
         </p>
         <Screenshot
           name="claimer-promo"
@@ -112,12 +119,14 @@ function FreeGameClaimer() {
       <Donate source={extensionDonateSource(FREE_GAME_CLAIMER)} />
 
       {/* The extension's popup links here: keep the id "whats-new". */}
-      <section id="whats-new">
-        <h2>{text.CLAIMER.whats_new_title}</h2>
-        <TranslatedList group={GROUP} keys={numberedKeys("new", 6)} />
-        <h3>{text.CLAIMER.whats_new_prev_title}</h3>
-        <TranslatedList group={GROUP} keys={numberedKeys("prev", 4)} />
-      </section>
+      {hasWhatsNew && (
+        <section id="whats-new">
+          <h2>{text.CLAIMER.whats_new_title}</h2>
+          <TranslatedList group={GROUP} keys={numberedKeys("new", 6)} />
+          <h3>{text.CLAIMER.whats_new_prev_title}</h3>
+          <TranslatedList group={GROUP} keys={numberedKeys("prev", 4)} />
+        </section>
+      )}
 
       <section id="privacy">
         <h2>{text.CLAIMER.permissions_title}</h2>

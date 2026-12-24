@@ -50,7 +50,6 @@
     "website": "Spletna stran"
   },
   "PROJECT": {
-    "free_games": "Brezplačne igre zdaj",
     "title": "Projekti",
     "t_extension": "Razširitev",
     "t_mobile": "Mobilna aplikacija",
@@ -80,7 +79,9 @@
     "disabled_tooltip": "Pred pošiljanjem sporočila izpolnite vsa polja.",
     "success": "Sporočilo je bilo uspešno poslano. Odgovoril vam bom v najkrajšem možnem času.",
     "success_test_app": "Zahteva za testiranje aplikacije je bila uspešno poslana. V najkrajšem možnem času (do 24 ur) vam bom odgovoril.",
-    "error": "Prišlo je do napake pri pošiljanju sporočila. Prosimo, poskusite kasneje."
+    "error": "Prišlo je do napake pri pošiljanju sporočila. Prosimo, poskusite kasneje.",
+    "meta_title": "Kontakt | Svit Spindler",
+    "meta_description": "Pišite Svitu Spindlerju o delu, projektu ali eni od razširitev za brskalnik."
   },
   "MICROSOFT": {
     "meta_title": "Samodejna iskanja v Bingu za Microsoft Rewards: brezplačna razširitev",
@@ -372,5 +373,44 @@
     "changes_body": "<p>Ko se politika spremeni, posodobim to stran in datum na vrhu.</p>",
     "reach_me_title": "Kontakt",
     "reach_me_body": "<p>Za vprašanja ali zahteve glede vaših podatkov uporabite <a href='/contact'>kontaktni obrazec</a> ali pišite na <a href='mailto:svit.spindler@gmail.com'>svit.spindler@gmail.com</a>.</p>"
+  },
+  "HOME": {
+    "meta_title": "Svit Spindler, full-stack razvijalec programske opreme, Ljubljana",
+    "meta_description": "Full-stack razvijalec programske opreme iz Ljubljane: Java, Spring Boot, Kotlin, TypeScript in React. Avtor Digitalne Košarice in razširitev za brskalnik z več kot 90.000 uporabniki."
+  },
+  "FREE_GAMES": {
+    "meta_title": "Brezplačne igre zdaj: Epic, Steam, GOG in drugi",
+    "meta_description": "Igre, ki jih danes lahko brezplačno prevzamete in obdržite na Epic Games, Steamu, GOG-u, itch.io in drugje, z datumi konca in povezavami. Seznam se osveži dvakrat na dan.",
+    "title": "Brezplačne igre zdaj",
+    "nav_free": "Zdaj brezplačno",
+    "nav_next": "Kmalu",
+    "nav_giveaways": "Podarjeni ključi",
+    "nav_claimer": "Samodejni prevzem",
+    "nav_about": "O seznamu",
+    "lead": "Igre, ki jih lahko brezplačno obdržite na Epic Games, Steamu, GOG-u, itch.io in v drugih trgovinah, na enem seznamu. Ključi, ki jih podarjajo druge strani, imajo svoj razdelek. Seznam se osveži dvakrat na dan.",
+    "updated": "Osveženo {date}",
+    "failed_sources": "Ob zadnji osvežitvi se ni dalo prebrati teh virov: {sources}. Nekatere igre morda manjkajo.",
+    "stale": "Seznam se ni osvežil od {date}. Nekatere ponudbe so se morda že končale.",
+    "filter_label": "Prikaži igre iz ene trgovine",
+    "filter_all": "Vse ({count})",
+    "empty": "Trenutno ni brezplačnih iger. Preverite znova po naslednji osvežitvi.",
+    "load_error": "Seznama ni bilo mogoče naložiti. Poskusite znova pozneje.",
+    "giveaways_text": "Ključe za te igre podarjajo druge strani. Za ključ se morate na taki strani običajno prijaviti, ključi pa lahko poidejo pred zadnjim dnem.",
+    "claimer_title": "Prevzemite jih samodejno",
+    "claimer_text": "Free Game Claimer je moja brezplačna odprtokodna razširitev za brskalnik. Po urniku preverja Epic Games, Steam, GOG, IndieGalo in Prime Gaming ter prevzema njihove brezplačne igre z računi, v katere ste že prijavljeni. Iger z itch.io, STOVE in strani, ki podarjajo ključe, ne prevzema.",
+    "how_it_works": "Kako deluje",
+    "about1": "Epicove brezplačne igre so iz Epicovega vira, Steamove in GOG-ove pa iz njunih trgovin. Brezplačne igre iz drugih trgovin in podarjeni ključi so s strani <a href='https://www.gamerpower.com/' target='_blank' rel='noopener noreferrer'>GamerPower</a>. Igra je pod Zdaj brezplačno, če jo prevzamete v sami trgovini, in pod Podarjeni ključi, če ključe zanjo deli druga stran. V obeh razdelkih so samo igre, ki jih po prevzemu obdržite.",
+    "about2": "Seznam se osveži dvakrat na dan, približno ob 4.15 in 16.15 po UTC, zato se nove Epicove igre pokažejo v približno eni uri po menjavi. Iger iz Prime Gaming na seznamu ni.",
+    "about3": "Preden potrdite naročilo, preverite, da je skupni znesek 0. Trgovina lahko ceno spremeni, preden se seznam osveži.",
+    "price_giveaway": "Ključe podarja {site}",
+    "price_normally": "Običajna cena",
+    "price_free": "Brezplačno",
+    "ends": "Konec: {date}",
+    "until": "Do {date}",
+    "free_until": "Brezplačno do {date}",
+    "free_from": "Brezplačno od {date}",
+    "claim_on": "Prevzemi: {store}",
+    "open_on": "Odpri: {store}",
+    "open_giveaway": "Odpri stran s ključi"
   }
 }

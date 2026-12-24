@@ -4,6 +4,9 @@
 const { SitemapStream, streamToPromise } = require('sitemap');
 const { writeFileSync, mkdirSync, existsSync } = require('fs');
 const { dirname, resolve } = require('path');
+const localizedPages = require('../src/seo/localizedPages.json');
+
+const HOSTNAME = 'https://svitspindler.com';
 
 const lastmod = new Date().toISOString().slice(0, 10);
 
@@ -20,10 +23,21 @@ const links = [
     { url: '/prolific-studies-notifier' },
     { url: '/free-game-claimer' },
     { url: '/free-games' },
-].map((link) => ({ ...link, lastmod }));
+].flatMap(({ url }) => {
+    const languages = localizedPages[url] ?? [];
+    if (languages.length === 0) return [{ url, lastmod }];
+    // Google wants every version listed, each naming all versions including itself
+    const localizedUrl = (language) => `/${language.toLowerCase()}${url === '/' ? '' : url}`;
+    const links = [
+        { lang: 'x-default', url: `${HOSTNAME}${url}` },
+        { lang: 'en', url: `${HOSTNAME}${url}` },
+        ...languages.map((lang) => ({ lang, url: `${HOSTNAME}${localizedUrl(lang)}` })),
+    ];
+    return [url, ...languages.map(localizedUrl)].map((version) => ({ url: version, lastmod, links }));
+});
 
 // Create the stream and define your site hostname
-const sitemap = new SitemapStream({ hostname: 'https://svitspindler.com' });
+const sitemap = new SitemapStream({ hostname: HOSTNAME });
 
 const sitemapPath = process.argv[2]
     ? resolve(process.argv[2])

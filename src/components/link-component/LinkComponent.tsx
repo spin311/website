@@ -1,5 +1,6 @@
-import { Link } from "react-router-dom";
 import React, { ReactNode } from "react";
+
+import LocalLink from "../local-link/LocalLink";
 
 type LinkComponentProps = {
   href: string;
@@ -18,9 +19,9 @@ function LinkComponent({
   return (
     <>
       {isInternalLink ? (
-        <Link to={href} className={classList}>
+        <LocalLink to={href} className={classList}>
           {children}
-        </Link>
+        </LocalLink>
       ) : (
         <a
           href={href}
