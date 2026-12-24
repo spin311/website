@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
   canHydratePrerenderedHtml,
+  localizedLanding,
   readBrowserLanguages,
   readSavedLanguage,
   saveLanguageChoice,
@@ -119,6 +120,67 @@ describe("visitLanguage", () => {
     );
     expect(visitLanguage("/donate", "")).toBe(Language.FRENCH);
     expect(visitLanguage("/", "")).toBe(Language.ENGLISH);
+  });
+});
+
+describe("localizedLanding", () => {
+  it.each([
+    ["/free-games", "?lang=pl", "", "/pl/free-games"],
+    ["/free-games", "?lang=es-419", "", "/es/free-games"],
+    [
+      "/free-game-claimer",
+      "?lang=pt-BR",
+      "#setup",
+      "/pt-br/free-game-claimer#setup",
+    ],
+    [
+      "/free-game-claimer",
+      "?lang=de",
+      "#epic-sign-in",
+      "/de/free-game-claimer#epic-sign-in",
+    ],
+    [
+      "/free-game-claimer",
+      "?welcome=1&lang=ja",
+      "#setup",
+      "/ja/free-game-claimer?welcome=1#setup",
+    ],
+    [
+      "/free-game-claimer",
+      "?lang=sl",
+      "#whats-new",
+      "/sl/free-game-claimer#whats-new",
+    ],
+    ["/donate", "?src=x&lang=sl", "", "/sl/donate?src=x"],
+  ])("opens %s%s%s at %s", (pathname, search, hash, expected) => {
+    expect(localizedLanding(pathname, search, hash)).toBe(expected);
+  });
+
+  it.each([
+    ["/free-games", "", ""],
+    ["/free-games", "?lang=en-US", ""],
+    ["/free-games", "?lang=vi", ""],
+    ["/free-games", "?lang=xx", ""],
+    ["/contact", "?lang=pl", ""],
+    ["/donate", "?lang=es", ""],
+    ["/free-game-claimer", "?welcome=1&lang=vi", "#setup"],
+    ["/free-game-claimer", "?lang=pl", "#whats-new"],
+    ["/pl/free-games", "?lang=de", ""],
+  ])("stays on %s%s%s", (pathname, search, hash) => {
+    expect(localizedLanding(pathname, search, hash)).toBeNull();
+  });
+
+  it("puts the language picked in the menu before the link's", () => {
+    stubBrowser({ languageChoice: "en" }, ["pl-PL"]);
+    expect(localizedLanding("/free-games", "?lang=pl", "")).toBeNull();
+    stubBrowser({ languageChoice: "de" }, ["pl-PL"]);
+    expect(localizedLanding("/free-games", "?lang=pl", "")).toBe(
+      "/de/free-games",
+    );
+    stubBrowser({ languageChoice: "vi" }, ["pl-PL"]);
+    expect(
+      localizedLanding("/free-game-claimer", "?welcome=1&lang=pl", ""),
+    ).toBeNull();
   });
 });
 
