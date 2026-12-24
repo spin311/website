@@ -63,7 +63,7 @@ function Main({ classes = "" }: MainProps) {
         stars: 0,
         forks: 0,
         users: FREE_GAME_CLAIMER.fallbackUsers,
-        rating: 5,
+        rating: 4.9,
         created_at: null,
       },
       {
