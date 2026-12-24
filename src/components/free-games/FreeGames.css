@@ -324,6 +324,8 @@
     width: 100%;
     height: auto;
     aspect-ratio: 460 / 215;
+    /* Without it Firefox reserves the picture's full height and spreads the rest over the card. */
+    contain: size;
     object-fit: cover;
 }
 
@@ -420,7 +422,6 @@
     text-decoration: none;
 }
 
-/* Firefox makes the shared rows a little taller than needed, which would stretch the button. */
 .extension-page section .fg-body a.fg-claim {
     align-self: end;
     margin-top: 0.25rem;
