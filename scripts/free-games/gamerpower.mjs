@@ -1,8 +1,9 @@
 // GamerPower's giveaways API, for the stores we don't read ourselves (itch.io, IndieGala, STOVE,
 // key giveaways and more). Its terms ask for an active link to gamerpower.com, which the page has.
-import { httpsUrl, isoOrNull, priceOrNull, slugId } from "./model.mjs";
+import { httpsUrl, isoOrNull, slugId } from "./model.mjs";
 
 export const GAMERPOWER_URL = "https://www.gamerpower.com/api/giveaways?type=game";
+export const GAMERPOWER_EXTRAS_URL = "https://www.gamerpower.com/api/giveaways?type=loot";
 
 /** Checked in order against the title's label, then the platforms. */
 const STORES = [
@@ -45,13 +46,20 @@ function deviceNote(platforms) {
     .split(",")
     .map((part) => part.trim())
     .filter((part) => part && !PC_PLATFORMS.test(part));
-  return devices.length ? devices.join(", ") : null;
+  if (!devices.length) return null;
+  const isOnPc = platforms.split(",").some((part) => part.trim().toUpperCase() === "PC");
+  return [...(isOnPc ? ["PC"] : []), ...devices].join(", ");
 }
 
 /** GamerPower gives "2026-12-24 23:59:00" without a zone: keep the day, end it in UTC. */
 function lastDay(value) {
   const day = typeof value === "string" ? /^(\d{4}-\d{2}-\d{2})/.exec(value)?.[1] : undefined;
   return day ? isoOrNull(`${day}T23:59:59Z`) : null;
+}
+
+/** "2026-12-23 11:04:56", without a zone, read as UTC. @param {unknown} value */
+function addedTime(value) {
+  return typeof value === "string" ? isoOrNull(`${value.replace(" ", "T")}Z`) : null;
 }
 
 /**
@@ -85,11 +93,13 @@ function toCandidate(entry) {
     isStoreLink: false,
     url,
     imageUrl: httpsUrl(entry.image) ?? httpsUrl(entry.thumbnail),
-    worth: priceOrNull(entry.worth),
+    // Its prices are often wrong; prices.mjs and storePage.mjs find the real one.
+    worth: null,
     platforms: deviceNote(platforms),
     startsAt: null,
     endsAt: lastDay(entry.end_date),
     isEndDateOnly: true,
+    addedAt: addedTime(entry.published_date),
   };
 }
 

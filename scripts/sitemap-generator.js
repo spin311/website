@@ -1,5 +1,6 @@
-// Writes the sitemap. `npm run build` runs it with build/sitemap.xml so <lastmod> is the
-// build date; without an argument it refreshes the committed public/sitemap.xml.
+// Writes the sitemap. `npm run build` runs it with build/sitemap.xml; without an argument it
+// refreshes the committed public/sitemap.xml. Only /free-games gets a <lastmod>: every build
+// updates its list, and search engines stop trusting dates that change on unchanged pages.
 // Pages with noindex (see NOINDEX_PATHS in src/seo/routes.ts) stay out of it.
 const { SitemapStream, streamToPromise } = require('sitemap');
 const { writeFileSync, mkdirSync, existsSync } = require('fs');
@@ -8,7 +9,8 @@ const localizedPages = require('../src/seo/localizedPages.json');
 
 const HOSTNAME = 'https://svitspindler.com';
 
-const lastmod = new Date().toISOString().slice(0, 10);
+const today = new Date().toISOString().slice(0, 10);
+const UPDATED_BY_BUILD = ['/free-games'];
 
 // Define links for your routes
 const links = [
@@ -25,7 +27,8 @@ const links = [
     { url: '/free-games' },
 ].flatMap(({ url }) => {
     const languages = localizedPages[url] ?? [];
-    if (languages.length === 0) return [{ url, lastmod }];
+    const dates = UPDATED_BY_BUILD.includes(url) ? { lastmod: today } : {};
+    if (languages.length === 0) return [{ url, ...dates }];
     // Google wants every version listed, each naming all versions including itself
     const localizedUrl = (language) => `/${language.toLowerCase()}${url === '/' ? '' : url}`;
     const links = [
@@ -33,7 +36,7 @@ const links = [
         { lang: 'en', url: `${HOSTNAME}${url}` },
         ...languages.map((lang) => ({ lang, url: `${HOSTNAME}${localizedUrl(lang)}` })),
     ];
-    return [url, ...languages.map(localizedUrl)].map((version) => ({ url: version, lastmod, links }));
+    return [url, ...languages.map(localizedUrl)].map((version) => ({ url: version, ...dates, links }));
 });
 
 // Create the stream and define your site hostname

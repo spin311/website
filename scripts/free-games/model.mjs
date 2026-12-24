@@ -11,10 +11,11 @@
  * @property {string} url An https link where the game is claimed.
  * @property {string | null} image Site path of the downloaded picture.
  * @property {string | null} worth The normal price, e.g. "$39.99".
- * @property {string | null} platforms Devices other than a PC, e.g. "Android, iOS".
+ * @property {string | null} platforms The devices when not only a PC, e.g. "Android, iOS".
  * @property {string | null} startsAt ISO time it becomes free, for a game that isn't free yet.
  * @property {string | null} endsAt ISO time the offer ends.
  * @property {boolean} isEndDateOnly The source gives the last day, not a time.
+ * @property {string | null} addedAt ISO time the offer was first listed.
  */
 
 /**
@@ -23,9 +24,19 @@
  */
 
 /**
+ * @typedef {Pick<FreeGame, "title" | "store" | "url" | "endsAt">} ExtraItem
+ */
+
+/**
+ * @typedef {{ title: string, store: string, url: string, endsAt: string }} PastGame
+ */
+
+/**
  * @typedef {Object} FreeGamesData
  * @property {string} updatedAt ISO time of the build that read the stores.
  * @property {FreeGame[]} games Ending soonest first; games without an end date last.
+ * @property {ExtraItem[]} extras Free DLC and in-game items.
+ * @property {PastGame[]} past Games that were free lately, latest end first.
  * @property {string[]} failedSources Sources this build couldn't read, e.g. ["Steam"].
  */
 

@@ -9,6 +9,7 @@ import {
   gameState,
   giveawaySite,
   isStale,
+  lastDayLabel,
   splitIntoSections,
   startLabel,
   storeFilters,
@@ -32,6 +33,7 @@ function game(overrides: Partial<FreeGame>): FreeGame {
     startsAt: null,
     endsAt: null,
     isEndDateOnly: false,
+    addedAt: null,
     ...overrides,
   };
 }
@@ -81,10 +83,49 @@ describe("sorting the list into the page's sections", () => {
     expect(splitIntoSections([sandrock, mystery, dwarven, ended], NOW)).toEqual(
       {
         free: [sandrock],
+        openEnded: [],
         upcoming: [mystery],
         giveaways: [dwarven],
       },
     );
+  });
+});
+
+describe("games without an end date", () => {
+  it("get their own section, except from stores whose offers always end", () => {
+    const indieGala = game({ id: "gp-3334", store: "IndieGala" });
+    const steam = game({ id: "steam-1" });
+
+    expect(splitIntoSections([indieGala, steam], NOW)).toMatchObject({
+      free: [steam],
+      openEnded: [indieGala],
+    });
+  });
+});
+
+describe("a game's last day", () => {
+  it("counts down the hours, then the minutes", () => {
+    const at = (endsAt: string) => lastDayLabel(game({ endsAt }), EN, NOW);
+
+    expect(at("2026-12-18T14:30:00Z")).toBe("Ends in 5 hours");
+    expect(at("2026-12-18T09:20:00Z")).toBe("Ends in 20 minutes");
+    expect(
+      lastDayLabel(game({ endsAt: "2026-12-18T14:30:00Z" }), SL, NOW),
+    ).toBe("Konec čez 5 ur");
+  });
+
+  it("stays silent earlier, later and when only the day is known", () => {
+    const today = { endsAt: "2026-12-18T23:59:59Z" };
+
+    expect(
+      lastDayLabel(game({ endsAt: "2026-12-19T09:00:00Z" }), EN, NOW),
+    ).toBeNull();
+    expect(
+      lastDayLabel(game({ endsAt: "2026-12-18T08:00:00Z" }), EN, NOW),
+    ).toBeNull();
+    expect(
+      lastDayLabel(game({ ...today, isEndDateOnly: true }), EN, NOW),
+    ).toBeNull();
   });
 });
 

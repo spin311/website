@@ -62,7 +62,8 @@ describe("GamerPower's giveaways", () => {
     expect(byId("gp-1482")).toMatchObject({
       title: "Will Glow the Wisp",
       store: "itch.io",
-      worth: "$2.99",
+      worth: null,
+      addedAt: expect.stringMatching(/Z$/) as string,
       platforms: null,
     });
     expect(byId("gp-3878")).toMatchObject({ title: "TTPK", store: "STOVE" });
@@ -141,6 +142,7 @@ describe("Steam's free-to-keep search", () => {
         startsAt: null,
         endsAt: null,
         isEndDateOnly: false,
+        addedAt: null,
       },
     ]);
   });
@@ -181,6 +183,7 @@ describe("GOG's homepage giveaway", () => {
         startsAt: null,
         endsAt: "2026-12-20T13:00:00.000Z",
         isEndDateOnly: false,
+        addedAt: null,
       },
     ]);
   });

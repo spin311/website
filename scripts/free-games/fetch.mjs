@@ -1,8 +1,8 @@
 // Reads today's free games for the /free-games page. `npm run build` runs it before `vite build`;
 // `npm run free-games` runs it alone for local development.
 //
-// Writes src/generated/free-games.json and the pictures into public/assets/free-games/ (both
-// gitignored). Epic's games are why most people open the page, so the build fails without them
+// Writes src/generated/free-games.json, the pictures into public/assets/free-games/ and the
+// feeds public/free-games.json and .xml (all gitignored). Epic's games are why most people open the page, so the build fails without them
 // and Netlify keeps the last good deploy. Another source that can't be read is named on the page.
 import { mkdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
@@ -10,19 +10,28 @@ import { fileURLToPath } from "node:url";
 
 import { compressImage } from "./compress.mjs";
 import { EPIC_FEED_URL, parseEpic } from "./epic.mjs";
-import { GAMERPOWER_URL, parseGamerPower } from "./gamerpower.mjs";
+import { JSON_PATH, RSS_PATH, SITE_URL, toPublicJson, toRss } from "./feeds.mjs";
+import { GAMERPOWER_EXTRAS_URL, GAMERPOWER_URL, parseGamerPower } from "./gamerpower.mjs";
 import { GOG_HOMEPAGE_URL, parseGog } from "./gog.mjs";
+import { recentlyEnded } from "./history.mjs";
 import { downloadImage } from "./images.mjs";
 import { resolveGiveawayLink } from "./links.mjs";
 import { mergeGames } from "./merge.mjs";
+import { dealsUrl, normalPrice } from "./prices.mjs";
+import { shareImage } from "./shareImage.mjs";
 import { parseSteam, STEAM_SEARCH_URL } from "./steam.mjs";
+import { applyStorePage, hasReadablePage } from "./storePage.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const DATA_FILE = path.join(root, "src", "generated", "free-games.json");
-const IMAGE_DIR = path.join(root, "public", "assets", "free-games");
+const PUBLIC_DIR = path.join(root, "public");
+const IMAGE_DIR = path.join(PUBLIC_DIR, "assets", "free-games");
+const SHARE_BASE = path.join(root, "scripts", "og", "free-games-base.png");
 const IMAGE_PATH = "/assets/free-games";
 
 const USER_AGENT = "Mozilla/5.0 (compatible; free-games-list/1.0)";
+// CheapShark refuses names it finds generic; from Netlify that includes the one above.
+const CHEAPSHARK_USER_AGENT = "FreeGamesList/1.0";
 const TIMEOUT_MS = 20_000;
 const RETRIES = 2;
 // GamerPower asks for at most 10 requests a second: 4 workers that pause 0.4 s after each
@@ -30,18 +39,21 @@ const RETRIES = 2;
 const CONCURRENCY = 4;
 const PAUSE_MS = 400;
 
-/** @param {string} url @param {string} accept */
-async function fetchText(url, accept) {
+/** @param {string} url @param {string} accept @param {string} [userAgent] */
+async function fetchText(url, accept, userAgent = USER_AGENT) {
   let lastError;
   for (let attempt = 0; attempt <= RETRIES; attempt += 1) {
     if (attempt > 0) await new Promise((resolve) => setTimeout(resolve, attempt * 2000));
     try {
       const response = await fetch(url, {
-        headers: { "user-agent": USER_AGENT, accept },
+        headers: { "user-agent": userAgent, accept },
         signal: AbortSignal.timeout(TIMEOUT_MS),
       });
-      if (!response.ok) throw new Error(`HTTP ${response.status} from ${url}`);
-      return await response.text();
+      const body = await response.text();
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status} from ${url}: ${body.slice(0, 200)}`);
+      }
+      return body;
     } catch (error) {
       lastError = error;
     }
@@ -49,7 +61,8 @@ async function fetchText(url, accept) {
   throw lastError;
 }
 
-const fetchJson = async (url) => JSON.parse(await fetchText(url, "application/json"));
+const fetchJson = async (url, userAgent) =>
+  JSON.parse(await fetchText(url, "application/json", userAgent));
 
 /** @template T, R @param {T[]} items @param {(item: T) => Promise<R>} task @returns {Promise<R[]>} */
 async function mapLimit(items, task) {
@@ -82,6 +95,74 @@ const SOURCES = [
     },
   },
 ];
+
+/** Checks games on their own store page and drops those the store charges for again. */
+async function checkStorePages(games, now) {
+  const checked = await mapLimit(games, async (game) => {
+    if (!hasReadablePage(game)) return game;
+    try {
+      const current = applyStorePage(game, await fetchText(game.url, "text/html"), now);
+      if (!current) console.log(`free games: ${game.title} is no longer free on ${game.store}`);
+      return current;
+    } catch (error) {
+      console.error(`free games: couldn't check ${game.title} on ${game.store}:`, error);
+      return game;
+    }
+  });
+  return checked.filter((game) => game !== null);
+}
+
+/** Steam and GOG don't say when an offer began: use the first build that listed it. */
+function withAddedTimes(games, published, now) {
+  const known = new Map((published?.games ?? []).map((game) => [game.id, game.addedAt]));
+  return games.map((game) => ({
+    ...game,
+    addedAt: game.addedAt ?? known.get(game.id) ?? new Date(now).toISOString(),
+  }));
+}
+
+/** A price that can't be read is left out: the list is still useful without it. */
+async function addNormalPrices(games) {
+  return mapLimit(games, async (game) => {
+    if (game.worth || !game.isStoreLink) return game;
+    try {
+      const deals = await fetchJson(dealsUrl(game.title), CHEAPSHARK_USER_AGENT);
+      return { ...game, worth: normalPrice(game, deals) };
+    } catch (error) {
+      console.error(`free games: couldn't read the price of ${game.title}:`, error);
+      return game;
+    }
+  });
+}
+
+async function readExtras(now) {
+  try {
+    const extras = parseGamerPower(await fetchJson(GAMERPOWER_EXTRAS_URL), now);
+    return extras.map(({ title, store, url, endsAt }) => ({ title, store, url, endsAt }));
+  } catch (error) {
+    console.error("free games: couldn't read the DLC list:", error);
+    return [];
+  }
+}
+
+/**
+ * The published list, or null when there is none yet. Any other failure stops the build:
+ * publishing without it would lose the history of ended games for good.
+ */
+async function readPublished() {
+  const url = `${SITE_URL}${JSON_PATH}`;
+  const response = await fetch(url, { signal: AbortSignal.timeout(TIMEOUT_MS) });
+  if (response.status === 404) return null;
+  return fetchJson(url);
+}
+
+async function saveShareImage(games, now) {
+  const pictures = games
+    .filter((game) => game.image && game.isStoreLink)
+    .filter((game) => !game.startsAt || Date.parse(game.startsAt) <= now)
+    .map((game) => path.join(PUBLIC_DIR, game.image));
+  await writeFile(path.join(IMAGE_DIR, "share.jpg"), await shareImage(SHARE_BASE, pictures));
+}
 
 /** @param {import("./model.mjs").FreeGameCandidate[]} games */
 async function saveImages(games) {
@@ -116,11 +197,26 @@ async function main() {
     throw new Error("Epic's feed couldn't be read, so the last deploy stays");
   }
 
-  const games = await saveImages(mergeGames(lists, now));
+  const listed = await checkStorePages(mergeGames(lists, now), now);
+  const [priced, extras, published] = await Promise.all([
+    addNormalPrices(mergeGames([listed], now)),
+    readExtras(now),
+    readPublished(),
+  ]);
+  const games = await saveImages(withAddedTimes(priced, published, now));
+  await saveShareImage(games, now);
   /** @type {import("./model.mjs").FreeGamesData} */
-  const data = { updatedAt: new Date(now).toISOString(), games, failedSources };
+  const data = {
+    updatedAt: new Date(now).toISOString(),
+    games,
+    extras,
+    past: recentlyEnded(published, games, now),
+    failedSources,
+  };
   await mkdir(path.dirname(DATA_FILE), { recursive: true });
   await writeFile(DATA_FILE, `${JSON.stringify(data, null, 2)}\n`);
+  await writeFile(path.join(PUBLIC_DIR, JSON_PATH), `${JSON.stringify(toPublicJson(data), null, 2)}\n`);
+  await writeFile(path.join(PUBLIC_DIR, RSS_PATH), toRss(data));
   const pictures = games.filter((game) => game.image).length;
   console.log(`free games: wrote ${games.length} games (${pictures} with a picture)`);
 }

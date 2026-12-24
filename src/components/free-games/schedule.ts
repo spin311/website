@@ -11,7 +11,7 @@ const dateLocale = (language: Language) =>
 
 export type GameState = "now" | "next" | "ended";
 
-// Twice-daily builds: a list older than this means the updates stopped.
+// Builds run at least twice a day: a list older than this means the updates stopped.
 const STALE_AFTER_MS = 36 * 60 * 60 * 1000;
 const STORE_ORDER = [
   "Epic Games",
@@ -40,8 +40,15 @@ export function isGiveaway(game: Pick<FreeGame, "isStoreLink">): boolean {
   return !game.isStoreLink;
 }
 
+// These stores' own free offers always end, even when the feed doesn't say when.
+const LIMITED_STORES = ["Epic Games", "Steam", "GOG"];
+
+const isOpenEnded = (game: FreeGame) =>
+  !game.endsAt && !LIMITED_STORES.includes(game.store);
+
 export type PageSections = {
   free: FreeGame[];
+  openEnded: FreeGame[];
   upcoming: FreeGame[];
   giveaways: FreeGame[];
 };
@@ -51,8 +58,10 @@ export function splitIntoSections(
   now: number,
 ): PageSections {
   const current = games.filter((game) => gameState(game, now) === "now");
+  const onStore = current.filter((game) => !isGiveaway(game));
   return {
-    free: current.filter((game) => !isGiveaway(game)),
+    free: onStore.filter((game) => !isOpenEnded(game)),
+    openEnded: onStore.filter(isOpenEnded),
     upcoming: games.filter((game) => gameState(game, now) === "next"),
     giveaways: current.filter(isGiveaway),
   };
@@ -85,7 +94,7 @@ export function formatMoment(
 }
 
 /** A calendar day from a source without times, the same in every time zone. */
-function formatDay(iso: string, language: Language): string {
+export function formatDay(iso: string, language: Language): string {
   return new Intl.DateTimeFormat(dateLocale(language), {
     day: "numeric",
     month: "short",
@@ -109,6 +118,26 @@ export function endLabel(
   }
   const label = isGiveaway(game) ? text.until : text.free_until;
   return label.replace("{date}", formatDay(game.endsAt, language));
+}
+
+const HOUR_MS = 60 * 60 * 1000;
+
+/** "Ends in 5 hours" on a game's last day; null before that or without an exact time. */
+export function lastDayLabel(
+  game: FreeGame,
+  { text, language }: Labels,
+  now: number,
+): string | null {
+  const left = game.endsAt ? Date.parse(game.endsAt) - now : 0;
+  if (game.isEndDateOnly || left <= 0 || left >= 24 * HOUR_MS) {
+    return null;
+  }
+  const format = new Intl.RelativeTimeFormat(dateLocale(language));
+  const time =
+    left >= HOUR_MS
+      ? format.format(Math.floor(left / HOUR_MS), "hour")
+      : format.format(Math.max(1, Math.floor(left / 60_000)), "minute");
+  return text.ends_in.replace("{time}", time);
 }
 
 export function startLabel(

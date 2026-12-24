@@ -13,6 +13,9 @@ describe("the free games route", () => {
     expect(meta.path).toBe("/free-games");
     expect(meta.canonical).toBe("https://svitspindler.com/free-games");
     expect(meta.noindex).toBe(false);
+    expect(meta.image.url).toBe(
+      "https://svitspindler.com/assets/free-games/share.jpg",
+    );
     expect(meta.title).toMatch(/^Free Games Right Now/);
     expect(meta.description.length).toBeLessThanOrEqual(160);
   });

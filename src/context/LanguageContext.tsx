@@ -146,10 +146,13 @@ export function LanguageProvider({ children }: ReactNodeProps) {
       // A page with a URL per language moves to the chosen one's
       const newPath = localizedPath(path, newLanguage);
       if (newPath !== pathname) {
-        void navigate(`${newPath}${search}${hash}`, { replace: true });
+        // The page may have changed the query without the router (free games filters)
+        void navigate(`${newPath}${window.location.search}${hash}`, {
+          replace: true,
+        });
       }
     },
-    [navigate, path, pathname, search, hash],
+    [navigate, path, pathname, hash],
   );
 
   const toggleLanguage = () => {

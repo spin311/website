@@ -104,3 +104,15 @@
   for = "/static/*"
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"
+
+# The free games list for programs: a script on any site may read it.
+[[headers]]
+  for = "/free-games.json"
+  [headers.values]
+    Access-Control-Allow-Origin = "*"
+
+[[headers]]
+  for = "/free-games.xml"
+  [headers.values]
+    Content-Type = "application/rss+xml; charset=UTF-8"
+    Access-Control-Allow-Origin = "*"

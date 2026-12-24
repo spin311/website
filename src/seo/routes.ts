@@ -26,7 +26,19 @@ const WEBSITE_ID = `${SITE_URL}/#website`;
 /** Pages that crawlers should not index; also left out of the sitemap. */
 export const NOINDEX_PATHS = ["/uninstall"];
 
-type ShareImage = "home" | "free-game-claimer" | "prolific-studies-notifier";
+type ShareImage =
+  | "home"
+  | "free-game-claimer"
+  | "prolific-studies-notifier"
+  | "free-games";
+
+const SHARE_IMAGE_PATHS: Record<ShareImage, string> = {
+  home: "/assets/og/home.png",
+  "free-game-claimer": "/assets/og/free-game-claimer.png",
+  "prolific-studies-notifier": "/assets/og/prolific-studies-notifier.png",
+  // Made at every build from that day's games (scripts/free-games/shareImage.mjs)
+  "free-games": "/assets/free-games/share.jpg",
+};
 
 export type PageMeta = {
   path: string;
@@ -54,6 +66,8 @@ const IMAGE_ALTS: Record<ShareImage, string> = {
     "Free Game Claimer, a browser extension that claims free games from Epic, Steam, GOG, IndieGala and Prime Gaming",
   "prolific-studies-notifier":
     "Prolific Studies Notifier, a browser extension that alerts you to new Prolific studies",
+  "free-games":
+    "Free games right now, with pictures of games you can keep for free",
 };
 
 const withoutQuery = (url: string) => url.split("?")[0];
@@ -228,7 +242,7 @@ const ROUTES: RouteDefinition[] = [
       title: text.FREE_GAMES.meta_title,
       description: text.FREE_GAMES.meta_description,
     }),
-    image: "free-game-claimer",
+    image: "free-games",
   },
 ];
 
@@ -286,7 +300,7 @@ export function getPageMeta(
     alternates: alternateUrls(route.path),
     noindex: route === NOT_FOUND || NOINDEX_PATHS.includes(route.path),
     image: {
-      url: `${SITE_URL}/assets/og/${image}.png`,
+      url: `${SITE_URL}${SHARE_IMAGE_PATHS[image]}`,
       alt: IMAGE_ALTS[image],
       width: OG_IMAGE_WIDTH,
       height: OG_IMAGE_HEIGHT,
