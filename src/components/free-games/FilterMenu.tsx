@@ -1,5 +1,6 @@
-import React, { useEffect, useId, useRef } from "react";
+import React, { useEffect, useId, useRef, useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { matchesQuery } from "./controls";
 import { faChevronDown } from "@fortawesome/free-solid-svg-icons";
 
 type Option<T extends string> = { value: T; label: string; count: number };
@@ -14,6 +15,10 @@ type FilterMenuProps<T extends string> = {
   onChange: (chosen: T[]) => void;
   isOpen: boolean;
   onToggle: (isOpen: boolean) => void;
+  /** For many options: shows them as chips across the row, with this search field above. */
+  searchLabel?: string;
+  /** For a search that finds nothing. */
+  noMatch?: string;
 };
 
 /** A button that opens a list of checkboxes, for a choice of several values. */
@@ -25,7 +30,10 @@ function FilterMenu<T extends string>({
   onChange,
   isOpen,
   onToggle,
+  searchLabel,
+  noMatch,
 }: FilterMenuProps<T>) {
+  const [query, setQuery] = useState("");
   const root = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
   const panelId = useId();
@@ -63,15 +71,24 @@ function FilterMenu<T extends string>({
         ),
     );
 
+  const shown = options.filter((option) => matchesQuery(option.label, query));
+
   return (
-    <div ref={root} className="fg-menu" onKeyDown={closeOnEscape}>
+    <div
+      ref={root}
+      className={searchLabel ? "fg-menu fg-menu-wide" : "fg-menu"}
+      onKeyDown={closeOnEscape}
+    >
       <button
         ref={button}
         type="button"
         className={chosen.length > 0 ? "fg-menu-active" : undefined}
         aria-expanded={isOpen}
         aria-controls={panelId}
-        onClick={() => onToggle(!isOpen)}
+        onClick={() => {
+          setQuery("");
+          onToggle(!isOpen);
+        }}
       >
         <span>
           {label}
@@ -86,13 +103,31 @@ function FilterMenu<T extends string>({
         aria-label={label}
         hidden={!isOpen}
       >
-        <button type="button" onClick={() => onChange([])}>
-          {allLabel}
-        </button>
+        {searchLabel && (
+          <input
+            type="search"
+            aria-label={searchLabel}
+            placeholder={searchLabel}
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+          />
+        )}
         <ul>
-          {options.map(({ value, label: name, count }) => (
+          {!query && (
+            <li>
+              <button
+                type="button"
+                className="fg-option"
+                aria-pressed={chosen.length === 0}
+                onClick={() => onChange([])}
+              >
+                {allLabel}
+              </button>
+            </li>
+          )}
+          {shown.map(({ value, label: name, count }) => (
             <li key={value}>
-              <label>
+              <label className="fg-option">
                 <input
                   type="checkbox"
                   checked={chosen.includes(value)}
@@ -104,6 +139,7 @@ function FilterMenu<T extends string>({
             </li>
           ))}
         </ul>
+        {shown.length === 0 && <p>{noMatch}</p>}
       </div>
     </div>
   );

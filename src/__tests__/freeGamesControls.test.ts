@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { FreeGame, GameDetails } from "../../scripts/free-games/model.mjs";
 import {
   applyControls,
+  availableControls,
   type Controls,
   controlsFromSearch,
   DEFAULT_CONTROLS,
@@ -110,11 +111,21 @@ describe("searching, tags and hidden games", () => {
   it("finds a title whatever its case, spaces and punctuation", () => {
     expect(shown({ query: "TIME-at sand" })).toEqual(["unknown"]);
     expect(shown({ query: "  " })).toEqual(ids(games));
+
+    const dlc = game({ title: "Holiday Express", baseGame: "Train Sim" });
+    const query = { ...DEFAULT_CONTROLS, query: "train" };
+    expect(applyControls([dlc], query)).toEqual([dlc]);
   });
 
   it("hides only what a store labelled", () => {
     expect(shown({ hidden: ["ai"] })).toEqual(["mature", "unknown"]);
     expect(shown({ hidden: ["ai", "mature"] })).toEqual(["unknown"]);
+  });
+
+  it("drops choices that no game has today", () => {
+    const old = { ...DEFAULT_CONTROLS, stores: ["GOG", "Steam"] };
+
+    expect(availableControls(old, games).stores).toEqual(["Steam"]);
   });
 
   it("filters by tags and lists the tags, most common first", () => {
@@ -143,6 +154,15 @@ describe("the choices in the page's address", () => {
       "?utm_source=x&q=dark+meadow&tag=rpg%2Chorror&hide=ai%2Cmature&store=Epic+Games%2Citch.io&device=pc%2Cmobile&sort=price",
     );
     expect(controlsFromSearch(search)).toEqual(controls);
+  });
+
+  it("keep the DLC list's choices apart from the games'", () => {
+    const own = { ...DEFAULT_CONTROLS, tags: ["horror" as const] };
+    const search = searchWithControls("?tag=rpg", own, "dlc_");
+
+    expect(search).toBe("?tag=rpg&dlc_tag=horror");
+    expect(controlsFromSearch(search).tags).toEqual(["rpg"]);
+    expect(controlsFromSearch(search, "dlc_")).toEqual(own);
   });
 
   it("are left out when they are the defaults", () => {

@@ -3,12 +3,22 @@
 import { parse } from "node-html-parser";
 
 import { isOnStore } from "./gamerpower.mjs";
-import { titleKey } from "./model.mjs";
+import { httpsUrl, titleKey } from "./model.mjs";
 import { tagsFromNames, tagsFromSteam } from "./tags.mjs";
 
 /** @typedef {import("./model.mjs").GameDetails} GameDetails */
 /** @typedef {Partial<GameDetails> & { steamAppId?: number, author?: string }} PageDetails */
-/** @typedef {{ name: string, makers: string[], details: GameDetails }} SteamApp */
+/**
+ * @typedef {Object} SteamApp
+ * @property {string} name
+ * @property {string[]} makers
+ * @property {boolean} isFree
+ * @property {string | null} normalPrice Only while a 100% discount runs, e.g. "$6.99".
+ * @property {string | null} freeUntil ISO time that discount ends.
+ * @property {number | null} parentId The app id of a DLC's game.
+ * @property {string | null} imageUrl
+ * @property {GameDetails} details
+ */
 
 const STORES_WITH_DETAILS = ["itch.io", "IndieGala", "STOVE"];
 const STEAM_APP_LINK = /^https:\/\/store\.steampowered\.com\/app\/(\d+)/;
@@ -118,9 +128,26 @@ export function steamItemsUrl(appIds) {
     ids: appIds.map((appid) => ({ appid })),
     // Steam answers nothing without a country
     context: { language: "english", country_code: "US" },
-    data_request: { include_basic_info: true, include_extra_details: true, include_tag_count: 20, include_reviews: true },
+    data_request: { include_basic_info: true, include_all_purchase_options: true, include_assets: true, include_extra_details: true, include_tag_count: 20, include_reviews: true },
   };
   return `https://api.steampowered.com/IStoreBrowseService/GetItems/v1/?input_json=${encodeURIComponent(JSON.stringify(input))}`;
+}
+
+function currentOffer(option) {
+  if (option?.discount_pct !== 100) return { normalPrice: null, freeUntil: null };
+  const cents = Number(option.original_price_in_cents);
+  const ends = Number(option.free_to_keep_ends);
+  return {
+    normalPrice: cents > 0 ? `$${(cents / 100).toFixed(2)}` : null,
+    freeUntil: ends > 0 ? new Date(ends * 1000).toISOString() : null,
+  };
+}
+
+function headerImage(assets) {
+  if (typeof assets?.asset_url_format !== "string" || typeof assets.header !== "string") return null;
+  return httpsUrl(
+    `https://shared.fastly.steamstatic.com/store_item_assets/${assets.asset_url_format.replace("${FILENAME}", assets.header)}`,
+  );
 }
 
 /** @param {any} answer @returns {Map<number, SteamApp>} */
@@ -137,10 +164,14 @@ export function parseSteamItems(answer) {
         return [
           item.appid,
           {
-            name: String(item.name ?? ""),
+            name: String(item.name ?? "").trim(),
             makers: [...(item.basic_info?.developers ?? []), ...(item.basic_info?.publishers ?? [])].map((maker) =>
               String(maker?.name ?? ""),
             ),
+            isFree: item.is_free === true,
+            ...currentOffer(item.best_purchase_option),
+            parentId: Number.isInteger(item.related_items?.parent_appid) ? item.related_items.parent_appid : null,
+            imageUrl: headerImage(item.assets),
             details: {
               tags: tagsFromSteam(Array.isArray(item.tagids) ? item.tagids : []),
               // Older games may never have been asked, so no note isn't a "no"

@@ -55,14 +55,23 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
-/* The open list is as wide as this row, whichever button opened it. */
 .fg-menus {
     position: relative;
     grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
+.fg-menu {
+    position: relative;
+}
+
+/* Its list opens across the whole row. */
+.fg-menu-wide {
+    position: static;
+}
+
 .fg-search input,
 .fg-search select,
+.fg-menu-panel > input,
 .fg-menu > button {
     box-sizing: border-box;
     width: 100%;
@@ -76,7 +85,8 @@
     font-size: 0.85rem;
 }
 
-.fg-search input::placeholder {
+.fg-search input::placeholder,
+.fg-menu-panel > input::placeholder {
     color: var(--text-secondary-color);
     opacity: 1;
 }
@@ -105,61 +115,162 @@
     font-weight: 600;
 }
 
+.fg-menu > button[aria-expanded="true"] {
+    border-color: var(--active-color);
+}
+
+.fg-menu > button[aria-expanded="true"] svg {
+    transform: rotate(180deg);
+}
+
 .fg-menu-panel {
     position: absolute;
     z-index: 2;
     top: calc(100% + 0.3rem);
+    left: 0;
+    box-sizing: border-box;
+    overflow-y: auto;
+    width: max-content;
+    min-width: max(100%, 12rem);
+    max-height: min(22rem, 60vh);
+    padding: 0.35rem;
+    border: 1px solid var(--ext-divider);
+    border-radius: 8px;
+    background: var(--background-card-color);
+    box-shadow: 0 8px 24px rgb(0 0 0 / 18%);
+}
+
+/* The last list would leave a phone's screen on the right. */
+.fg-menu:last-child:not(:first-child) .fg-menu-panel {
+    right: 0;
+    left: auto;
+}
+
+.fg-menu-wide .fg-menu-panel {
     right: 0;
     left: 0;
-    overflow-y: auto;
-    max-height: 19rem;
-    padding: 0.6rem 0.75rem;
-    border: 1px solid var(--ext-divider);
-    border-radius: 6px;
-    background: var(--background-card-color);
-    box-shadow: 0 6px 20px rgb(0 0 0 / 25%);
+    width: auto;
+    padding: 0.75rem;
 }
 
-.fg-menu-panel button {
-    min-height: 1.75rem;
-    padding: 0;
-    border: 0;
-    background: none;
-    color: inherit;
-    font: inherit;
+.fg-menu-panel > input {
+    margin-bottom: 0.75rem;
+}
+
+.fg-menu-panel p {
+    margin: 0;
     font-size: 0.85rem;
-    font-weight: 600;
-    text-decoration: underline;
-    cursor: pointer;
 }
 
-.fg-menu-panel ul {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
-    column-gap: 1.25rem;
+.fg-menu-panel ul,
+.fg-chosen {
     margin: 0;
     padding: 0;
     list-style: none;
 }
 
-.fg-menu-panel label {
+.fg-option {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
-    min-height: 1.9rem;
+    gap: 0.6rem;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 2.1rem;
+    padding: 0.25rem 0.6rem;
+    border: 0;
+    border-radius: 5px;
+    background: none;
+    color: inherit;
+    font: inherit;
     font-size: 0.85rem;
     line-height: 1.2;
+    text-align: left;
     cursor: pointer;
 }
 
-.fg-menu-panel input {
+.fg-option:hover,
+.fg-option[aria-pressed="true"],
+.fg-option:has(:checked) {
+    background: color-mix(in srgb, var(--active-color) 12%, transparent);
+}
+
+.fg-option[aria-pressed="true"],
+.fg-option:has(:checked) {
+    font-weight: 600;
+}
+
+.fg-controls input[type="checkbox"] {
     flex: none;
+    width: 1rem;
+    height: 1rem;
+    margin: 0;
+    accent-color: var(--active-color);
 }
 
 .fg-count {
     margin-left: auto;
+    padding-left: 0.75rem;
     color: var(--text-secondary-color);
     font-size: 0.8rem;
+    font-weight: 400;
+}
+
+.fg-menu-wide ul,
+.fg-chosen {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+}
+
+.fg-menu-wide .fg-option,
+.fg-chosen button {
+    gap: 0.4rem;
+    width: auto;
+    min-height: 1.9rem;
+    padding: 0.2rem 0.7rem;
+    border: 1px solid var(--ext-divider);
+    border-radius: 999px;
+}
+
+.fg-menu-wide .fg-option[aria-pressed="true"],
+.fg-menu-wide .fg-option:has(:checked) {
+    border-color: var(--active-color);
+    background: var(--active-color);
+    color: white;
+}
+
+.fg-menu-wide .fg-option:has(:checked) .fg-count {
+    color: inherit;
+}
+
+.fg-menu-wide .fg-count {
+    margin: 0;
+    padding: 0;
+}
+
+/* The chip itself shows whether it's ticked. */
+.fg-menu-wide .fg-option input {
+    position: absolute;
+    opacity: 0;
+}
+
+.fg-menu-wide .fg-option:has(:focus-visible) {
+    outline: 2px solid var(--active-color);
+    outline-offset: 2px;
+}
+
+.fg-chosen button {
+    border-color: var(--active-color);
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-size: 0.8rem;
+    cursor: pointer;
+}
+
+.fg-chosen .fg-clear {
+    border-color: transparent;
+    text-decoration: underline;
 }
 
 .fg-exclusions {
@@ -331,27 +442,10 @@
 }
 
 .fg-offer {
-    display: flex;
-    align-items: center;
-    gap: 0.8rem;
-    padding: 0.5rem;
+    padding: 0.6rem 0.8rem;
     border: 1px solid var(--ext-divider);
     border-radius: 6px;
     background: var(--background-card-color);
-}
-
-.fg-offer img {
-    flex: none;
-    width: 6.5rem;
-    height: auto;
-    aspect-ratio: 460 / 215;
-    border-radius: 4px;
-    object-fit: cover;
-}
-
-.fg-offer > div {
-    flex: 1;
-    min-width: 0;
 }
 
 .fg-offer p {
@@ -364,8 +458,8 @@
     line-height: 1.3;
 }
 
-.fg-offer .fg-claim {
-    flex: none;
+.fg-more {
+    margin-top: 1rem;
 }
 
 .fg-actions {
@@ -436,13 +530,5 @@
     .extension-page section .fg-body a.fg-claim {
         padding-inline: 0.25rem;
         font-size: 0.8rem;
-    }
-
-    .fg-offer {
-        gap: 0.6rem;
-    }
-
-    .fg-offer img {
-        width: 4.5rem;
     }
 }

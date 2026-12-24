@@ -157,6 +157,13 @@ export function claimLabel(
     : text.open_giveaway;
 }
 
+// What gamerpower.mjs calls a store it doesn't know
+const UNKNOWN_STORE = "Other";
+
+export function storeLabel(store: string, text: Labels["text"]): string {
+  return store === UNKNOWN_STORE ? text.store_other : store;
+}
+
 export type StoreFilter = { store: string; count: number };
 
 export function storeFilters(games: FreeGame[]): StoreFilter[] {

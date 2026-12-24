@@ -422,7 +422,6 @@
     "device_console": "Konzola",
     "filter_empty": "Nobena igra ne ustreza izbiri.",
     "ends_in": "Konec {time}",
-    "extras_title": "Brezplačni DLC-ji in predmeti v igrah",
     "past_title": "Nedavno končane",
     "ended": "Konec: {date}",
     "about_prices": "Običajna cena je iz same trgovine ali s strani <a href='https://www.cheapshark.com/' target='_blank' rel='noopener noreferrer'>CheapShark</a>. Če je ni mogoče najti, ni prikazana.",
@@ -443,7 +442,6 @@
     "nav_extras": "Brezplačni DLC-ji",
     "extras_all": "Pokaži vse ({count})",
     "extras_fewer": "Pokaži manj",
-    "claim": "Prevzemi",
     "about_labels": "Oznake, ocene ter podatki o generativni UI in vsebini za odrasle so s Steama in strani iger v trgovinah. Igra, ki je nobena trgovina ne opiše, nima oznake in ob skrivanju ostane na seznamu.",
     "tag_action": "Akcija",
     "tag_adventure": "Pustolovščina",
@@ -488,6 +486,18 @@
     "tag_multiplayer": "Večigralska",
     "tag_massivelyMultiplayer": "Množično večigralska",
     "tag_earlyAccess": "Zgodnji dostop",
-    "tag_vr": "VR"
+    "tag_vr": "VR",
+    "dlc_text": "DLC-ji, ki običajno stanejo, zdaj pa jih lahko brezplačno prevzamete in obdržite. Za igranje potrebujete igro, h kateri spadajo.",
+    "dlc_search": "Išči DLC-je",
+    "dlc_shown": "Prikazani DLC-ji: {count}",
+    "dlc_other_kinds": "Pokaži tudi vedno brezplačne DLC-je, bonus kode in ključe ({count})",
+    "dlc_empty": "Trenutno ni brezplačnih plačljivih DLC-jev.",
+    "dlc_filter_empty": "Noben DLC ne ustreza vaši izbiri.",
+    "dlc_needs": "Potrebujete {game}",
+    "always_free": "Vedno brezplačno",
+    "store_other": "Drugo",
+    "tag_search": "Išči oznake",
+    "remove_filter": "Odstrani {name}",
+    "tag_none": "Nobena oznaka ne ustreza."
   }
 }

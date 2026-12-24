@@ -190,7 +190,6 @@
     "device_console": "Console",
     "filter_empty": "Nessun gioco corrisponde alle tue scelte.",
     "ends_in": "Scade {time}",
-    "extras_title": "DLC e oggetti di gioco gratis",
     "past_title": "Terminati di recente",
     "ended": "Terminato: {date}",
     "about_prices": "Il prezzo normale arriva dallo store stesso o da <a href='https://www.cheapshark.com/' target='_blank' rel='noopener noreferrer'>CheapShark</a>. Se non è noto, non viene mostrato.",
@@ -211,7 +210,6 @@
     "nav_extras": "DLC gratis",
     "extras_all": "Mostra tutti ({count})",
     "extras_fewer": "Mostra meno",
-    "claim": "Ottieni",
     "about_labels": "Le etichette, le recensioni e le indicazioni su IA generativa e contenuti per adulti arrivano da Steam e dalle pagine dei giochi nei rispettivi store. Un gioco che nessuno store descrive non ha indicazioni e resta nell’elenco quando nascondi dei giochi.",
     "tag_action": "Azione",
     "tag_adventure": "Avventura",
@@ -256,6 +254,18 @@
     "tag_multiplayer": "Multigiocatore",
     "tag_massivelyMultiplayer": "Multigiocatore di massa",
     "tag_earlyAccess": "Accesso anticipato",
-    "tag_vr": "VR"
+    "tag_vr": "VR",
+    "dlc_text": "DLC che di solito costano e che ora puoi ottenere gratis e tenere. Per giocarci serve il gioco a cui appartengono.",
+    "dlc_search": "Cerca DLC",
+    "dlc_shown": "DLC mostrati: {count}",
+    "dlc_other_kinds": "Mostra anche DLC sempre gratuiti, codici bonus e chiavi ({count})",
+    "dlc_empty": "Al momento nessun DLC a pagamento è gratis.",
+    "dlc_filter_empty": "Nessun DLC corrisponde alle tue scelte.",
+    "dlc_needs": "Richiede {game}",
+    "always_free": "Sempre gratis",
+    "store_other": "Altro",
+    "tag_search": "Cerca etichette",
+    "remove_filter": "Rimuovi {name}",
+    "tag_none": "Nessuna etichetta corrisponde."
   }
 }

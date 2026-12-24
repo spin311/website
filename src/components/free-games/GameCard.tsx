@@ -12,6 +12,7 @@ import {
   isGiveaway,
   lastDayLabel,
   startLabel,
+  storeLabel,
 } from "./schedule";
 
 type GameCardProps = {
@@ -48,7 +49,14 @@ function GameCard({ game, state, timeZone, now }: GameCardProps) {
   const warnings = [
     ...(usesAi ? [text.uses_ai] : []),
     ...(isMature ? [text.mature] : []),
+    ...(game.kind === "always-free" ? [text.always_free] : []),
   ];
+  const store = storeLabel(game.store, text);
+  const facts = [
+    store,
+    game.platforms,
+    game.baseGame && text.dlc_needs.replace("{game}", game.baseGame),
+  ].filter(Boolean);
   const reviews =
     typeof positivePercent === "number"
       ? text.reviews_positive.replace("{percent}", String(positivePercent))
@@ -66,13 +74,11 @@ function GameCard({ game, state, timeZone, now }: GameCardProps) {
         />
       ) : (
         <div className="fg-image fg-image-empty" aria-hidden="true">
-          {game.store}
+          {store}
         </div>
       )}
       <div className="fg-body">
-        <p className="fg-store">
-          {game.platforms ? `${game.store} · ${game.platforms}` : game.store}
-        </p>
+        <p className="fg-store">{facts.join(" · ")}</p>
         <h3 className="fg-title">{game.title}</h3>
         <p className="fg-price">
           {isGiveaway(game) ? (

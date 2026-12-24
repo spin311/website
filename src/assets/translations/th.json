@@ -190,7 +190,6 @@
     "device_console": "คอนโซล",
     "filter_empty": "ไม่มีเกมที่ตรงกับตัวเลือกของคุณ",
     "ends_in": "หมดเขต{time}",
-    "extras_title": "DLC และไอเทมในเกมฟรี",
     "past_title": "เพิ่งหมดเขต",
     "ended": "หมดเขตเมื่อ {date}",
     "about_prices": "ราคาปกติมาจากร้านค้าเองหรือจาก <a href='https://www.cheapshark.com/' target='_blank' rel='noopener noreferrer'>CheapShark</a> หากไม่ทราบราคาจะไม่แสดง",
@@ -211,7 +210,6 @@
     "nav_extras": "DLC ฟรี",
     "extras_all": "แสดงทั้งหมด ({count})",
     "extras_fewer": "แสดงน้อยลง",
-    "claim": "รับ",
     "about_labels": "แท็ก คะแนนรีวิว และป้าย AI สร้างสรรค์กับเนื้อหาสำหรับผู้ใหญ่มาจาก Steam และหน้าร้านค้าของแต่ละเกม เกมที่ไม่มีร้านค้าใดให้ข้อมูลจะไม่มีป้ายและยังอยู่ในรายการเมื่อคุณซ่อนเกม",
     "tag_action": "แอ็คชัน",
     "tag_adventure": "ผจญภัย",
@@ -256,6 +254,18 @@
     "tag_multiplayer": "ผู้เล่นหลายคน",
     "tag_massivelyMultiplayer": "ผู้เล่นหลายคนจำนวนมาก",
     "tag_earlyAccess": "เล่นระหว่างการพัฒนา",
-    "tag_vr": "VR"
+    "tag_vr": "VR",
+    "dlc_text": "DLC ที่ปกติต้องซื้อ แต่ตอนนี้รับฟรีและเก็บไว้ได้ตลอด ต้องมีเกมหลักจึงจะเล่นได้",
+    "dlc_search": "ค้นหา DLC",
+    "dlc_shown": "DLC ที่แสดง: {count}",
+    "dlc_other_kinds": "แสดง DLC ที่ฟรีเสมอ โค้ดโบนัส และคีย์ด้วย ({count})",
+    "dlc_empty": "ตอนนี้ไม่มี DLC แบบเสียเงินที่แจกฟรี",
+    "dlc_filter_empty": "ไม่มี DLC ที่ตรงกับตัวเลือกของคุณ",
+    "dlc_needs": "ต้องมี {game}",
+    "always_free": "ฟรีเสมอ",
+    "store_other": "อื่นๆ",
+    "tag_search": "ค้นหาแท็ก",
+    "remove_filter": "ลบ {name}",
+    "tag_none": "ไม่มีแท็กที่ตรงกัน"
   }
 }
