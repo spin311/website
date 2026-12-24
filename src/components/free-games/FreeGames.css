@@ -404,18 +404,25 @@
 }
 
 .extension-page section a.fg-claim {
-    display: block;
-    padding: 0.5rem 0.8rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    min-height: 1.9rem;
+    padding: 0.2rem 0.8rem;
     border-radius: 4px;
     background: var(--active-color);
     color: white;
     font-size: 0.85rem;
     font-weight: 600;
+    line-height: 1.2;
     text-align: center;
     text-decoration: none;
 }
 
+/* Firefox makes the shared rows a little taller than needed, which would stretch the button. */
 .extension-page section .fg-body a.fg-claim {
+    align-self: end;
     margin-top: 0.25rem;
 }
 
