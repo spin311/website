@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   combineDetails,
+  fillFromPublished,
   pageDetails,
   parseSteamItems,
   publishedDetails,
@@ -89,7 +90,7 @@ describe("what Steam says about a game", () => {
   const read = (overrides: object) =>
     parseSteamItems({
       response: { store_items: [item(overrides)] },
-    }).get(10);
+    }).get(10)?.details;
 
   it("reads the tags, the disclosure, mature content and reviews", () => {
     expect(
@@ -140,6 +141,15 @@ describe("finding a game on Steam", () => {
     ).toBe(1334010);
   });
 
+  it("uses no app when CheapShark has two games with the title", () => {
+    const deals = [1, 2].map((id) => ({
+      title: "Escape",
+      steamAppID: String(id),
+    }));
+
+    expect(steamAppId({ title: "Escape" }, deals)).toBeNull();
+  });
+
   it("uses a search result only when one game has exactly that title", () => {
     const search = (...items: object[]) =>
       steamAppIdFromSearch("Bunnyhop", { items });
@@ -169,6 +179,19 @@ describe("putting the details together", () => {
       positivePercent: 90,
     });
     expect(combineDetails(undefined, undefined)).toBeUndefined();
+  });
+
+  it("keeps the published labels when a lookup failed", () => {
+    const published = { ...steam, tags: ["rpg" as const], usesAi: true };
+
+    expect(fillFromPublished(steam, published)).toEqual({
+      tags: ["rpg"],
+      usesAi: true,
+      isMature: false,
+      positivePercent: 90,
+    });
+    expect(fillFromPublished(undefined, published)).toEqual(published);
+    expect(fillFromPublished(steam, undefined)).toEqual(steam);
   });
 
   it("reads them back from the published list", () => {

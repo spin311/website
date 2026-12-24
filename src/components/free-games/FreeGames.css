@@ -346,7 +346,7 @@
     .fg-card {
         grid-row: auto;
         grid-template-rows: auto;
-        grid-template-columns: 6rem 1fr;
+        grid-template-columns: 5rem 1fr;
         align-items: start;
     }
 
@@ -355,6 +355,11 @@
         grid-template-rows: none;
         row-gap: 0.25rem;
         padding: 0.6rem 0.7rem;
+    }
+
+    .extension-page section .fg-body a.fg-claim {
+        padding-inline: 0.25rem;
+        font-size: 0.8rem;
     }
 
     .fg-offer {

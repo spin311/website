@@ -19,10 +19,10 @@ function dealsOf(game, deals) {
   );
 }
 
-/** The game's Steam app id, which CheapShark knows for most games on other stores too. */
+/** The game's Steam app id from its deals, or null when two games share the title. */
 export function steamAppId(game, deals) {
-  const id = dealsOf(game, deals).map((deal) => Number(deal.steamAppID)).find((value) => value > 0);
-  return id ?? null;
+  const ids = dealsOf(game, deals).map((deal) => Number(deal.steamAppID)).filter((id) => id > 0);
+  return new Set(ids).size === 1 ? ids[0] : null;
 }
 
 /**

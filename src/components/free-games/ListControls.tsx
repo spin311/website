@@ -44,9 +44,15 @@ type ListControlsProps = {
   games: FreeGame[];
   controls: Controls;
   onChange: (change: Partial<Controls>) => void;
+  searchRef: React.Ref<HTMLInputElement>;
 };
 
-function ListControls({ games, controls, onChange }: ListControlsProps) {
+function ListControls({
+  games,
+  controls,
+  onChange,
+  searchRef,
+}: ListControlsProps) {
   const { text } = useLanguage();
   const t = text.FREE_GAMES;
   const toggleHidden = (exclusion: Exclusion, isHidden: boolean) =>
@@ -59,6 +65,7 @@ function ListControls({ games, controls, onChange }: ListControlsProps) {
   return (
     <div className="fg-controls" role="search">
       <input
+        ref={searchRef}
         type="search"
         aria-label={t.search_label}
         placeholder={t.search_label}

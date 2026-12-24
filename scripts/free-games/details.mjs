@@ -110,7 +110,7 @@ export function steamItemsUrl(appIds) {
   return `https://api.steampowered.com/IStoreBrowseService/GetItems/v1/?input_json=${encodeURIComponent(JSON.stringify(input))}`;
 }
 
-/** @param {any} answer @returns {Map<number, GameDetails>} */
+/** @param {any} answer @returns {Map<number, { name: string, details: GameDetails }>} */
 export function parseSteamItems(answer) {
   const items = answer?.response?.store_items;
   if (!Array.isArray(items)) throw new Error("Steam's GetItems answered in an unexpected shape");
@@ -124,11 +124,14 @@ export function parseSteamItems(answer) {
         return [
           item.appid,
           {
-            tags: tagsFromSteam(Array.isArray(item.tagids) ? item.tagids : []),
-            // Older games may never have been asked, so no note isn't a "no"
-            usesAi: typeof notes === "string" && notes.trim() ? true : null,
-            isMature: (item.content_descriptorids ?? []).some((id) => MATURE_DESCRIPTORS.includes(id)),
-            positivePercent: hasScore ? reviews.percent_positive : null,
+            name: String(item.name ?? ""),
+            details: {
+              tags: tagsFromSteam(Array.isArray(item.tagids) ? item.tagids : []),
+              // Older games may never have been asked, so no note isn't a "no"
+              usesAi: typeof notes === "string" && notes.trim() ? true : null,
+              isMature: (item.content_descriptorids ?? []).some((id) => MATURE_DESCRIPTORS.includes(id)),
+              positivePercent: hasScore ? reviews.percent_positive : null,
+            },
           },
         ];
       }),
@@ -153,7 +156,23 @@ export function combineDetails(page, steam) {
 }
 
 /**
- * The details in the published list, for a build that can't reach Steam.
+ * For a build that couldn't read everything: what it did read, filled up from the published
+ * list. A label stays, or a failed lookup would show the game to people who hide those.
+ * @param {GameDetails | undefined} read @param {GameDetails | undefined} published
+ * @returns {GameDetails | undefined}
+ */
+export function fillFromPublished(read, published) {
+  if (!read || !published) return read ?? published;
+  return {
+    tags: read.tags.length ? read.tags : published.tags,
+    usesAi: eitherSays(read.usesAi, published.usesAi),
+    isMature: eitherSays(read.isMature, published.isMature),
+    positivePercent: read.positivePercent ?? published.positivePercent,
+  };
+}
+
+/**
+ * The details in the published list.
  * @param {any} game An entry of /free-games.json.
  * @returns {GameDetails | undefined}
  */

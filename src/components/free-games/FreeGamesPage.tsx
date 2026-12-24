@@ -1,6 +1,6 @@
 import "../extensions/shared/ExtensionPage.css";
 import "./FreeGames.css";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Helmet } from "react-helmet";
 import {
   faAddressBook,
@@ -87,6 +87,7 @@ function FreeGamesPage() {
   const data = FREE_GAMES_DATA;
   const { now, timeZone } = useClock(data?.updatedAt);
   const [chosen, changeControls] = useControls();
+  const searchInput = useRef<HTMLInputElement>(null);
   const [showsAllExtras, setShowsAllExtras] = useState(false);
 
   const all = splitIntoSections(data?.games ?? [], now);
@@ -104,6 +105,12 @@ function FreeGamesPage() {
   const free = applyControls(all.free, controls);
   const upcoming = applyControls(all.upcoming, controls);
   const giveaways = applyControls(all.giveaways, controls);
+  const shownCount = free.length + upcoming.length + giveaways.length;
+  const clearFilters = () => {
+    changeControls({ ...DEFAULT_CONTROLS, sort: controls.sort });
+    // The button that had the focus goes away
+    searchInput.current?.focus();
+  };
   const extras = (data?.extras ?? []).filter(({ title }) =>
     matchesQuery(title, controls.query),
   );
@@ -231,23 +238,22 @@ function FreeGamesPage() {
                 games={available}
                 controls={controls}
                 onChange={changeControls}
+                searchRef={searchInput}
               />
             )}
             <p className="fg-hidden" role="status">
-              {t.games_shown.replace("{count}", String(free.length))}
+              {t.games_shown.replace("{count}", String(shownCount))}
             </p>
             {free.length > 0 && cards(free, "now")}
             {!data && <p>{t.load_error}</p>}
             {data && all.free.length === 0 && <p>{t.empty}</p>}
             {all.free.length > 0 && free.length === 0 && (
               <div className="fg-empty">
-                <p>{t.filter_empty}</p>
+                {shownCount === 0 && <p>{t.filter_empty}</p>}
                 <button
                   type="button"
                   className="fg-secondary"
-                  onClick={() =>
-                    changeControls({ ...DEFAULT_CONTROLS, sort: controls.sort })
-                  }
+                  onClick={clearFilters}
                 >
                   {t.clear_filters}
                 </button>
