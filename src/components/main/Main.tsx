@@ -81,7 +81,7 @@ function Main({ classes = "" }: MainProps) {
         stars: 0,
         forks: 0,
         users: SEARCH_AUTOMATIC_REWARDS.fallbackUsers,
-        rating: 4.5,
+        rating: 4.7,
         created_at: null,
       },
       {
@@ -99,7 +99,7 @@ function Main({ classes = "" }: MainProps) {
         stars: 0,
         forks: 0,
         users: PROLIFIC_STUDIES_NOTIFIER.fallbackUsers,
-        rating: 3.6,
+        rating: 4.1,
         created_at: null,
       },
       {
