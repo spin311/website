@@ -40,15 +40,8 @@ export function isGiveaway(game: Pick<FreeGame, "isStoreLink">): boolean {
   return !game.isStoreLink;
 }
 
-// These stores' own free offers always end, even when the feed doesn't say when.
-const LIMITED_STORES = ["Epic Games", "Steam", "GOG"];
-
-const isOpenEnded = (game: FreeGame) =>
-  !game.endsAt && !LIMITED_STORES.includes(game.store);
-
 export type PageSections = {
   free: FreeGame[];
-  openEnded: FreeGame[];
   upcoming: FreeGame[];
   giveaways: FreeGame[];
 };
@@ -58,10 +51,8 @@ export function splitIntoSections(
   now: number,
 ): PageSections {
   const current = games.filter((game) => gameState(game, now) === "now");
-  const onStore = current.filter((game) => !isGiveaway(game));
   return {
-    free: onStore.filter((game) => !isOpenEnded(game)),
-    openEnded: onStore.filter(isOpenEnded),
+    free: current.filter((game) => !isGiveaway(game)),
     upcoming: games.filter((game) => gameState(game, now) === "next"),
     giveaways: current.filter(isGiveaway),
   };

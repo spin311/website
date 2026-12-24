@@ -16,6 +16,16 @@
  * @property {string | null} endsAt ISO time the offer ends.
  * @property {boolean} isEndDateOnly The source gives the last day, not a time.
  * @property {string | null} addedAt ISO time the offer was first listed.
+ * @property {GameDetails} [details] What the stores say about the game itself.
+ */
+
+/**
+ * Null means no store said, which isn't the same as no.
+ * @typedef {Object} GameDetails
+ * @property {import("./tags.mjs").Tag[]} tags Strongest first.
+ * @property {boolean | null} usesAi The developer disclosed generative AI.
+ * @property {boolean | null} isMature Steam's mature content, or itch.io's content warning.
+ * @property {number | null} positivePercent Share of positive Steam reviews.
  */
 
 /**
@@ -24,7 +34,7 @@
  */
 
 /**
- * @typedef {Pick<FreeGame, "title" | "store" | "url" | "endsAt">} ExtraItem
+ * @typedef {Pick<FreeGame, "id" | "title" | "store" | "url" | "endsAt" | "image">} ExtraItem
  */
 
 /**
@@ -51,7 +61,7 @@ export function httpsUrl(value) {
   }
 }
 
-/** Lowercase letters and digits only: "My Time at Sandrock" and "my-time-at-sandrock" match. */
+/** Lowercase letters and digits only: "My Time at Sandrock" and "my-time-at-sandrock" match. @param {string} title @returns {string} */
 export function titleKey(title) {
   return title.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "");
 }

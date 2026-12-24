@@ -1,19 +1,16 @@
 import { describe, expect, it } from "vitest";
 
-import type { FreeGame } from "../../scripts/free-games/model.mjs";
+import type { FreeGame, GameDetails } from "../../scripts/free-games/model.mjs";
 import {
   applyControls,
+  type Controls,
   controlsFromSearch,
   DEFAULT_CONTROLS,
   devicesIn,
   devicesOf,
   searchWithControls,
+  tagsIn,
 } from "../components/free-games/controls";
-import {
-  gameKey,
-  parseOwned,
-  toggleOwned,
-} from "../components/free-games/ownedGames";
 
 function game(overrides: Partial<FreeGame>): FreeGame {
   return {
@@ -66,14 +63,14 @@ describe("sorting and filtering the free games", () => {
     expect(by("price")).toEqual(["dear", "cheap", "mobile"]);
   });
 
-  it("filters by store and device together", () => {
-    const shown = applyControls(games, {
-      ...DEFAULT_CONTROLS,
-      store: "Steam",
-      device: "pc",
-    });
+  it("shows any of the chosen stores, on any of the chosen devices", () => {
+    const shown = (change: Partial<Controls>) =>
+      ids(applyControls(games, { ...DEFAULT_CONTROLS, ...change }));
 
-    expect(ids(shown)).toEqual(["dear"]);
+    expect(shown({ stores: ["Steam"] })).toEqual(["mobile", "dear"]);
+    expect(shown({ stores: ["Steam", "itch.io"] })).toEqual(ids(games));
+    expect(shown({ stores: ["Steam"], devices: ["pc"] })).toEqual(["dear"]);
+    expect(shown({ devices: ["pc", "mobile"] })).toEqual(ids(games));
   });
 
   it("reads the device from the platforms, a PC when there are none", () => {
@@ -88,17 +85,62 @@ describe("sorting and filtering the free games", () => {
   });
 });
 
+describe("searching, tags and hidden games", () => {
+  const withDetails = (id: string, details: Partial<GameDetails>) =>
+    game({
+      id,
+      details: {
+        tags: [],
+        usesAi: null,
+        isMature: null,
+        positivePercent: null,
+        ...details,
+      },
+    });
+  const usesAi = withDetails("ai", { usesAi: true, tags: ["horror"] });
+  const mature = withDetails("mature", {
+    isMature: true,
+    tags: ["horror", "rpg"],
+  });
+  const unknown = game({ id: "unknown", title: "My Time at Sandrock" });
+  const games = [usesAi, mature, unknown];
+  const shown = (change: Partial<Controls>) =>
+    ids(applyControls(games, { ...DEFAULT_CONTROLS, ...change }));
+
+  it("finds a title whatever its case, spaces and punctuation", () => {
+    expect(shown({ query: "TIME-at sand" })).toEqual(["unknown"]);
+    expect(shown({ query: "  " })).toEqual(ids(games));
+  });
+
+  it("hides only what a store labelled", () => {
+    expect(shown({ hidden: ["ai"] })).toEqual(["mature", "unknown"]);
+    expect(shown({ hidden: ["ai", "mature"] })).toEqual(["unknown"]);
+  });
+
+  it("filters by tags and lists the tags, most common first", () => {
+    expect(shown({ tags: ["rpg"] })).toEqual(["mature"]);
+    expect(shown({ tags: ["rpg", "horror"] })).toEqual(["ai", "mature"]);
+    expect(tagsIn(games)).toEqual([
+      { tag: "horror", count: 2 },
+      { tag: "rpg", count: 1 },
+    ]);
+  });
+});
+
 describe("the choices in the page's address", () => {
   it("survive a round trip and leave other parameters alone", () => {
-    const controls = {
-      store: "Epic Games",
-      device: "mobile",
+    const controls: Controls = {
+      query: "dark meadow",
+      stores: ["Epic Games", "itch.io"],
+      devices: ["pc", "mobile"],
+      tags: ["rpg", "horror"],
+      hidden: ["ai", "mature"],
       sort: "price",
-    } as const;
+    };
     const search = searchWithControls("?utm_source=x", controls);
 
     expect(search).toBe(
-      "?utm_source=x&store=Epic+Games&device=mobile&sort=price",
+      "?utm_source=x&q=dark+meadow&tag=rpg%2Chorror&hide=ai%2Cmature&store=Epic+Games%2Citch.io&device=pc%2Cmobile&sort=price",
     );
     expect(controlsFromSearch(search)).toEqual(controls);
   });
@@ -110,31 +152,8 @@ describe("the choices in the page's address", () => {
   });
 
   it("fall back to the defaults when unknown", () => {
-    expect(controlsFromSearch("?sort=toString&device=fridge")).toEqual(
-      DEFAULT_CONTROLS,
-    );
-  });
-});
-
-describe("the games a visitor has", () => {
-  it("are known by store and title, which outlive a change of id", () => {
-    const first = game({ id: "gp-1", title: "Fortune Seller" });
-    const later = game({ id: "epic-fortune-seller", title: "Fortune  seller" });
-
-    expect(gameKey(first)).toBe(gameKey(later));
-  });
-
-  it("can be marked and unmarked", () => {
-    const marked = toggleOwned([], "a");
-
-    expect(marked).toEqual(["a"]);
-    expect(toggleOwned(marked, "a")).toEqual([]);
-  });
-
-  it("ignore broken storage", () => {
-    expect(parseOwned("{oops")).toEqual([]);
-    expect(parseOwned('{"a":1}')).toEqual([]);
-    expect(parseOwned('["a",1]')).toEqual(["a"]);
-    expect(parseOwned(null)).toEqual([]);
+    expect(
+      controlsFromSearch("?sort=toString&device=fridge&tag=x&hide=all"),
+    ).toEqual(DEFAULT_CONTROLS);
   });
 });

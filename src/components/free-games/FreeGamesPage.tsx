@@ -5,13 +5,13 @@ import { Helmet } from "react-helmet";
 import {
   faAddressBook,
   faArrowLeft,
-  faCalendar,
   faCircleInfo,
   faGamepad,
   faGift,
   faHourglassHalf,
   faHouse,
-  faWandMagicSparkles,
+  faPlus,
+  faPuzzlePiece,
 } from "@fortawesome/free-solid-svg-icons";
 import { faChrome } from "@fortawesome/free-brands-svg-icons/faChrome";
 import { faFirefoxBrowser } from "@fortawesome/free-brands-svg-icons/faFirefoxBrowser";
@@ -29,15 +29,21 @@ import Footer from "../footer/Footer";
 import Header from "../header/Header";
 import SidebarMenu from "../sidebar-menu/SidebarMenu";
 import type { FreeGame } from "../../../scripts/free-games/model.mjs";
-import { applyControls, devicesIn } from "./controls";
+import {
+  applyControls,
+  DEFAULT_CONTROLS,
+  devicesIn,
+  matchesQuery,
+  tagsIn,
+} from "./controls";
 import { FREE_GAMES_DATA } from "./freeGamesData";
 import GameCard from "./GameCard";
 import ListControls from "./ListControls";
 import OfferList from "./OfferList";
-import { useOwnedGames } from "./ownedGames";
 import {
   formatDay,
   formatMoment,
+  type GameState,
   isStale,
   splitIntoSections,
   storeFilters,
@@ -51,6 +57,8 @@ const UTM = "utm_source=website&utm_medium=free-games";
 // Written next to the page by scripts/free-games/fetch.mjs
 const RSS_URL = "https://svitspindler.com/free-games.xml";
 const CLOCK_TICK_MS = 60_000;
+// The rest of the DLC opens with a button: there can be 80
+const FIRST_EXTRAS = 8;
 const withUtm = (url: string) => `${url.split("?")[0]}?${UTM}`;
 
 type Clock = { now: number; timeZone?: string };
@@ -79,55 +87,47 @@ function FreeGamesPage() {
   const data = FREE_GAMES_DATA;
   const { now, timeZone } = useClock(data?.updatedAt);
   const [chosen, changeControls] = useControls();
-  const { isOwned, toggle } = useOwnedGames();
-  const [showsOwned, setShowsOwned] = useState(false);
-  const listHeading = useRef<HTMLHeadingElement>(null);
-  const openEndedHeading = useRef<HTMLHeadingElement>(null);
+  const searchInput = useRef<HTMLInputElement>(null);
+  const [showsAllExtras, setShowsAllExtras] = useState(false);
 
-  const { free, openEnded, upcoming, giveaways } = splitIntoSections(
-    data?.games ?? [],
-    now,
-  );
-  const allFree = [...free, ...openEnded];
-  const ownedCount = allFree.filter(isOwned).length;
-  const listed = allFree.filter((game) => showsOwned || !isOwned(game));
-  // A choice from an old link can name a store or device with no games today
+  const all = splitIntoSections(data?.games ?? [], now);
+  const available = [...all.free, ...all.upcoming, ...all.giveaways];
+  // A choice from an old link can name a store, device or tag with no games today
   const controls = {
     ...chosen,
-    store: storeFilters(listed).some(({ store }) => store === chosen.store)
-      ? chosen.store
-      : null,
-    device:
-      devicesIn(listed).find((device) => device === chosen.device) ?? null,
+    stores: storeFilters(available)
+      .map(({ store }) => store)
+      .filter((store) => chosen.stores.includes(store)),
+    devices: devicesIn(available).filter((device) =>
+      chosen.devices.includes(device),
+    ),
+    tags: tagsIn(available)
+      .map(({ tag }) => tag)
+      .filter((tag) => chosen.tags.includes(tag)),
   };
-  const shown = applyControls(listed, controls);
-  const shownFree = shown.filter((game) => free.includes(game));
-  const shownOpenEnded = shown.filter((game) => openEnded.includes(game));
+  const free = applyControls(all.free, controls);
+  const upcoming = applyControls(all.upcoming, controls);
+  const giveaways = applyControls(all.giveaways, controls);
+  const shownCount = free.length + upcoming.length + giveaways.length;
+  const clearFilters = () => {
+    changeControls({ ...DEFAULT_CONTROLS, sort: controls.sort });
+    // The button that had the focus goes away
+    searchInput.current?.focus();
+  };
+  const extras = (data?.extras ?? []).filter(({ title }) =>
+    matchesQuery(title, controls.query),
+  );
+  const shownExtras = showsAllExtras ? extras : extras.slice(0, FIRST_EXTRAS);
 
-  const toggleOwned = (game: FreeGame) => {
-    toggle(game);
-    if (showsOwned) {
-      return;
-    }
-    // The card leaves the list, so the focus moves from its button to the list's heading
-    const isLastOpenEnded =
-      shownOpenEnded.length === 1 && shownOpenEnded.includes(game);
-    const heading =
-      openEnded.includes(game) && !isLastOpenEnded
-        ? openEndedHeading
-        : listHeading;
-    heading.current?.focus({ preventScroll: true });
-  };
-  const freeCards = (games: FreeGame[]) => (
+  const cards = (games: FreeGame[], state: GameState) => (
     <ul className="fg-grid">
       {games.map((game) => (
         <GameCard
           key={game.id}
           game={game}
-          state="now"
+          state={state}
           timeZone={timeZone}
-          now={timeZone ? undefined : now}
-          owned={{ isOwned: isOwned(game), onToggle: () => toggleOwned(game) }}
+          now={timeZone || state !== "now" ? undefined : now}
         />
       ))}
     </ul>
@@ -143,16 +143,16 @@ function FreeGamesPage() {
     },
     { id: "home", icon: faHouse, text: text.GENERAL.home },
     { id: "games", icon: faGamepad, text: t.nav_free },
-    ...(shownOpenEnded.length > 0
-      ? [{ id: "no-end-date", icon: faCalendar, text: t.nav_open_ended }]
-      : []),
     ...(upcoming.length > 0
       ? [{ id: "next", icon: faHourglassHalf, text: t.nav_next }]
       : []),
     ...(giveaways.length > 0
       ? [{ id: "giveaways", icon: faGift, text: t.nav_giveaways }]
       : []),
-    { id: "claimer", icon: faWandMagicSparkles, text: t.nav_claimer },
+    ...(extras.length > 0
+      ? [{ id: "extras", icon: faPlus, text: t.nav_extras }]
+      : []),
+    { id: "claimer", icon: faPuzzlePiece, text: t.nav_claimer },
     { id: "about-list", icon: faCircleInfo, text: t.nav_about },
     { id: "contact", icon: faAddressBook, text: text.CONTACT.contact },
   ];
@@ -160,7 +160,7 @@ function FreeGamesPage() {
     {
       href: FREE_GAME_CLAIMER.page,
       text: FREE_GAME_CLAIMER.name,
-      icon: faWandMagicSparkles,
+      icon: faGamepad,
       link: true,
       internal: true,
     },
@@ -191,7 +191,9 @@ function FreeGamesPage() {
           href={RSS_URL}
         />
       </Helmet>
-      {allFree.length > 0 && <JsonLd data={freeGamesList(t.title, allFree)} />}
+      {all.free.length > 0 && (
+        <JsonLd data={freeGamesList(t.title, all.free)} />
+      )}
       <div className="App">
         <SidebarMenu classes="SidebarMenu" sections={sections} />
         <main className="Content extension-page free-games-page">
@@ -208,9 +210,7 @@ function FreeGamesPage() {
 
           <section id="games">
             <p className="ext-lead">{t.lead}</p>
-            <h2 ref={listHeading} tabIndex={-1}>
-              {t.nav_free}
-            </h2>
+            <h2>{t.nav_free}</h2>
             {data && (
               <p className="fg-updated">
                 {t.updated.replace(
@@ -235,55 +235,38 @@ function FreeGamesPage() {
                 )}
               </p>
             )}
-            {allFree.length > 0 && (
+            {available.length > 0 && (
               <ListControls
-                games={listed}
+                games={available}
                 controls={controls}
                 onChange={changeControls}
+                searchRef={searchInput}
               />
             )}
-            {ownedCount > 0 && (
-              <label className="fg-show-owned">
-                <input
-                  type="checkbox"
-                  checked={showsOwned}
-                  onChange={(event) => setShowsOwned(event.target.checked)}
-                />
-                {t.show_owned.replace("{count}", String(ownedCount))}
-              </label>
-            )}
-            {shownFree.length > 0 && freeCards(shownFree)}
-            {shown.length === 0 && (
-              <p>
-                {!data && t.load_error}
-                {data && (allFree.length > 0 ? t.filter_empty : t.empty)}
-              </p>
+            <p className="fg-hidden" role="status">
+              {t.games_shown.replace("{count}", String(shownCount))}
+            </p>
+            {free.length > 0 && cards(free, "now")}
+            {!data && <p>{t.load_error}</p>}
+            {data && all.free.length === 0 && <p>{t.empty}</p>}
+            {all.free.length > 0 && free.length === 0 && (
+              <div className="fg-empty">
+                {shownCount === 0 && <p>{t.filter_empty}</p>}
+                <button
+                  type="button"
+                  className="fg-secondary"
+                  onClick={clearFilters}
+                >
+                  {t.clear_filters}
+                </button>
+              </div>
             )}
           </section>
-
-          {shownOpenEnded.length > 0 && (
-            <section id="no-end-date">
-              <h2 ref={openEndedHeading} tabIndex={-1}>
-                {t.nav_open_ended}
-              </h2>
-              <p>{t.open_ended_text}</p>
-              {freeCards(shownOpenEnded)}
-            </section>
-          )}
 
           {upcoming.length > 0 && (
             <section id="next">
               <h2>{t.nav_next}</h2>
-              <ul className="fg-grid">
-                {upcoming.map((game) => (
-                  <GameCard
-                    key={game.id}
-                    game={game}
-                    state="next"
-                    timeZone={timeZone}
-                  />
-                ))}
-              </ul>
+              {cards(upcoming, "next")}
             </section>
           )}
 
@@ -291,35 +274,34 @@ function FreeGamesPage() {
             <section id="giveaways">
               <h2>{t.nav_giveaways}</h2>
               <p>{t.giveaways_text}</p>
-              <ul className="fg-grid">
-                {giveaways.map((game) => (
-                  <GameCard
-                    key={game.id}
-                    game={game}
-                    state="now"
-                    timeZone={timeZone}
-                  />
-                ))}
-              </ul>
+              {cards(giveaways, "now")}
             </section>
           )}
 
-          {data && data.extras.length > 0 && (
+          {extras.length > 0 && (
             <section id="extras">
-              <details>
-                <summary>
-                  {t.extras_title.replace(
-                    "{count}",
-                    String(data.extras.length),
-                  )}
-                </summary>
-                <OfferList
-                  offers={data.extras}
-                  endText={(endsAt) =>
-                    t.until.replace("{date}", formatDay(endsAt, language))
-                  }
-                />
-              </details>
+              <h2>{t.extras_title}</h2>
+              <OfferList
+                offers={shownExtras}
+                action={t.claim}
+                endText={(endsAt) =>
+                  endsAt
+                    ? t.until.replace("{date}", formatDay(endsAt, language))
+                    : t.no_end_date
+                }
+              />
+              {extras.length > FIRST_EXTRAS && (
+                <button
+                  type="button"
+                  className="fg-secondary"
+                  aria-expanded={showsAllExtras}
+                  onClick={() => setShowsAllExtras(!showsAllExtras)}
+                >
+                  {showsAllExtras
+                    ? t.extras_fewer
+                    : t.extras_all.replace("{count}", String(extras.length))}
+                </button>
+              )}
             </section>
           )}
 
@@ -329,7 +311,9 @@ function FreeGamesPage() {
               <OfferList
                 offers={data.past}
                 endText={(endsAt) =>
-                  t.ended.replace("{date}", formatDay(endsAt, language))
+                  endsAt
+                    ? t.ended.replace("{date}", formatDay(endsAt, language))
+                    : ""
                 }
               />
             </section>
@@ -367,6 +351,7 @@ function FreeGamesPage() {
             <p>{t.about2}</p>
             <p>{t.about3}</p>
             <p>{formatHtml(t.about_prices)}</p>
+            <p>{t.about_labels}</p>
             <p>{formatHtml(t.about_feeds)}</p>
           </section>
 

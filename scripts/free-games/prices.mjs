@@ -11,6 +11,20 @@ export function dealsUrl(title) {
   return `https://www.cheapshark.com/api/1.0/deals?${query}`;
 }
 
+/** @param {{ title: string }} game @param {unknown} deals */
+function dealsOf(game, deals) {
+  if (!Array.isArray(deals)) return [];
+  return deals.filter(
+    (deal) => typeof deal?.title === "string" && titleKey(deal.title) === titleKey(game.title),
+  );
+}
+
+/** The game's Steam app id from its deals, or null when two games share the title. */
+export function steamAppId(game, deals) {
+  const ids = dealsOf(game, deals).map((deal) => Number(deal.steamAppID)).filter((id) => id > 0);
+  return new Set(ids).size === 1 ? ids[0] : null;
+}
+
 /**
  * The game's normal price in its own store, else on Steam, else null.
  * @param {{ title: string, store: string }} game
@@ -18,14 +32,8 @@ export function dealsUrl(title) {
  * @returns {string | null}
  */
 export function normalPrice(game, deals) {
-  if (!Array.isArray(deals)) return null;
   const priceIn = (storeId) => {
-    const deal = deals.find(
-      (candidate) =>
-        candidate?.storeID === storeId &&
-        typeof candidate.title === "string" &&
-        titleKey(candidate.title) === titleKey(game.title),
-    );
+    const deal = dealsOf(game, deals).find((candidate) => candidate.storeID === storeId);
     return Number.parseFloat(deal?.normalPrice) > 0 ? priceOrNull(`$${deal.normalPrice}`) : null;
   };
   return priceIn(STORE_IDS[game.store]) ?? priceIn(STEAM_ID);

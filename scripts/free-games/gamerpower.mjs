@@ -24,7 +24,7 @@ const PC_PLATFORMS =
   /^(pc|steam|epic games store|gog|itch\.?io|drm-free|ubisoft|battle\.net|origin|ea app|indiegala)$/i;
 
 // "Dwarven Realms (Steam) Key Giveaway" -> label "Steam"
-const TITLE_LABEL = /\s*\(([^()]*)\)\s*(?:key\s+)?giveaway\s*$/i;
+const TITLE_LABEL = /\s*\(([^()]*)\)\s*(?:(?:dlc|key|bonus)\s+)*giveaway\s*$/i;
 
 /** @param {string} raw */
 function cleanTitle(raw) {

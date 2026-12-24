@@ -25,10 +25,6 @@
     font-weight: 400;
 }
 
-.free-games-page h2:focus {
-    outline: none;
-}
-
 .fg-updated {
     margin-top: -0.5rem;
     color: var(--text-secondary-color);
@@ -43,67 +39,148 @@
     font-size: 0.9rem;
 }
 
-.fg-filters {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-}
-
 .fg-controls {
     display: grid;
-    gap: 0.75rem;
+    gap: 0.5rem;
     margin: 1rem 0 1.25rem;
 }
 
-.fg-selects {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem 1.25rem;
+.fg-search,
+.fg-menus {
+    display: grid;
+    gap: 0.5rem;
 }
 
-.fg-selects label,
-.fg-show-owned {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
+.fg-search {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* The open list is as wide as this row, whichever button opened it. */
+.fg-menus {
+    position: relative;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.fg-search input,
+.fg-search select,
+.fg-menu > button {
+    box-sizing: border-box;
+    width: 100%;
+    height: 2.1rem;
+    padding: 0 0.6rem;
+    border: 1px solid var(--ext-divider);
+    border-radius: 4px;
+    background: var(--background-card-color);
+    color: inherit;
+    font: inherit;
     font-size: 0.85rem;
 }
 
-.fg-show-owned {
-    margin-bottom: 1rem;
+.fg-search input::placeholder {
+    color: var(--text-secondary-color);
+    opacity: 1;
 }
 
-.fg-selects select {
-    min-height: 2.25rem;
-    padding: 0.35rem 0.5rem;
-    border: 1px solid var(--ext-divider);
-    border-radius: 4px;
-    background: var(--background-card-color);
-    color: inherit;
-    font: inherit;
+.fg-menu > button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.4rem;
+    cursor: pointer;
 }
 
-.fg-filters button {
-    min-height: 2.25rem;
-    padding: 0.35rem 0.85rem;
+.fg-menu > button span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.fg-menu > button svg {
+    flex: none;
+    font-size: 0.7rem;
+}
+
+.fg-menu > .fg-menu-active {
+    border-color: var(--active-color);
+    font-weight: 600;
+}
+
+.fg-menu-panel {
+    position: absolute;
+    z-index: 2;
+    top: calc(100% + 0.3rem);
+    right: 0;
+    left: 0;
+    overflow-y: auto;
+    max-height: 19rem;
+    padding: 0.6rem 0.75rem;
     border: 1px solid var(--ext-divider);
-    border-radius: 4px;
+    border-radius: 6px;
     background: var(--background-card-color);
+    box-shadow: 0 6px 20px rgb(0 0 0 / 25%);
+}
+
+.fg-menu-panel button {
+    min-height: 1.75rem;
+    padding: 0;
+    border: 0;
+    background: none;
     color: inherit;
     font: inherit;
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.fg-menu-panel ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
+    column-gap: 1.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.fg-menu-panel label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 1.9rem;
+    font-size: 0.85rem;
+    line-height: 1.2;
+    cursor: pointer;
+}
+
+.fg-menu-panel input {
+    flex: none;
+}
+
+.fg-count {
+    margin-left: auto;
+    color: var(--text-secondary-color);
+    font-size: 0.8rem;
+}
+
+.fg-exclusions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.5rem;
+}
+
+.fg-exclusions label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 1.75rem;
     font-size: 0.85rem;
     cursor: pointer;
 }
 
-.fg-filters button[aria-pressed="true"] {
-    border-color: var(--active-color);
-    background: var(--active-color);
-    color: white;
-}
-
-.fg-filters button:focus-visible,
-.fg-selects select:focus-visible,
-.fg-own:focus-visible,
+.fg-controls input:focus-visible,
+.fg-controls select:focus-visible,
+.fg-controls button:focus-visible,
+.fg-secondary:focus-visible,
 .fg-claim:focus-visible {
     outline: 2px solid var(--active-color);
     outline-offset: 2px;
@@ -118,9 +195,13 @@
     list-style: none;
 }
 
+/* Picture, store, title, price, date, tags and button: each card shares these rows with the
+   cards beside it, so every part sits at the same height whatever the others contain. */
 .fg-card {
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    grid-row: span 7;
+    grid-template-rows: subgrid;
+    row-gap: 0;
     overflow: hidden;
     border: 1px solid var(--ext-divider);
     border-radius: 6px;
@@ -144,10 +225,10 @@
 }
 
 .fg-body {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    gap: 0.35rem;
+    display: grid;
+    grid-row: span 6;
+    grid-template-rows: subgrid;
+    row-gap: 0.4rem;
     padding: 0.75rem 0.9rem 0.9rem;
 }
 
@@ -168,43 +249,20 @@
 }
 
 .fg-price {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
     font-size: 0.9rem;
 }
 
-.fg-price s {
+.fg-price s,
+.fg-reviews {
     color: var(--text-secondary-color);
 }
 
-.extension-page section a.fg-claim {
-    display: inline-block;
-    padding: 0.5rem 0.8rem;
-    border-radius: 4px;
-    background: var(--active-color);
-    color: white;
-    font-size: 0.85rem;
-    font-weight: 600;
-    text-decoration: none;
-}
-
-.fg-buttons {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.35rem 0.75rem;
-    margin-top: auto;
-}
-
-.fg-own {
-    min-height: 2rem;
-    padding: 0.25rem 0;
-    border: 0;
-    background: none;
-    color: var(--text-secondary-color);
-    font: inherit;
+.fg-reviews {
+    flex: none;
     font-size: 0.8rem;
-    text-decoration: underline;
-    text-underline-offset: 2px;
-    cursor: pointer;
 }
 
 .fg-last-day {
@@ -212,18 +270,102 @@
     font-weight: 600;
 }
 
-#extras summary {
-    font-size: 1.15rem;
+.fg-tags {
+    display: flex;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    gap: 0.3rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.72rem;
+}
+
+.fg-tags li {
+    padding: 0.1rem 0.45rem;
+    border: 1px solid var(--ext-divider);
+    border-radius: 4px;
+}
+
+.fg-tags .fg-label {
+    border-color: currentcolor;
+    font-weight: 600;
+}
+
+.extension-page section a.fg-claim {
+    display: block;
+    padding: 0.5rem 0.8rem;
+    border-radius: 4px;
+    background: var(--active-color);
+    color: white;
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-align: center;
+    text-decoration: none;
+}
+
+.extension-page section .fg-body a.fg-claim {
+    margin-top: 0.25rem;
+}
+
+.fg-secondary {
+    min-height: 2.5rem;
+    padding: 0.4rem 1rem;
+    border: 1px solid var(--active-color);
+    border-radius: 4px;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-size: 0.85rem;
     font-weight: 600;
     cursor: pointer;
 }
 
 .fg-offers {
     display: grid;
-    gap: 0.5rem;
-    margin: 1rem 0 0;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr));
+    gap: 0.6rem;
+    margin: 1rem 0;
     padding: 0;
     list-style: none;
+}
+
+.fg-offer {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    padding: 0.5rem;
+    border: 1px solid var(--ext-divider);
+    border-radius: 6px;
+    background: var(--background-card-color);
+}
+
+.fg-offer img {
+    flex: none;
+    width: 6.5rem;
+    height: auto;
+    aspect-ratio: 460 / 215;
+    border-radius: 4px;
+    object-fit: cover;
+}
+
+.fg-offer > div {
+    flex: 1;
+    min-width: 0;
+}
+
+.fg-offer p {
+    margin: 0;
+}
+
+.fg-offer .fg-offer-title {
+    font-size: 0.9rem;
+    font-weight: 600;
+    line-height: 1.3;
+}
+
+.fg-offer .fg-claim {
+    flex: none;
 }
 
 .fg-actions {
@@ -263,25 +405,13 @@
         font-size: 0.875rem;
     }
 
-    .fg-filters {
-        flex-wrap: nowrap;
-        overflow-x: auto;
-        padding: 3px;
+    .fg-menus {
+        grid-template-columns: repeat(3, auto);
     }
 
-    .fg-filters button {
-        flex: none;
-    }
-
-    .fg-selects {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    .fg-selects label {
-        flex-direction: column;
-        align-items: stretch;
-        gap: 0.2rem;
+    .fg-menu > button {
+        padding: 0 0.45rem;
+        font-size: 0.8rem;
     }
 
     .fg-grid {
@@ -290,18 +420,29 @@
     }
 
     .fg-card {
-        display: grid;
-        grid-template-columns: 6rem 1fr;
+        grid-row: auto;
+        grid-template-rows: auto;
+        grid-template-columns: 5rem 1fr;
         align-items: start;
     }
 
     .fg-body {
-        gap: 0.2rem;
+        grid-row: auto;
+        grid-template-rows: none;
+        row-gap: 0.25rem;
         padding: 0.6rem 0.7rem;
     }
 
-    .extension-page section .fg-buttons a.fg-claim {
-        padding-inline: 0.6rem;
+    .extension-page section .fg-body a.fg-claim {
+        padding-inline: 0.25rem;
         font-size: 0.8rem;
+    }
+
+    .fg-offer {
+        gap: 0.6rem;
+    }
+
+    .fg-offer img {
+        width: 4.5rem;
     }
 }

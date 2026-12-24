@@ -1,4 +1,6 @@
 // The list for programs: /free-games.json and /free-games.xml (RSS), written next to the page.
+import { TAGS } from "./tags.mjs";
+
 export const SITE_URL = "https://svitspindler.com";
 export const JSON_PATH = "/free-games.json";
 export const RSS_PATH = "/free-games.xml";
@@ -23,8 +25,12 @@ export function toPublicJson(data) {
       startsAt: game.startsAt,
       endsAt: game.endsAt,
       isEndDateOnly: game.isEndDateOnly,
+      tags: (game.details?.tags ?? []).map((key) => TAGS.find((tag) => tag.key === key)?.name),
+      usesGenerativeAi: game.details?.usesAi ?? null,
+      isMature: game.details?.isMature ?? null,
+      steamPositivePercent: game.details?.positivePercent ?? null,
     })),
-    extras: data.extras,
+    extras: data.extras.map(({ title, store, url, endsAt }) => ({ title, store, url, endsAt })),
     recentlyEnded: data.past,
   };
 }
