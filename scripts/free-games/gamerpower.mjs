@@ -1,8 +1,9 @@
 // GamerPower's giveaways API, for the stores we don't read ourselves (itch.io, IndieGala, STOVE,
 // key giveaways and more). Its terms ask for an active link to gamerpower.com, which the page has.
-import { httpsUrl, isoOrNull, priceOrNull, slugId } from "./model.mjs";
+import { httpsUrl, isoOrNull, slugId } from "./model.mjs";
 
 export const GAMERPOWER_URL = "https://www.gamerpower.com/api/giveaways?type=game";
+export const GAMERPOWER_EXTRAS_URL = "https://www.gamerpower.com/api/giveaways?type=loot";
 
 /** Checked in order against the title's label, then the platforms. */
 const STORES = [
@@ -54,6 +55,11 @@ function lastDay(value) {
   return day ? isoOrNull(`${day}T23:59:59Z`) : null;
 }
 
+/** "2026-12-23 11:04:56", without a zone, read as UTC. @param {unknown} value */
+function addedTime(value) {
+  return typeof value === "string" ? isoOrNull(`${value.replace(" ", "T")}Z`) : null;
+}
+
 /**
  * True when the link is on the store itself, not a giveaway site in between.
  * @param {string} store
@@ -85,11 +91,13 @@ function toCandidate(entry) {
     isStoreLink: false,
     url,
     imageUrl: httpsUrl(entry.image) ?? httpsUrl(entry.thumbnail),
-    worth: priceOrNull(entry.worth),
+    // Its prices are often wrong; prices.mjs and storePage.mjs find the real one.
+    worth: null,
     platforms: deviceNote(platforms),
     startsAt: null,
     endsAt: lastDay(entry.end_date),
     isEndDateOnly: true,
+    addedAt: addedTime(entry.published_date),
   };
 }
 

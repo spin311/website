@@ -2,9 +2,10 @@ import { titleKey } from "./model.mjs";
 
 /**
  * One list from all sources. A game two sources list for the same store keeps the first copy, so
- * pass the stores' own feeds before GamerPower; a later copy only fills in the normal price, which
- * Epic's feed gives as 0 for its free games. A game free on two stores stays once on each. Ended games are dropped; the rest end soonest first, and
- * games without an end date follow in source order.
+ * pass the stores' own feeds before GamerPower; a later copy only fills in what the first lacks:
+ * the normal price, the end and the date added. A game free on two stores stays once on each.
+ * Ended games are dropped; the rest end soonest first, and games without an end date follow in
+ * source order.
  * @param {import("./model.mjs").FreeGameCandidate[][]} sources
  * @param {number} now
  * @returns {import("./model.mjs").FreeGameCandidate[]}
@@ -18,8 +19,13 @@ export function mergeGames(sources, now) {
     const kept = byStoreAndTitle.get(key);
     if (!kept) {
       byStoreAndTitle.set(key, game);
-    } else if (!kept.worth && game.worth) {
-      byStoreAndTitle.set(key, { ...kept, worth: game.worth });
+    } else {
+      byStoreAndTitle.set(key, {
+        ...kept,
+        worth: kept.worth ?? game.worth,
+        addedAt: kept.addedAt ?? game.addedAt,
+        ...(kept.endsAt ? {} : { endsAt: game.endsAt, isEndDateOnly: game.isEndDateOnly }),
+      });
     }
   }
   const endTime = (game) => (game.endsAt ? Date.parse(game.endsAt) : Infinity);

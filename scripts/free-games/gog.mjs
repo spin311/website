@@ -67,6 +67,7 @@ export function parseGog(html, now) {
       startsAt: null,
       endsAt,
       isEndDateOnly: false,
+      addedAt: null,
     },
   ];
 }

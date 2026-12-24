@@ -32,3 +32,5 @@ dist-ssr
 # The /free-games data and pictures, read from the stores by scripts/free-games/fetch.mjs at build time
 /src/generated
 /public/assets/free-games
+/public/free-games.json
+/public/free-games.xml

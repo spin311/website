@@ -13,5 +13,7 @@ repository root, with any Playwright installation and its Chromium:
 (PLAYWRIGHT_CORE_PATH can be left out when playwright-core resolves from the repository.)
 Then shrink them if one is over ~150 KB, for example with pngquant or
 `python3 -c "from PIL import Image; im = Image.open(f).convert('RGB').quantize(256); im.save(f, optimize=True)"`.
+"free-games-base" is the heading of the /free-games share image; the build adds today's games
+(scripts/free-games/shareImage.mjs). Add a variant's name to the command to render only that one.
 Never put Microsoft's logo, its four-colour squares or its name in an image: see
 the Microsoft Rewards notes in the marketing plan.
