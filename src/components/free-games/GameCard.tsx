@@ -1,6 +1,7 @@
 import React from "react";
 
 import type { FreeGame } from "../../../scripts/free-games/model.mjs";
+import { useLanguage } from "../../context/LanguageContext";
 import {
   claimLabel,
   endLabel,
@@ -22,9 +23,14 @@ const IMAGE_WIDTH = 460;
 const IMAGE_HEIGHT = 215;
 
 function GameCard({ game, state, timeZone }: GameCardProps) {
+  const { text: allText, language } = useLanguage();
+  const text = allText.FREE_GAMES;
+  const labels = { text, language };
   const when =
-    state === "next" ? startLabel(game, timeZone) : endLabel(game, timeZone);
-  const label = claimLabel(game, state);
+    state === "next"
+      ? startLabel(game, labels, timeZone)
+      : endLabel(game, labels, timeZone);
+  const label = claimLabel(game, state, labels);
   return (
     <li className="fg-card">
       {game.image ? (
@@ -47,16 +53,18 @@ function GameCard({ game, state, timeZone }: GameCardProps) {
         </p>
         <h3 className="fg-title">{game.title}</h3>
         {isGiveaway(game) ? (
-          <p className="fg-price">Giveaway on {giveawaySite(game)}</p>
+          <p className="fg-price">
+            {text.price_giveaway.replace("{site}", giveawaySite(game))}
+          </p>
         ) : (
           <p className="fg-price">
             {game.worth && (
               <>
-                <span className="fg-hidden">Normally </span>
+                <span className="fg-hidden">{text.price_normally} </span>
                 <s>{game.worth}</s>{" "}
               </>
             )}
-            <strong>Free</strong>
+            <strong>{text.price_free}</strong>
           </p>
         )}
         {when && <p className="fg-when">{when}</p>}

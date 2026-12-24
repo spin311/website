@@ -2,13 +2,17 @@ import { useLocation, useNavigate } from "react-router-dom";
 import "./BackArrow.css";
 import React from "react";
 
+import { useLanguage } from "../../context/LanguageContext";
+import { localizedPath } from "../../helpers/localizedPaths";
+
 function BackArrow() {
   const navigate = useNavigate();
   const location = useLocation();
+  const { language } = useLanguage();
 
   const handleBackClick = () => {
     if (location.key === "default") {
-      void navigate("/");
+      void navigate(localizedPath("/", language));
     } else {
       void navigate(-1);
     }

@@ -51,7 +51,7 @@ describe("readSavedLanguage", () => {
 
   it("honours a legacy Slovenian value", () => {
     expect(read({ language: "sl" })).toBe(Language.SLOVENIAN);
-    expect(read({ languageChoice: "de", language: "sl" })).toBe(
+    expect(read({ languageChoice: "xx", language: "sl" })).toBe(
       Language.SLOVENIAN,
     );
   });
@@ -139,6 +139,12 @@ describe("canHydratePrerenderedHtml", () => {
     expect(canHydratePrerenderedHtml("/", "?lang=sl")).toBe(false);
     expect(canHydratePrerenderedHtml("/donate", "?lang=zh-CN")).toBe(false);
     expect(canHydratePrerenderedHtml("/uninstall", "?lang=es-419")).toBe(false);
+  });
+
+  it("hydrates a page in its URL's language, whatever the browser's", () => {
+    stubBrowser({ languageChoice: "sl" }, ["en-US"]);
+    expect(canHydratePrerenderedHtml("/pl/free-games", "")).toBe(true);
+    expect(canHydratePrerenderedHtml("/sl", "")).toBe(true);
   });
 
   it("does not hydrate for a Slovenian browser", () => {

@@ -1,4 +1,13 @@
 import type { FreeGame } from "../../../scripts/free-games/model.mjs";
+import { numberLocale } from "../../helpers/languages";
+import { Language } from "../../types/enums";
+
+/** The FREE_GAMES translations and the language they are in. */
+export type Labels = { text: Record<string, string>; language: Language };
+
+/** Day before month in English too: the page's readers are mostly outside the US. */
+const dateLocale = (language: Language) =>
+  language === Language.ENGLISH ? "en-GB" : numberLocale(language);
 
 export type GameState = "now" | "next" | "ended";
 
@@ -59,8 +68,12 @@ export function isStale(updatedAt: string, now: number): boolean {
 }
 
 /** "18 Dec, 17:00" in `timeZone`; UTC adds its name, since the reader may be elsewhere. */
-export function formatMoment(iso: string, timeZone?: string): string {
-  const text = new Intl.DateTimeFormat("en-GB", {
+export function formatMoment(
+  iso: string,
+  language: Language,
+  timeZone?: string,
+): string {
+  const text = new Intl.DateTimeFormat(dateLocale(language), {
     day: "numeric",
     month: "short",
     hour: "2-digit",
@@ -72,36 +85,56 @@ export function formatMoment(iso: string, timeZone?: string): string {
 }
 
 /** A calendar day from a source without times, the same in every time zone. */
-function formatDay(iso: string): string {
-  return new Intl.DateTimeFormat("en-GB", {
+function formatDay(iso: string, language: Language): string {
+  return new Intl.DateTimeFormat(dateLocale(language), {
     day: "numeric",
     month: "short",
     timeZone: "UTC",
   }).format(new Date(iso));
 }
 
-export function endLabel(game: FreeGame, timeZone?: string): string | null {
+export function endLabel(
+  game: FreeGame,
+  { text, language }: Labels,
+  timeZone?: string,
+): string | null {
   if (!game.endsAt) {
     return null;
   }
   if (!game.isEndDateOnly) {
-    return `Ends ${formatMoment(game.endsAt, timeZone)}`;
+    return text.ends.replace(
+      "{date}",
+      formatMoment(game.endsAt, language, timeZone),
+    );
   }
-  const day = formatDay(game.endsAt);
-  return isGiveaway(game) ? `Until ${day}` : `Free until ${day}`;
+  const label = isGiveaway(game) ? text.until : text.free_until;
+  return label.replace("{date}", formatDay(game.endsAt, language));
 }
 
-export function startLabel(game: FreeGame, timeZone?: string): string | null {
+export function startLabel(
+  game: FreeGame,
+  { text, language }: Labels,
+  timeZone?: string,
+): string | null {
   return game.startsAt
-    ? `Free from ${formatMoment(game.startsAt, timeZone)}`
+    ? text.free_from.replace(
+        "{date}",
+        formatMoment(game.startsAt, language, timeZone),
+      )
     : null;
 }
 
-export function claimLabel(game: FreeGame, state: GameState): string {
+export function claimLabel(
+  game: FreeGame,
+  state: GameState,
+  { text }: Labels,
+): string {
   if (state === "next") {
-    return `Open on ${game.store}`;
+    return text.open_on.replace("{store}", game.store);
   }
-  return game.isStoreLink ? `Claim on ${game.store}` : "Open giveaway";
+  return game.isStoreLink
+    ? text.claim_on.replace("{store}", game.store)
+    : text.open_giveaway;
 }
 
 export type StoreFilter = { store: string; count: number };

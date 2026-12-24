@@ -1,0 +1,42 @@
+{
+  "/": [
+    "sl"
+  ],
+  "/contact": [
+    "sl"
+  ],
+  "/privacy": [
+    "sl"
+  ],
+  "/donate": [
+    "sl"
+  ],
+  "/microsoft-automatic-rewards": [
+    "sl"
+  ],
+  "/prolific-studies-notifier": [
+    "sl"
+  ],
+  "/free-game-claimer": [
+    "sl",
+    "es",
+    "pl",
+    "pt-BR",
+    "it",
+    "fr",
+    "ja",
+    "de",
+    "th"
+  ],
+  "/free-games": [
+    "sl",
+    "es",
+    "pl",
+    "pt-BR",
+    "it",
+    "fr",
+    "ja",
+    "de",
+    "th"
+  ]
+}

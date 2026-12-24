@@ -50,7 +50,6 @@
     "website": "Website"
   },
   "PROJECT": {
-    "free_games": "Free games now",
     "title": "Projects",
     "download": "Download",
     "t_extension": "Extension",
@@ -80,7 +79,9 @@
     "disabled_tooltip": "Before sending the message, fill in all the fields.",
     "success": "Your message has been sent successfully. I’ll get back to you as soon as possible.",
     "success_test_app": "Request to test the app has been sent successfully. I’ll get back to you as soon as possible (up to 24h).",
-    "error": "An error occurred while sending the message. Please try again later."
+    "error": "An error occurred while sending the message. Please try again later.",
+    "meta_title": "Contact Svit Spindler",
+    "meta_description": "Send Svit Spindler a message about work, a project or one of the browser extensions."
   },
   "MICROSOFT": {
     "meta_title": "Auto Bing Search for Microsoft Rewards: Free Extension",
@@ -372,5 +373,44 @@
     "changes_body": "<p>When this policy changes, I update this page and the date at the top.</p>",
     "reach_me_title": "Contact",
     "reach_me_body": "<p>For questions or requests about your data, use the <a href='/contact'>contact form</a> or email <a href='mailto:svit.spindler@gmail.com'>svit.spindler@gmail.com</a>.</p>"
+  },
+  "HOME": {
+    "meta_title": "Svit Spindler, Full-Stack Software Engineer in Ljubljana",
+    "meta_description": "Full-stack software engineer in Ljubljana working with Java, Spring Boot, Kotlin, TypeScript and React. Builder of Digitalna Košarica and browser extensions with 90,000+ users."
+  },
+  "FREE_GAMES": {
+    "meta_title": "Free Games Right Now: Epic, Steam, GOG and More",
+    "meta_description": "Games you can keep for free today on Epic Games, Steam, GOG, itch.io and other stores, with end dates and links to claim them. Updated twice a day.",
+    "title": "Free games right now",
+    "nav_free": "Free now",
+    "nav_next": "Coming next",
+    "nav_giveaways": "Giveaways",
+    "nav_claimer": "Claim automatically",
+    "nav_about": "About this list",
+    "lead": "Games you can keep for free on Epic Games, Steam, GOG, itch.io and other stores, in one list. Keys that other sites give away are in their own section. The list updates twice a day.",
+    "updated": "Updated {date}",
+    "failed_sources": "The last update couldn't read {sources}, so some games may be missing.",
+    "stale": "This list hasn't updated since {date}. Some games may have ended.",
+    "filter_label": "Show games from one store",
+    "filter_all": "All ({count})",
+    "empty": "No games are free right now. Check back after the next update.",
+    "load_error": "The list couldn't be loaded. Please try again later.",
+    "giveaways_text": "Other sites give away keys for these games. You usually sign in on that site to get one, and the keys can run out before the last day.",
+    "claimer_title": "Claim them automatically",
+    "claimer_text": "Free Game Claimer is my free, open-source browser extension. It checks Epic Games, Steam, GOG, IndieGala and Prime Gaming on a schedule and claims their free games with the store accounts you're already signed in to. It doesn't claim games from itch.io, STOVE or giveaway sites.",
+    "how_it_works": "How it works",
+    "about1": "Epic's free games come from Epic's own feed, and Steam's and GOG's from their stores. Free games on other stores and the giveaways come from <a href='https://www.gamerpower.com/' target='_blank' rel='noopener noreferrer'>GamerPower</a>. A game is under Free now when you claim it on the store itself, and under Giveaways when another site hands out its keys. Both list only games you keep after you claim them.",
+    "about2": "The list updates twice a day, at about 04:15 and 16:15 UTC, so Epic's new games show up within about an hour of the change. Prime Gaming's games aren't in the list.",
+    "about3": "Before you confirm an order, check that its total is 0. A store can change a price before the list updates.",
+    "price_giveaway": "Giveaway on {site}",
+    "price_normally": "Normally",
+    "price_free": "Free",
+    "ends": "Ends {date}",
+    "until": "Until {date}",
+    "free_until": "Free until {date}",
+    "free_from": "Free from {date}",
+    "claim_on": "Claim on {store}",
+    "open_on": "Open on {store}",
+    "open_giveaway": "Open giveaway"
   }
 }

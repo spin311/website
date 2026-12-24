@@ -1,7 +1,6 @@
 import "../extensions/shared/ExtensionPage.css";
 import "./FreeGames.css";
 import React, { useEffect, useState } from "react";
-import { Link as RouterLink } from "react-router-dom";
 import {
   faAddressBook,
   faArrowLeft,
@@ -35,6 +34,7 @@ import {
   splitIntoSections,
   storeFilters,
 } from "./schedule";
+import LocalLink from "../local-link/LocalLink";
 
 export const FREE_GAMES_PATH = "/free-games";
 // Installs from this page show up as "website / free-games" in the stores' reports.
@@ -58,14 +58,9 @@ function useClock(updatedAt: string | undefined): Clock {
   return clock;
 }
 
-function joinNames(names: string[]): string {
-  return names.length < 2
-    ? names.join("")
-    : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
-}
-
 function FreeGamesPage() {
-  const { text } = useLanguage();
+  const { text, language, formatHtml } = useLanguage();
+  const t = text.FREE_GAMES;
   const data = FREE_GAMES_DATA;
   const { now, timeZone } = useClock(data?.updatedAt);
   const [selectedStore, setSelectedStore] = useState<string | null>(null);
@@ -89,15 +84,15 @@ function FreeGamesPage() {
       href: "/",
     },
     { id: "home", icon: faHouse, text: text.GENERAL.home },
-    { id: "games", icon: faGamepad, text: "Free now" },
+    { id: "games", icon: faGamepad, text: t.nav_free },
     ...(upcoming.length > 0
-      ? [{ id: "next", icon: faHourglassHalf, text: "Coming next" }]
+      ? [{ id: "next", icon: faHourglassHalf, text: t.nav_next }]
       : []),
     ...(giveaways.length > 0
-      ? [{ id: "giveaways", icon: faGift, text: "Giveaways" }]
+      ? [{ id: "giveaways", icon: faGift, text: t.nav_giveaways }]
       : []),
-    { id: "claimer", icon: faWandMagicSparkles, text: "Claim automatically" },
-    { id: "about-list", icon: faCircleInfo, text: "About this list" },
+    { id: "claimer", icon: faWandMagicSparkles, text: t.nav_claimer },
+    { id: "about-list", icon: faCircleInfo, text: t.nav_about },
     { id: "contact", icon: faAddressBook, text: text.CONTACT.contact },
   ];
   const headerLinks: Link[] = [
@@ -127,14 +122,12 @@ function FreeGamesPage() {
   return (
     <>
       <RouteMeta path={FREE_GAMES_PATH} />
-      {free.length > 0 && (
-        <JsonLd data={freeGamesList("Free games right now", free)} />
-      )}
+      {free.length > 0 && <JsonLd data={freeGamesList(t.title, free)} />}
       <div className="App">
         <SidebarMenu classes="SidebarMenu" sections={sections} />
         <main className="Content extension-page free-games-page">
           <Header
-            title={{ text: "Free games right now", class: "md-text" }}
+            title={{ text: t.title, class: "md-text" }}
             tagline={
               <p className="header-byline">
                 {parseWithInternalLinks(text.HEADER.byline)}
@@ -145,42 +138,44 @@ function FreeGamesPage() {
           />
 
           <section id="games">
-            <p className="ext-lead">
-              Games you can keep for free on Epic Games, Steam, GOG, itch.io and
-              other stores, in one list. Keys that other sites give away are in
-              their own section. The list updates twice a day.
-            </p>
-            <h2>Free now</h2>
+            <p className="ext-lead">{t.lead}</p>
+            <h2>{t.nav_free}</h2>
             {data && (
               <p className="fg-updated">
-                Updated {formatMoment(data.updatedAt, timeZone)}
+                {t.updated.replace(
+                  "{date}",
+                  formatMoment(data.updatedAt, language, timeZone),
+                )}
               </p>
             )}
             {data && data.failedSources.length > 0 && (
               <p className="fg-notice" role="status">
-                The last update couldn&apos;t read{" "}
-                {joinNames(data.failedSources)}, so some games may be missing.
+                {t.failed_sources.replace(
+                  "{sources}",
+                  data.failedSources.join(", "),
+                )}
               </p>
             )}
             {data && isStale(data.updatedAt, now) && (
               <p className="fg-notice" role="status">
-                This list hasn&apos;t updated since{" "}
-                {formatMoment(data.updatedAt, timeZone)}. Some games may have
-                ended.
+                {t.stale.replace(
+                  "{date}",
+                  formatMoment(data.updatedAt, language, timeZone),
+                )}
               </p>
             )}
             {filters.length > 1 && (
               <div
                 className="fg-filters"
                 role="group"
-                aria-label="Show games from one store"
+                aria-label={t.filter_label}
               >
                 <button
                   type="button"
                   aria-pressed={store === null}
                   onClick={() => setSelectedStore(null)}
                 >
-                  All ({free.length})
+                  {t.filter_all.replace("{count}", String(free.length))}
                 </button>
                 {filters.map((filter) => (
                   <button
@@ -206,17 +201,13 @@ function FreeGamesPage() {
                 ))}
               </ul>
             ) : (
-              <p>
-                {data
-                  ? "No games are free right now. Check back after the next update."
-                  : "The list couldn't be loaded. Please try again later."}
-              </p>
+              <p>{data ? t.empty : t.load_error}</p>
             )}
           </section>
 
           {upcoming.length > 0 && (
             <section id="next">
-              <h2>Coming next</h2>
+              <h2>{t.nav_next}</h2>
               <ul className="fg-grid">
                 {upcoming.map((game) => (
                   <GameCard
@@ -232,12 +223,8 @@ function FreeGamesPage() {
 
           {giveaways.length > 0 && (
             <section id="giveaways">
-              <h2>Giveaways</h2>
-              <p>
-                Other sites give away keys for these games. You usually sign in
-                on that site to get one, and the keys can run out before the
-                last day.
-              </p>
+              <h2>{t.nav_giveaways}</h2>
+              <p>{t.giveaways_text}</p>
               <ul className="fg-grid">
                 {giveaways.map((game) => (
                   <GameCard
@@ -252,14 +239,8 @@ function FreeGamesPage() {
           )}
 
           <section id="claimer">
-            <h2>Claim them automatically</h2>
-            <p>
-              Free Game Claimer is my free, open-source browser extension. It
-              checks Epic Games, Steam, GOG, IndieGala and Prime Gaming on a
-              schedule and claims their free games with the store accounts
-              you&apos;re already signed in to. It doesn&apos;t claim games from
-              itch.io, STOVE or giveaway sites.
-            </p>
+            <h2>{t.claimer_title}</h2>
+            <p>{t.claimer_text}</p>
             <p className="fg-actions">
               <a
                 className="fg-claim"
@@ -277,36 +258,17 @@ function FreeGamesPage() {
               >
                 {text.EXTENSION.add_firefox}
               </a>
-              <RouterLink to={FREE_GAME_CLAIMER.page}>How it works</RouterLink>
+              <LocalLink to={FREE_GAME_CLAIMER.page}>
+                {t.how_it_works}
+              </LocalLink>
             </p>
           </section>
 
           <section id="about-list">
-            <h2>About this list</h2>
-            <p>
-              Epic&apos;s free games come from Epic&apos;s own feed, and
-              Steam&apos;s and GOG&apos;s from their stores. Free games on other
-              stores and the giveaways come from{" "}
-              <a
-                href="https://www.gamerpower.com/"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                GamerPower
-              </a>
-              . A game is under Free now when you claim it on the store itself,
-              and under Giveaways when another site hands out its keys. Both
-              list only games you keep after you claim them.
-            </p>
-            <p>
-              The list updates twice a day, at about 04:15 and 16:15 UTC, so
-              Epic&apos;s new games show up within about an hour of the change.
-              Prime Gaming&apos;s games aren&apos;t in the list.
-            </p>
-            <p>
-              Before you confirm an order, check that its total is 0. A store
-              can change a price before the list updates.
-            </p>
+            <h2>{t.nav_about}</h2>
+            <p>{formatHtml(t.about1)}</p>
+            <p>{t.about2}</p>
+            <p>{t.about3}</p>
           </section>
 
           <Contact />

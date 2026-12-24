@@ -1,5 +1,6 @@
 import { isLanguage, Language } from "../types/enums";
 import { resolveLanguage } from "./languages";
+import { splitLanguagePath } from "./localizedPaths";
 
 const LANGUAGE_CHOICE_KEY = "languageChoice";
 // Before languageChoice the provider wrote "en" here on every first visit, so only a
@@ -90,7 +91,8 @@ export function readStoredDarkMode(): boolean {
 }
 
 /**
- * The prerendered HTML is the default visit: English, light theme, nothing saved.
+ * The prerendered HTML is the default visit: the URL's language (English without one),
+ * light theme, nothing saved.
  * Hydrating it for any other visitor would mismatch, so those visitors get a client
  * render instead.
  */
@@ -108,7 +110,8 @@ export function canHydratePrerenderedHtml(
     return false;
   }
   if (
-    visitLanguage(pathname, search) !== Language.ENGLISH ||
+    visitLanguage(pathname, search) !==
+      (splitLanguagePath(pathname).urlLanguage ?? Language.ENGLISH) ||
     readStoredDarkMode()
   ) {
     return false;
