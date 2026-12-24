@@ -1,6 +1,6 @@
 // Store listings of the extensions, tagged so installs from this site show up in the
 // stores' traffic reports. Fallback user counts are the Chrome Web Store numbers on
-// 2026-11-07; pages show the live count from the website API when it answers.
+// 2026-12-24; pages show the live count from the website API when it answers.
 const UTM = "utm_source=website&utm_medium=landing-page";
 
 export type ExtensionInfo = {
@@ -30,7 +30,7 @@ export const FREE_GAME_CLAIMER: ExtensionInfo = {
   chromeUrl: `https://chromewebstore.google.com/detail/free-game-claimer-for-ste/mndghaafpgiinfecbbbcppppiblmjepk?${UTM}`,
   firefoxUrl: `https://addons.mozilla.org/firefox/addon/free-game-claime-steam-epic/?${UTM}`,
   githubUrl: "https://github.com/spin311/epic-free-games-claim",
-  fallbackUsers: 50000,
+  fallbackUsers: 100000,
 };
 
 export const PROLIFIC_STUDIES_NOTIFIER: ExtensionInfo = {
