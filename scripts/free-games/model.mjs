@@ -17,6 +17,13 @@
  * @property {boolean} isEndDateOnly The source gives the last day, not a time.
  * @property {string | null} addedAt ISO time the offer was first listed.
  * @property {GameDetails} [details] What the stores say about the game itself.
+ * @property {DlcKind} [kind] Only on DLC and in-game items.
+ * @property {string | null} [baseGame] The game a DLC needs.
+ */
+
+/**
+ * "discount" costs money at other times, "always-free" never does, "code" is a bonus or a key.
+ * @typedef {"discount" | "always-free" | "code"} DlcKind
  */
 
 /**
@@ -34,10 +41,6 @@
  */
 
 /**
- * @typedef {Pick<FreeGame, "id" | "title" | "store" | "url" | "endsAt" | "image">} ExtraItem
- */
-
-/**
  * @typedef {{ title: string, store: string, url: string, endsAt: string }} PastGame
  */
 
@@ -45,7 +48,7 @@
  * @typedef {Object} FreeGamesData
  * @property {string} updatedAt ISO time of the build that read the stores.
  * @property {FreeGame[]} games Ending soonest first; games without an end date last.
- * @property {ExtraItem[]} extras Free DLC and in-game items.
+ * @property {FreeGame[]} extras Free DLC and in-game items, in the same order as the games.
  * @property {PastGame[]} past Games that were free lately, latest end first.
  * @property {string[]} failedSources Sources this build couldn't read, e.g. ["Steam"].
  */

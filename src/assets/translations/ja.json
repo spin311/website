@@ -190,7 +190,6 @@
     "device_console": "家庭用ゲーム機",
     "filter_empty": "条件に合うゲームはありません。",
     "ends_in": "終了: {time}",
-    "extras_title": "無料の DLC とゲーム内アイテム",
     "past_title": "最近終了したゲーム",
     "ended": "終了日: {date}",
     "about_prices": "通常価格は、ストアまたは <a href='https://www.cheapshark.com/' target='_blank' rel='noopener noreferrer'>CheapShark</a> から取得しています。わからない場合は表示しません。",
@@ -211,7 +210,6 @@
     "nav_extras": "無料 DLC",
     "extras_all": "すべて表示（{count}）",
     "extras_fewer": "表示を減らす",
-    "claim": "入手",
     "about_labels": "タグ、レビュー、生成AIと成人向けコンテンツの表示は、Steam と各ゲームのストアページの情報です。どのストアにも情報がないゲームには表示が付かず、非表示の設定をしても一覧に残ります。",
     "tag_action": "アクション",
     "tag_adventure": "アドベンチャー",
@@ -256,6 +254,18 @@
     "tag_multiplayer": "マルチプレイヤー",
     "tag_massivelyMultiplayer": "MMO",
     "tag_earlyAccess": "早期アクセス",
-    "tag_vr": "VR"
+    "tag_vr": "VR",
+    "dlc_text": "通常は有料で、今だけ無料で入手できる DLC です。入手した DLC はずっと使えます。遊ぶには対応するゲーム本体が必要です。",
+    "dlc_search": "DLC を検索",
+    "dlc_shown": "表示中の DLC: {count}",
+    "dlc_other_kinds": "常に無料の DLC、特典コード、キーも表示（{count}）",
+    "dlc_empty": "現在、無料になっている有料 DLC はありません。",
+    "dlc_filter_empty": "条件に合う DLC がありません。",
+    "dlc_needs": "{game} が必要",
+    "always_free": "常に無料",
+    "store_other": "その他",
+    "tag_search": "タグを検索",
+    "remove_filter": "{name} を解除",
+    "tag_none": "一致するタグがありません。"
   }
 }

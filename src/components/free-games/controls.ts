@@ -1,5 +1,6 @@
 import { type FreeGame, titleKey } from "../../../scripts/free-games/model.mjs";
 import { type Tag, TAGS } from "../../../scripts/free-games/tags.mjs";
+import { storeFilters } from "./schedule";
 
 export const SORTS = ["ending", "newest", "price"] as const;
 export type Sort = (typeof SORTS)[number];
@@ -92,7 +93,9 @@ export function applyControls(
   { query, stores, devices, tags, hidden, sort }: Controls,
 ): FreeGame[] {
   return games
-    .filter((game) => matchesQuery(game.title, query))
+    .filter((game) =>
+      matchesQuery(`${game.title} ${game.baseGame ?? ""}`, query),
+    )
     .filter((game) => !hidden.some((exclusion) => IS_EXCLUDED[exclusion](game)))
     .filter((game) => hasChosen(tags, game.details?.tags ?? []))
     .filter((game) => hasChosen(stores, [game.store]))
@@ -100,24 +103,46 @@ export function applyControls(
     .sort(COMPARE[sort]);
 }
 
-export function controlsFromSearch(search: string): Controls {
+/** Drops choices no game has today: an old link can name a store, device or tag that is gone. */
+export function availableControls(
+  chosen: Controls,
+  games: FreeGame[],
+): Controls {
+  return {
+    ...chosen,
+    stores: storeFilters(games)
+      .map(({ store }) => store)
+      .filter((store) => chosen.stores.includes(store)),
+    devices: devicesIn(games).filter((device) =>
+      chosen.devices.includes(device),
+    ),
+    tags: tagsIn(games)
+      .map(({ tag }) => tag)
+      .filter((tag) => chosen.tags.includes(tag)),
+  };
+}
+
+/** `prefix` keeps the DLC list's choices apart from the games' in the address. */
+export function controlsFromSearch(search: string, prefix = ""): Controls {
   const params = new URLSearchParams(search);
-  const listOf = (name: string) =>
-    params.get(name)?.split(",").filter(Boolean) ?? [];
+  const get = (name: string) => params.get(prefix + name);
+  const listOf = (name: string) => get(name)?.split(",").filter(Boolean) ?? [];
   const [tags, hidden, devices] = ["tag", "hide", "device"].map(listOf);
   return {
-    query: params.get("q") ?? "",
+    query: get("q") ?? "",
     tags: TAGS.map(({ key }) => key).filter((key) => tags.includes(key)),
     hidden: EXCLUSIONS.filter((exclusion) => hidden.includes(exclusion)),
     stores: [...new Set(listOf("store"))],
     devices: DEVICES.filter((device) => devices.includes(device)),
-    sort:
-      SORTS.find((sort) => sort === params.get("sort")) ??
-      DEFAULT_CONTROLS.sort,
+    sort: SORTS.find((sort) => sort === get("sort")) ?? DEFAULT_CONTROLS.sort,
   };
 }
 
-export function searchWithControls(search: string, controls: Controls): string {
+export function searchWithControls(
+  search: string,
+  controls: Controls,
+  prefix = "",
+): string {
   const params = new URLSearchParams(search);
   const values = {
     q: controls.query.trim(),
@@ -129,9 +154,9 @@ export function searchWithControls(search: string, controls: Controls): string {
   };
   Object.entries(values).forEach(([name, value]) => {
     if (value) {
-      params.set(name, value);
+      params.set(prefix + name, value);
     } else {
-      params.delete(name);
+      params.delete(prefix + name);
     }
   });
   const query = params.toString();

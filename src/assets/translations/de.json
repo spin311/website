@@ -190,7 +190,6 @@
     "device_console": "Konsole",
     "filter_empty": "Keine Spiele passen zu Ihrer Auswahl.",
     "ends_in": "Endet {time}",
-    "extras_title": "Gratis-DLCs und Ingame-Items",
     "past_title": "Kürzlich beendet",
     "ended": "Beendet: {date}",
     "about_prices": "Der Normalpreis stammt aus dem Store selbst oder von <a href='https://www.cheapshark.com/' target='_blank' rel='noopener noreferrer'>CheapShark</a>. Ist keiner bekannt, wird kein Preis angezeigt.",
@@ -211,7 +210,6 @@
     "nav_extras": "Gratis-DLCs",
     "extras_all": "Alle {count} anzeigen",
     "extras_fewer": "Weniger anzeigen",
-    "claim": "Holen",
     "about_labels": "Tags, Bewertungen und die Hinweise auf generative KI und nicht jugendfreie Inhalte stammen von Steam und den Store-Seiten der Spiele. Ein Spiel, das kein Store beschreibt, hat keinen Hinweis und bleibt beim Ausblenden in der Liste.",
     "tag_action": "Action",
     "tag_adventure": "Abenteuer",
@@ -256,6 +254,18 @@
     "tag_multiplayer": "Mehrspieler",
     "tag_massivelyMultiplayer": "MMO",
     "tag_earlyAccess": "Early Access",
-    "tag_vr": "VR"
+    "tag_vr": "VR",
+    "dlc_text": "DLCs, die normalerweise Geld kosten und gerade gratis sind. Sie behalten sie dauerhaft, brauchen zum Spielen aber das zugehörige Spiel.",
+    "dlc_search": "DLCs suchen",
+    "dlc_shown": "Angezeigte DLCs: {count}",
+    "dlc_other_kinds": "Auch immer kostenlose DLCs, Bonuscodes und Keys zeigen ({count})",
+    "dlc_empty": "Gerade ist kein kostenpflichtiger DLC gratis.",
+    "dlc_filter_empty": "Kein DLC passt zu Ihrer Auswahl.",
+    "dlc_needs": "Benötigt {game}",
+    "always_free": "Immer kostenlos",
+    "store_other": "Andere",
+    "tag_search": "Tags suchen",
+    "remove_filter": "{name} entfernen",
+    "tag_none": "Kein Tag passt."
   }
 }

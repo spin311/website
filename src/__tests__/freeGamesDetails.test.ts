@@ -169,6 +169,11 @@ describe("whether a Steam app is the same game", () => {
   const app = {
     name: "Escape",
     makers: ["Some Studio"],
+    isFree: false,
+    normalPrice: null,
+    freeUntil: null,
+    parentId: null,
+    imageUrl: null,
     details: { tags: [], usesAi: null, isMature: null, positivePercent: null },
   };
   const itch = { title: "Escape", store: "itch.io" };

@@ -74,7 +74,7 @@ const OTHER_NAMES = {
 };
 
 // A store lists its strongest tags first; the weak ones at the end are often jokes.
-const MOST_TAGS = 8;
+export const MOST_TAGS = 8;
 
 /** @param {(Tag | undefined)[]} tags @returns {Tag[]} */
 const strongest = (tags) =>

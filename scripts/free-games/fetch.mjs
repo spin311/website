@@ -22,6 +22,7 @@ import {
   steamItemsUrl,
   steamSearchUrl,
 } from "./details.mjs";
+import { dlcItem, dlcKey, isStaleOffer, mergeDlc, STEAM_DLC_URL } from "./dlc.mjs";
 import { EPIC_FEED_URL, parseEpic } from "./epic.mjs";
 import { JSON_PATH, RSS_PATH, SITE_URL, toPublicJson, toRss } from "./feeds.mjs";
 import { GAMERPOWER_EXTRAS_URL, GAMERPOWER_URL, parseGamerPower } from "./gamerpower.mjs";
@@ -145,7 +146,7 @@ async function readStorePages(games, now, unread) {
 
 /** Steam and GOG don't say when an offer began: use the first build that listed it. */
 function withAddedTimes(games, published, now) {
-  const known = new Map((published?.games ?? []).map((game) => [game.id, game.addedAt]));
+  const known = new Map((published ?? []).map((game) => [game.id, game.addedAt]));
   return games.map((game) => ({
     ...game,
     addedAt: game.addedAt ?? known.get(game.id) ?? new Date(now).toISOString(),
@@ -186,8 +187,7 @@ async function addDetails(games, pages, appIds, published, unread) {
   /** @type {ReturnType<typeof parseSteamItems>} */
   let steam = new Map();
   try {
-    const ids = [...new Set(appIds.values())];
-    if (ids.length) steam = parseSteamItems(await fetchJson(steamItemsUrl(ids)));
+    steam = await readSteamApps([...new Set(appIds.values())]);
   } catch (error) {
     console.error("free games: couldn't read the games' details on Steam:", error);
     appIds.forEach((_, id) => unread.add(id));
@@ -198,18 +198,58 @@ async function addDetails(games, pages, appIds, published, unread) {
     const page = pages.get(game.id);
     const read = combineDetails(page, app && isSameGame(game, page, app) ? app.details : undefined);
     const details = unread.has(game.id) ? fillFromPublished(read, known.get(game.id)) : read;
-    return details ? { ...game, details } : game;
+    const freeUntil = steamAppIdIn(game.url) ? app?.freeUntil : null;
+    return {
+      ...game,
+      ...(details ? { details } : {}),
+      ...(freeUntil ? { endsAt: freeUntil, isEndDateOnly: false } : {}),
+    };
   });
 }
 
-async function readExtras(now) {
+/** @param {number[]} appIds @returns {Promise<Map<number, import("./details.mjs").SteamApp>>} */
+async function readSteamApps(appIds) {
+  return appIds.length ? parseSteamItems(await fetchJson(steamItemsUrl(appIds))) : new Map();
+}
+
+/** The DLC on Steam and the games they belong to; null when Steam can't tell. */
+async function readDlcApps(items) {
+  let dlc;
   try {
-    const extras = parseGamerPower(await fetchJson(GAMERPOWER_EXTRAS_URL), now);
-    return extras;
+    dlc = await readSteamApps(items.map(({ url }) => steamAppIdIn(url)).filter(Boolean));
   } catch (error) {
-    console.error("free games: couldn't read the DLC list:", error);
-    return [];
+    console.error("free games: couldn't read the DLC on Steam:", error);
+    return null;
   }
+  try {
+    const parents = await readSteamApps([...new Set([...dlc.values()].map(({ parentId }) => parentId).filter(Boolean))]);
+    return new Map([...parents, ...dlc]);
+  } catch (error) {
+    console.error("free games: couldn't read the games the DLC belong to:", error);
+    return dlc;
+  }
+}
+
+/** Free DLC and in-game items, and whether Steam could be read. */
+async function readExtras(now, published) {
+  const [steam, gamerPower] = await Promise.allSettled([
+    fetchText(STEAM_DLC_URL, "text/html").then(parseSteam),
+    fetchJson(GAMERPOWER_EXTRAS_URL).then((answer) => {
+      const current = parseGamerPower(answer, now).filter((item) => !isStaleOffer(item, now));
+      return mapLimit(current, (item) => resolveGiveawayLink(item));
+    }),
+  ]);
+  for (const result of [steam, gamerPower]) {
+    if (result.status === "rejected") console.error("free games: couldn't read a DLC list:", result.reason);
+  }
+  const listed = mergeDlc(...[steam, gamerPower].map((result) => (result.status === "fulfilled" ? result.value : [])));
+  const apps = await readDlcApps(listed);
+  const known = new Map((published?.extras ?? []).map((item) => [dlcKey(item), item]));
+  const items = listed
+    .map((item) => dlcItem(item, apps ?? new Map(), known.get(dlcKey(item))))
+    .filter((item) => item !== null);
+  const extras = await saveImages(withAddedTimes(mergeGames([items], now), published?.extras, now));
+  return { extras, isSteamRead: steam.status === "fulfilled" && apps !== null };
 }
 
 /**
@@ -266,20 +306,21 @@ async function main() {
   await mkdir(IMAGE_DIR, { recursive: true });
   /** @type {Set<string>} */
   const unread = new Set();
-  const [published, extras, { games: listed, pages }] = await Promise.all([
-    readPublished(),
-    readExtras(now).then(saveImages),
+  const published = await readPublished();
+  const [{ extras, isSteamRead }, { games: listed, pages }] = await Promise.all([
+    readExtras(now, published),
     readStorePages(mergeGames(lists, now), now, unread),
   ]);
   const { priced, appIds } = await addPrices(mergeGames([listed], now), pages, unread);
   const detailed = await addDetails(priced, pages, appIds, published, unread);
-  const games = await saveImages(withAddedTimes(detailed, published, now));
+  const games = await saveImages(withAddedTimes(mergeGames([detailed], now), published?.games, now));
   await saveShareImage(games, now);
+  if (!isSteamRead && !failedSources.includes("Steam")) failedSources.push("Steam");
   /** @type {import("./model.mjs").FreeGamesData} */
   const data = {
     updatedAt: new Date(now).toISOString(),
     games,
-    extras: extras.map(({ id, title, store, url, endsAt, image }) => ({ id, title, store, url, endsAt, image })),
+    extras,
     past: recentlyEnded(published, games, now),
     failedSources,
   };
@@ -289,6 +330,8 @@ async function main() {
   await writeFile(path.join(PUBLIC_DIR, RSS_PATH), toRss(data));
   const pictures = games.filter((game) => game.image).length;
   const tagged = games.filter((game) => game.details?.tags.length).length;
+  const paid = extras.filter((dlc) => dlc.kind === "discount").length;
+  console.log(`free games: ${paid} of ${extras.length} DLC and items normally cost money`);
   console.log(`free games: wrote ${games.length} games (${pictures} with a picture, ${tagged} with tags)`);
 }
 

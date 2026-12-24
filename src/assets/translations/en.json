@@ -422,7 +422,6 @@
     "device_console": "Console",
     "filter_empty": "No games match your choices.",
     "ends_in": "Ends {time}",
-    "extras_title": "Free DLC and in-game items",
     "past_title": "Recently ended",
     "ended": "Ended {date}",
     "about_prices": "The normal price comes from the store itself or from <a href='https://www.cheapshark.com/' target='_blank' rel='noopener noreferrer'>CheapShark</a>. A game without one shows no price.",
@@ -443,7 +442,6 @@
     "nav_extras": "Free DLC",
     "extras_all": "Show all {count}",
     "extras_fewer": "Show fewer",
-    "claim": "Claim",
     "about_labels": "Tags, review scores and the labels for generative AI and mature content come from Steam and the games' own store pages. A game that no store describes has no label and stays in the list when you hide games.",
     "tag_action": "Action",
     "tag_adventure": "Adventure",
@@ -488,6 +486,18 @@
     "tag_multiplayer": "Multiplayer",
     "tag_massivelyMultiplayer": "Massively Multiplayer",
     "tag_earlyAccess": "Early Access",
-    "tag_vr": "VR"
+    "tag_vr": "VR",
+    "dlc_text": "DLC that normally costs money and is free to keep right now. To play it you need the game it belongs to.",
+    "dlc_search": "Search DLC",
+    "dlc_shown": "DLC shown: {count}",
+    "dlc_other_kinds": "Also show always-free DLC, bonus codes and keys ({count})",
+    "dlc_empty": "No paid DLC is free right now.",
+    "dlc_filter_empty": "No DLC matches your choices.",
+    "dlc_needs": "Needs {game}",
+    "always_free": "Always free",
+    "store_other": "Other",
+    "tag_search": "Search tags",
+    "remove_filter": "Remove {name}",
+    "tag_none": "No tag matches."
   }
 }
