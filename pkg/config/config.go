@@ -70,6 +70,24 @@ func GetEmailConfig() *models.EmailConfig {
 	}
 }
 
+// newsletterConfirmURL is the website page whose button confirms a sign-up.
+const newsletterConfirmURL = "https://svitspindler.com/free-games/email"
+
+func GetNewsletterConfig() models.NewsletterConfig {
+	confirmURL := os.Getenv("NEWSLETTER_CONFIRM_URL")
+	if confirmURL == "" {
+		confirmURL = newsletterConfirmURL
+	}
+	return models.NewsletterConfig{
+		APIKey:     os.Getenv("NEWSLETTER_RESEND_KEY"),
+		SegmentID:  os.Getenv("NEWSLETTER_SEGMENT_ID"),
+		From:       os.Getenv("NEWSLETTER_FROM"),
+		ReplyTo:    os.Getenv("NEWSLETTER_REPLY_TO"),
+		Secret:     os.Getenv("NEWSLETTER_SECRET"),
+		ConfirmURL: confirmURL,
+	}
+}
+
 func GetGithubConfig() *models.GithubConfig {
 	return &models.GithubConfig{
 		AccessToken: os.Getenv("GITHUB_TOKEN"),
