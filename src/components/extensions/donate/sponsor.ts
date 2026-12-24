@@ -1,7 +1,9 @@
+import { Language } from "../../../types/enums";
+
 export type Sponsor = {
   name: string;
-  /** The sponsor's own words, shown in English in every language. */
-  line: string;
+  /** The sponsor's line; a language without a translation shows the English one. */
+  line: { en: string } & Partial<Record<Language, string>>;
   url: string;
   /** Image names in public/assets/images, for the light and the dark theme. */
   logo: string;
@@ -11,7 +13,19 @@ export type Sponsor = {
 /** Shown on /donate while they pay for the Sponsor tier. Set to null when it ends. */
 export const CURRENT_SPONSOR: Sponsor | null = {
   name: "Neon Hyperdrive",
-  line: "An action game where every level is a playable music video. Wishlist it on Steam.",
+  line: {
+    en: "An action game where every level is a playable music video. Wishlist it on Steam.",
+    sl: "Akcijska igra, v kateri je vsaka stopnja glasbeni video, ki ga igraš. Dodaj jo na seznam želja na Steamu.",
+    es: "Un juego de acción en el que cada nivel es un videoclip jugable. Añádelo a tu lista de deseados en Steam.",
+    fr: "Un jeu d’action où chaque niveau est un clip musical jouable. Ajoutez-le à votre liste de souhaits sur Steam.",
+    "pt-BR":
+      "Um jogo de ação em que cada fase é um videoclipe jogável. Adicione à sua lista de desejos na Steam.",
+    vi: "Một trò chơi hành động, nơi mỗi màn là một video ca nhạc chơi được. Hãy thêm vào danh sách ước trên Steam.",
+    "zh-CN":
+      "一款动作游戏，每一关都是可以玩的音乐视频。欢迎在 Steam 上加入愿望单。",
+    "zh-TW":
+      "一款動作遊戲，每一關都是可以玩的音樂影片。歡迎在 Steam 上加入願望清單。",
+  },
   url: "https://store.steampowered.com/app/3422100/Neon_Hyperdrive/?utm_source=github&utm_medium=website&utm_campaign=sponsor&utm_content=spin311",
   logo: "sponsor-neon-hyperdrive.webp",
   logoDark: "sponsor-neon-hyperdrive-dark.webp",

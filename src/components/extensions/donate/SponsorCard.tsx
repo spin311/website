@@ -9,7 +9,7 @@ const LOGO_HEIGHT = 64;
 
 /** The paid placement on /donate, labelled as one. */
 function SponsorCard({ sponsor }: { sponsor: Sponsor }) {
-  const { text } = useLanguage();
+  const { text, language } = useLanguage();
   const logos = [
     { file: sponsor.logo, className: "donate-sponsor-logo-light" },
     { file: sponsor.logoDark, className: "donate-sponsor-logo-dark" },
@@ -37,7 +37,11 @@ function SponsorCard({ sponsor }: { sponsor: Sponsor }) {
         ))}
         <span>
           <span className="donate-project-name">{sponsor.name}</span>
-          <span lang="en">{sponsor.line}</span>
+          {sponsor.line[language] ? (
+            <span>{sponsor.line[language]}</span>
+          ) : (
+            <span lang="en">{sponsor.line.en}</span>
+          )}
         </span>
       </a>
       <p className="donate-small">
