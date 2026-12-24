@@ -49,7 +49,6 @@ function Website() {
   });
 
   const [isSending, setIsSending] = useState<boolean>(false);
-  const [disabledSend, setDisabledSend] = useState<boolean>(false);
 
   const toggleWordsLetters = () => {
     setInputs((prev) => ({
@@ -142,11 +141,10 @@ function Website() {
     setInputs((prev) => ({ ...prev, [name]: value }));
   };
 
-  useEffect(() => {
-    setDisabledSend(
-      !Number.isFinite(inputs.searchNu) || !Number.isFinite(inputs.searchDelay),
-    );
-  }, [inputs]);
+  const hasBothNumbers =
+    Number.isFinite(inputs.searchNu) && Number.isFinite(inputs.searchDelay);
+  // The same button stops a running search, so it stays enabled during one.
+  const disabledSend = !isSending && !hasBothNumbers;
 
   // Leaving the page ends a running search: its Stop button is gone.
   useEffect(() => {
