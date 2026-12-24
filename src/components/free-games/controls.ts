@@ -12,18 +12,19 @@ export type Exclusion = (typeof EXCLUSIONS)[number];
 
 export type Controls = {
   query: string;
-  store: string | null;
-  device: Device | null;
-  tag: Tag | null;
+  /** Empty means all. A game needs one of the chosen stores, one of the tags and one of the devices. */
+  stores: string[];
+  devices: Device[];
+  tags: Tag[];
   hidden: Exclusion[];
   sort: Sort;
 };
 
 export const DEFAULT_CONTROLS: Controls = {
   query: "",
-  store: null,
-  device: null,
-  tag: null,
+  stores: [],
+  devices: [],
+  tags: [],
   hidden: [],
   sort: "ending",
 };
@@ -83,28 +84,33 @@ const COMPARE: Record<Sort, (a: FreeGame, b: FreeGame) => number> = {
   price: (a, b) => price(b) - price(a),
 };
 
+const hasChosen = <T>(chosen: T[], own: T[]) =>
+  chosen.length === 0 || own.some((value) => chosen.includes(value));
+
 export function applyControls(
   games: FreeGame[],
-  { query, store, device, tag, hidden, sort }: Controls,
+  { query, stores, devices, tags, hidden, sort }: Controls,
 ): FreeGame[] {
   return games
     .filter((game) => matchesQuery(game.title, query))
     .filter((game) => !hidden.some((exclusion) => IS_EXCLUDED[exclusion](game)))
-    .filter((game) => !tag || game.details?.tags.includes(tag))
-    .filter((game) => !store || game.store === store)
-    .filter((game) => !device || devicesOf(game).includes(device))
+    .filter((game) => hasChosen(tags, game.details?.tags ?? []))
+    .filter((game) => hasChosen(stores, [game.store]))
+    .filter((game) => hasChosen(devices, devicesOf(game)))
     .sort(COMPARE[sort]);
 }
 
 export function controlsFromSearch(search: string): Controls {
   const params = new URLSearchParams(search);
-  const hidden = params.get("hide")?.split(",") ?? [];
+  const listOf = (name: string) =>
+    params.get(name)?.split(",").filter(Boolean) ?? [];
+  const [tags, hidden, devices] = ["tag", "hide", "device"].map(listOf);
   return {
     query: params.get("q") ?? "",
-    tag: TAGS.find(({ key }) => key === params.get("tag"))?.key ?? null,
+    tags: TAGS.map(({ key }) => key).filter((key) => tags.includes(key)),
     hidden: EXCLUSIONS.filter((exclusion) => hidden.includes(exclusion)),
-    store: params.get("store") || null,
-    device: DEVICES.find((device) => device === params.get("device")) ?? null,
+    stores: [...new Set(listOf("store"))],
+    devices: DEVICES.filter((device) => devices.includes(device)),
     sort:
       SORTS.find((sort) => sort === params.get("sort")) ??
       DEFAULT_CONTROLS.sort,
@@ -115,10 +121,10 @@ export function searchWithControls(search: string, controls: Controls): string {
   const params = new URLSearchParams(search);
   const values = {
     q: controls.query.trim(),
-    tag: controls.tag,
+    tag: controls.tags.join(","),
     hide: controls.hidden.join(","),
-    store: controls.store,
-    device: controls.device,
+    store: controls.stores.join(","),
+    device: controls.devices.join(","),
     sort: controls.sort === DEFAULT_CONTROLS.sort ? null : controls.sort,
   };
   Object.entries(values).forEach(([name, value]) => {

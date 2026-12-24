@@ -13,6 +13,7 @@ import {
   combineDetails,
   fillFromPublished,
   hasDetailsPage,
+  isSameGame,
   pageDetails,
   parseSteamItems,
   publishedDetails,
@@ -29,7 +30,6 @@ import { recentlyEnded } from "./history.mjs";
 import { downloadImage } from "./images.mjs";
 import { resolveGiveawayLink } from "./links.mjs";
 import { mergeGames } from "./merge.mjs";
-import { titleKey } from "./model.mjs";
 import { dealsUrl, normalPrice, steamAppId } from "./prices.mjs";
 import { shareImage } from "./shareImage.mjs";
 import { parseSteam, STEAM_SEARCH_URL } from "./steam.mjs";
@@ -154,10 +154,7 @@ function withAddedTimes(games, published, now) {
 
 /** The game's Steam app id: from a link to it, CheapShark's deals, or Steam's search. */
 async function findSteamAppId(game, page, deals, unread) {
-  const linked = steamAppIdIn(game.url) ?? page?.steamAppId;
-  // Anyone can publish on itch.io, so a game there often shares its title with another on Steam
-  if (linked || game.store === "itch.io") return linked ?? null;
-  const known = steamAppId(game, deals);
+  const known = steamAppIdIn(game.url) ?? page?.steamAppId ?? steamAppId(game, deals);
   if (known) return known;
   try {
     return steamAppIdFromSearch(game.title, await fetchJson(steamSearchUrl(game.title)));
@@ -198,9 +195,8 @@ async function addDetails(games, pages, appIds, published, unread) {
   const known = new Map((published?.games ?? []).map((game) => [game.id, publishedDetails(game)]));
   return games.map((game) => {
     const app = steam.get(appIds.get(game.id));
-    // An itch.io page can link to the maker's other game
-    const isSameGame = app && titleKey(app.name) === titleKey(game.title);
-    const read = combineDetails(pages.get(game.id), isSameGame ? app.details : undefined);
+    const page = pages.get(game.id);
+    const read = combineDetails(page, app && isSameGame(game, page, app) ? app.details : undefined);
     const details = unread.has(game.id) ? fillFromPublished(read, known.get(game.id)) : read;
     return details ? { ...game, details } : game;
   });

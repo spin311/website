@@ -41,38 +41,124 @@
 
 .fg-controls {
     display: grid;
-    gap: 0.75rem;
+    gap: 0.5rem;
     margin: 1rem 0 1.25rem;
 }
 
-.fg-controls input[type="search"],
-.fg-selects select {
+.fg-search,
+.fg-menus {
+    display: grid;
+    gap: 0.5rem;
+}
+
+.fg-search {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* The open list is as wide as this row, whichever button opened it. */
+.fg-menus {
+    position: relative;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.fg-search input,
+.fg-search select,
+.fg-menu > button {
     box-sizing: border-box;
     width: 100%;
-    min-height: 2.5rem;
-    padding: 0.35rem 0.6rem;
+    height: 2.1rem;
+    padding: 0 0.6rem;
     border: 1px solid var(--ext-divider);
     border-radius: 4px;
     background: var(--background-card-color);
     color: inherit;
     font: inherit;
-    font-size: 0.9rem;
+    font-size: 0.85rem;
 }
 
-.fg-controls input::placeholder {
+.fg-search input::placeholder {
     color: var(--text-secondary-color);
     opacity: 1;
 }
 
-.fg-selects {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 0.75rem;
+.fg-menu > button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.4rem;
+    cursor: pointer;
 }
 
-.fg-selects label {
+.fg-menu > button span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.fg-menu > button svg {
+    flex: none;
+    font-size: 0.7rem;
+}
+
+.fg-menu > .fg-menu-active {
+    border-color: var(--active-color);
+    font-weight: 600;
+}
+
+.fg-menu-panel {
+    position: absolute;
+    z-index: 2;
+    top: calc(100% + 0.3rem);
+    right: 0;
+    left: 0;
+    overflow-y: auto;
+    max-height: 19rem;
+    padding: 0.6rem 0.75rem;
+    border: 1px solid var(--ext-divider);
+    border-radius: 6px;
+    background: var(--background-card-color);
+    box-shadow: 0 6px 20px rgb(0 0 0 / 25%);
+}
+
+.fg-menu-panel button {
+    min-height: 1.75rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.fg-menu-panel ul {
     display: grid;
-    gap: 0.2rem;
+    grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
+    column-gap: 1.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.fg-menu-panel label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 1.9rem;
+    font-size: 0.85rem;
+    line-height: 1.2;
+    cursor: pointer;
+}
+
+.fg-menu-panel input {
+    flex: none;
+}
+
+.fg-count {
+    margin-left: auto;
+    color: var(--text-secondary-color);
     font-size: 0.8rem;
 }
 
@@ -92,7 +178,8 @@
 }
 
 .fg-controls input:focus-visible,
-.fg-selects select:focus-visible,
+.fg-controls select:focus-visible,
+.fg-controls button:focus-visible,
 .fg-secondary:focus-visible,
 .fg-claim:focus-visible {
     outline: 2px solid var(--active-color);
@@ -297,13 +384,6 @@
     white-space: nowrap;
 }
 
-@media screen and (max-width: 900px) {
-    .fg-selects {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 0.5rem;
-    }
-}
-
 /* On a phone each game is a row with its picture at the side, so more games fit the screen. */
 @media screen and (max-width: 600px) {
     .free-games-page .App-header {
@@ -325,17 +405,13 @@
         font-size: 0.875rem;
     }
 
-    .fg-controls {
-        gap: 0.5rem;
+    .fg-menus {
+        grid-template-columns: repeat(3, auto);
     }
 
-    /* Each choice says what it is ("All stores"), so the labels are only read aloud. */
-    .fg-selects label > span {
-        position: absolute;
-        width: 1px;
-        height: 1px;
-        overflow: hidden;
-        clip: rect(0 0 0 0);
+    .fg-menu > button {
+        padding: 0 0.45rem;
+        font-size: 0.8rem;
     }
 
     .fg-grid {

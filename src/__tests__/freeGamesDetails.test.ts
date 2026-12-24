@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   combineDetails,
   fillFromPublished,
+  isSameGame,
   pageDetails,
   parseSteamItems,
   publishedDetails,
@@ -21,7 +22,8 @@ const itchTags = (...names: string[]) =>
 describe("what itch.io says about a game", () => {
   it("reads the tags, the Steam link and that no AI was used", () => {
     const html = itchPage(
-      `<tr><td>Genre</td><td><a href="#">Role Playing</a></td></tr>
+      `<tr><td>Author</td><td><a href="https://garagemonke.itch.io">Garage Monke</a></td></tr>
+       <tr><td>Genre</td><td><a href="#">Role Playing</a></td></tr>
        ${itchTags("Analog Horror", "Horror", "Point &amp; Click")}
        <tr><td>Links</td><td><a href="https://store.steampowered.com/app/5057050/Rulebound/">Steam</a></td></tr>
        <tr><td>Content</td><td><a href="https://itch.io/games/tag-no-ai">No generative AI was used</a></td></tr>`,
@@ -32,6 +34,7 @@ describe("what itch.io says about a game", () => {
       usesAi: false,
       isMature: null,
       steamAppId: 5057050,
+      author: "Garage Monke",
     });
   });
 
@@ -155,9 +158,33 @@ describe("finding a game on Steam", () => {
       steamAppIdFromSearch("Bunnyhop", { items });
 
     expect(search(app(1, "BUNNYHOP"), app(2, "Bunnyhop Demo"))).toBe(1);
+    expect(search(app(1, "BunnyHop™!"))).toBe(1);
     expect(search(app(1, "Bunny Hop"))).toBeNull();
     expect(search(app(1, "Bunnyhop"), app(2, "Bunnyhop"))).toBeNull();
     expect(steamAppIdFromSearch("Bunnyhop", null)).toBeNull();
+  });
+});
+
+describe("whether a Steam app is the same game", () => {
+  const app = {
+    name: "Escape",
+    makers: ["Some Studio"],
+    details: { tags: [], usesAi: null, isMature: null, positivePercent: null },
+  };
+  const itch = { title: "Escape", store: "itch.io" };
+
+  it("needs the same title", () => {
+    const epic = { title: "Escape 2", store: "Epic Games" };
+
+    expect(isSameGame(epic, undefined, app)).toBe(false);
+    expect(isSameGame({ ...epic, title: "ESCAPE" }, undefined, app)).toBe(true);
+  });
+
+  it("needs the same maker for an itch.io game that doesn't link to it", () => {
+    expect(isSameGame(itch, { author: "some studio" }, app)).toBe(true);
+    expect(isSameGame(itch, { author: "Somebody Else" }, app)).toBe(false);
+    expect(isSameGame(itch, undefined, app)).toBe(false);
+    expect(isSameGame(itch, { steamAppId: 1 }, app)).toBe(true);
   });
 });
 

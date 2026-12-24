@@ -7,7 +7,8 @@ import { titleKey } from "./model.mjs";
 import { tagsFromNames, tagsFromSteam } from "./tags.mjs";
 
 /** @typedef {import("./model.mjs").GameDetails} GameDetails */
-/** @typedef {Partial<GameDetails> & { steamAppId?: number }} PageDetails */
+/** @typedef {Partial<GameDetails> & { steamAppId?: number, author?: string }} PageDetails */
+/** @typedef {{ name: string, makers: string[], details: GameDetails }} SteamApp */
 
 const STORES_WITH_DETAILS = ["itch.io", "IndieGala", "STOVE"];
 const STEAM_APP_LINK = /^https:\/\/store\.steampowered\.com\/app\/(\d+)/;
@@ -43,6 +44,7 @@ function itchDetails(page) {
   const steamAppId = (rows.get("Links")?.querySelectorAll("a") ?? [])
     .map((link) => steamAppIdIn(link.getAttribute("href") ?? ""))
     .find((id) => id !== null);
+  const author = rows.get("Author")?.text.trim();
   const deniesAi = rows.get("Content")?.querySelector('a[href$="/tag-no-ai"]');
   const hasWarning = page.querySelector(".content_warning_widget") !== null;
   return {
@@ -50,6 +52,7 @@ function itchDetails(page) {
     usesAi: rows.has("AI Disclosure") ? true : deniesAi ? false : null,
     isMature: hasWarning || isAdult(names) ? true : null,
     ...(steamAppId ? { steamAppId } : {}),
+    ...(author ? { author } : {}),
   };
 }
 
@@ -84,8 +87,18 @@ export function steamSearchUrl(title) {
   return `https://store.steampowered.com/api/storesearch/?${query}`;
 }
 
+// Accents, case, punctuation and ™ can differ between stores. Spaces count: "Bunny Hop" isn't "Bunnyhop".
+const titleWords = (title) =>
+  title
+    .replace(/[™®©]/g, "")
+    .normalize("NFKD")
+    .replace(/\p{M}/gu, "")
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
+    .trim();
+
 /**
- * The app with exactly this title. Two games can share one, and then neither is used: another
+ * The app with this title. Two games can share one, and then neither is used: another
  * game's labels are worse than none.
  * @param {string} title @param {any} answer @returns {number | null}
  */
@@ -94,7 +107,7 @@ export function steamAppIdFromSearch(title, answer) {
     (item) =>
       item?.type === "app" &&
       typeof item.name === "string" &&
-      item.name.trim().toLowerCase() === title.trim().toLowerCase(),
+      titleWords(item.name) === titleWords(title),
   );
   return matches.length === 1 && Number.isInteger(matches[0].id) ? matches[0].id : null;
 }
@@ -105,12 +118,12 @@ export function steamItemsUrl(appIds) {
     ids: appIds.map((appid) => ({ appid })),
     // Steam answers nothing without a country
     context: { language: "english", country_code: "US" },
-    data_request: { include_extra_details: true, include_tag_count: 20, include_reviews: true },
+    data_request: { include_basic_info: true, include_extra_details: true, include_tag_count: 20, include_reviews: true },
   };
   return `https://api.steampowered.com/IStoreBrowseService/GetItems/v1/?input_json=${encodeURIComponent(JSON.stringify(input))}`;
 }
 
-/** @param {any} answer @returns {Map<number, { name: string, details: GameDetails }>} */
+/** @param {any} answer @returns {Map<number, SteamApp>} */
 export function parseSteamItems(answer) {
   const items = answer?.response?.store_items;
   if (!Array.isArray(items)) throw new Error("Steam's GetItems answered in an unexpected shape");
@@ -125,6 +138,9 @@ export function parseSteamItems(answer) {
           item.appid,
           {
             name: String(item.name ?? ""),
+            makers: [...(item.basic_info?.developers ?? []), ...(item.basic_info?.publishers ?? [])].map((maker) =>
+              String(maker?.name ?? ""),
+            ),
             details: {
               tags: tagsFromSteam(Array.isArray(item.tagids) ? item.tagids : []),
               // Older games may never have been asked, so no note isn't a "no"
@@ -136,6 +152,19 @@ export function parseSteamItems(answer) {
         ];
       }),
   );
+}
+
+/**
+ * Whether the Steam app is this game. An itch.io page can link to the maker's other game, and
+ * anyone can publish there under a title Steam has too, so without a link the maker must match.
+ * @param {{ title: string, store: string }} game @param {PageDetails | undefined} page
+ * @param {SteamApp} app
+ */
+export function isSameGame(game, page, app) {
+  if (titleKey(app.name) !== titleKey(game.title)) return false;
+  if (game.store !== "itch.io" || page?.steamAppId) return true;
+  const author = titleKey(page?.author ?? "");
+  return author !== "" && app.makers.some((maker) => titleKey(maker) === author);
 }
 
 const eitherSays = (a, b) => (a || b ? true : (a ?? b ?? null));

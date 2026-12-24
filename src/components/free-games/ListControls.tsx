@@ -1,43 +1,19 @@
-import React from "react";
+import React, { useState } from "react";
 
 import type { FreeGame } from "../../../scripts/free-games/model.mjs";
-import type { Tag } from "../../../scripts/free-games/tags.mjs";
 import { useLanguage } from "../../context/LanguageContext";
 import {
   type Controls,
-  type Device,
   devicesIn,
+  devicesOf,
   type Exclusion,
   EXCLUSIONS,
   type Sort,
   SORTS,
   tagsIn,
 } from "./controls";
+import FilterMenu from "./FilterMenu";
 import { storeFilters } from "./schedule";
-
-type Option = { value: string; label: string };
-
-type SelectProps = {
-  label: string;
-  value: string;
-  options: Option[];
-  onChange: (value: string) => void;
-};
-
-function Select({ label, value, options, onChange }: SelectProps) {
-  return (
-    <label>
-      <span>{label}</span>
-      <select value={value} onChange={(event) => onChange(event.target.value)}>
-        {options.map((option) => (
-          <option key={option.value} value={option.value}>
-            {option.label}
-          </option>
-        ))}
-      </select>
-    </label>
-  );
-}
 
 type ListControlsProps = {
   /** Every game the filters choose from. */
@@ -55,6 +31,11 @@ function ListControls({
 }: ListControlsProps) {
   const { text } = useLanguage();
   const t = text.FREE_GAMES;
+  const [openMenu, setOpenMenu] = useState<string | null>(null);
+  const menuProps = (name: string) => ({
+    isOpen: openMenu === name,
+    onToggle: (isOpen: boolean) => setOpenMenu(isOpen ? name : null),
+  });
   const toggleHidden = (exclusion: Exclusion, isHidden: boolean) =>
     onChange({
       hidden: EXCLUSIONS.filter((other) =>
@@ -64,61 +45,64 @@ function ListControls({
 
   return (
     <div className="fg-controls" role="search">
-      <input
-        ref={searchRef}
-        type="search"
-        aria-label={t.search_label}
-        placeholder={t.search_label}
-        value={controls.query}
-        onChange={(event) => onChange({ query: event.target.value })}
-      />
-      <div className="fg-selects">
-        <Select
-          label={t.sort_label}
+      <div className="fg-search">
+        <input
+          ref={searchRef}
+          type="search"
+          aria-label={t.search_label}
+          placeholder={t.search_label}
+          value={controls.query}
+          onChange={(event) => onChange({ query: event.target.value })}
+        />
+        <select
+          aria-label={t.sort_label}
           value={controls.sort}
-          options={SORTS.map((sort) => ({
-            value: sort,
-            label: t[`sort_${sort}`],
-          }))}
-          onChange={(sort) => onChange({ sort: sort as Sort })}
-        />
-        <Select
+          onChange={(event) => onChange({ sort: event.target.value as Sort })}
+        >
+          {SORTS.map((sort) => (
+            <option key={sort} value={sort}>
+              {t[`sort_${sort}`]}
+            </option>
+          ))}
+        </select>
+      </div>
+      <div className="fg-menus">
+        <FilterMenu
           label={t.store_label}
-          value={controls.store ?? ""}
-          options={[
-            { value: "", label: t.store_all },
-            ...storeFilters(games).map(({ store, count }) => ({
-              value: store,
-              label: `${store} (${count})`,
-            })),
-          ]}
-          onChange={(store) => onChange({ store: store || null })}
+          allLabel={t.store_all}
+          options={storeFilters(games).map(({ store, count }) => ({
+            value: store,
+            label: store,
+            count,
+          }))}
+          chosen={controls.stores}
+          onChange={(stores) => onChange({ stores })}
+          {...menuProps("store")}
         />
-        <Select
+        <FilterMenu
           label={t.tag_label}
-          value={controls.tag ?? ""}
-          options={[
-            { value: "", label: t.tag_all },
-            ...tagsIn(games).map(({ tag, count }) => ({
-              value: tag,
-              label: `${t[`tag_${tag}`]} (${count})`,
-            })),
-          ]}
-          onChange={(tag) => onChange({ tag: (tag || null) as Tag | null })}
+          allLabel={t.tag_all}
+          options={tagsIn(games).map(({ tag, count }) => ({
+            value: tag,
+            label: t[`tag_${tag}`],
+            count,
+          }))}
+          chosen={controls.tags}
+          onChange={(tags) => onChange({ tags })}
+          {...menuProps("tag")}
         />
-        <Select
+        <FilterMenu
           label={t.device_label}
-          value={controls.device ?? ""}
-          options={[
-            { value: "", label: t.device_all },
-            ...devicesIn(games).map((device) => ({
-              value: device,
-              label: t[`device_${device}`],
-            })),
-          ]}
-          onChange={(device) =>
-            onChange({ device: (device || null) as Device | null })
-          }
+          allLabel={t.device_all}
+          options={devicesIn(games).map((device) => ({
+            value: device,
+            label: t[`device_${device}`],
+            count: games.filter((game) => devicesOf(game).includes(device))
+              .length,
+          }))}
+          chosen={controls.devices}
+          onChange={(devices) => onChange({ devices })}
+          {...menuProps("device")}
         />
       </div>
       <div className="fg-exclusions">

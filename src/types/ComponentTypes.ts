@@ -4,8 +4,6 @@ export type Link = {
   text: string;
   href: string;
   icon: IconDefinition;
-  /** Shown in place of the icon. */
-  image?: string;
   link?: boolean;
   internal?: boolean;
 };

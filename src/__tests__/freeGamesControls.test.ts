@@ -63,14 +63,14 @@ describe("sorting and filtering the free games", () => {
     expect(by("price")).toEqual(["dear", "cheap", "mobile"]);
   });
 
-  it("filters by store and device together", () => {
-    const shown = applyControls(games, {
-      ...DEFAULT_CONTROLS,
-      store: "Steam",
-      device: "pc",
-    });
+  it("shows any of the chosen stores, on any of the chosen devices", () => {
+    const shown = (change: Partial<Controls>) =>
+      ids(applyControls(games, { ...DEFAULT_CONTROLS, ...change }));
 
-    expect(ids(shown)).toEqual(["dear"]);
+    expect(shown({ stores: ["Steam"] })).toEqual(["mobile", "dear"]);
+    expect(shown({ stores: ["Steam", "itch.io"] })).toEqual(ids(games));
+    expect(shown({ stores: ["Steam"], devices: ["pc"] })).toEqual(["dear"]);
+    expect(shown({ devices: ["pc", "mobile"] })).toEqual(ids(games));
   });
 
   it("reads the device from the platforms, a PC when there are none", () => {
@@ -117,8 +117,9 @@ describe("searching, tags and hidden games", () => {
     expect(shown({ hidden: ["ai", "mature"] })).toEqual(["unknown"]);
   });
 
-  it("filters by tag and lists the tags, most common first", () => {
-    expect(shown({ tag: "rpg" })).toEqual(["mature"]);
+  it("filters by tags and lists the tags, most common first", () => {
+    expect(shown({ tags: ["rpg"] })).toEqual(["mature"]);
+    expect(shown({ tags: ["rpg", "horror"] })).toEqual(["ai", "mature"]);
     expect(tagsIn(games)).toEqual([
       { tag: "horror", count: 2 },
       { tag: "rpg", count: 1 },
@@ -130,16 +131,16 @@ describe("the choices in the page's address", () => {
   it("survive a round trip and leave other parameters alone", () => {
     const controls: Controls = {
       query: "dark meadow",
-      store: "Epic Games",
-      device: "mobile",
-      tag: "horror",
+      stores: ["Epic Games", "itch.io"],
+      devices: ["pc", "mobile"],
+      tags: ["rpg", "horror"],
       hidden: ["ai", "mature"],
       sort: "price",
     };
     const search = searchWithControls("?utm_source=x", controls);
 
     expect(search).toBe(
-      "?utm_source=x&q=dark+meadow&tag=horror&hide=ai%2Cmature&store=Epic+Games&device=mobile&sort=price",
+      "?utm_source=x&q=dark+meadow&tag=rpg%2Chorror&hide=ai%2Cmature&store=Epic+Games%2Citch.io&device=pc%2Cmobile&sort=price",
     );
     expect(controlsFromSearch(search)).toEqual(controls);
   });

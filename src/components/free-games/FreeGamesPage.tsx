@@ -95,12 +95,15 @@ function FreeGamesPage() {
   // A choice from an old link can name a store, device or tag with no games today
   const controls = {
     ...chosen,
-    store: storeFilters(available).some(({ store }) => store === chosen.store)
-      ? chosen.store
-      : null,
-    device:
-      devicesIn(available).find((device) => device === chosen.device) ?? null,
-    tag: tagsIn(available).find(({ tag }) => tag === chosen.tag)?.tag ?? null,
+    stores: storeFilters(available)
+      .map(({ store }) => store)
+      .filter((store) => chosen.stores.includes(store)),
+    devices: devicesIn(available).filter((device) =>
+      chosen.devices.includes(device),
+    ),
+    tags: tagsIn(available)
+      .map(({ tag }) => tag)
+      .filter((tag) => chosen.tags.includes(tag)),
   };
   const free = applyControls(all.free, controls);
   const upcoming = applyControls(all.upcoming, controls);
@@ -157,8 +160,7 @@ function FreeGamesPage() {
     {
       href: FREE_GAME_CLAIMER.page,
       text: FREE_GAME_CLAIMER.name,
-      icon: faPuzzlePiece,
-      image: `${IMAGES_URL}/claimer.webp`,
+      icon: faGamepad,
       link: true,
       internal: true,
     },
