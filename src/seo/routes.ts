@@ -24,7 +24,7 @@ const PERSON_ID = `${SITE_URL}/#person`;
 const WEBSITE_ID = `${SITE_URL}/#website`;
 
 /** Pages that crawlers should not index; also left out of the sitemap. */
-export const NOINDEX_PATHS = ["/uninstall"];
+export const NOINDEX_PATHS = ["/uninstall", "/free-games/email"];
 
 type ShareImage =
   | "home"
@@ -237,6 +237,13 @@ const ROUTES: RouteDefinition[] = [
       description: text.FREE_GAMES.meta_description,
     }),
     image: "free-games",
+  },
+  {
+    path: "/free-games/email",
+    meta: (text) => ({
+      title: `${text.EMAIL_LIST.title} | ${SITE_NAME}`,
+      description: text.EMAIL_LIST.lead,
+    }),
   },
 ];
 
