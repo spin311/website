@@ -82,6 +82,7 @@ function FreeGamesPage() {
   const { isOwned, toggle } = useOwnedGames();
   const [showsOwned, setShowsOwned] = useState(false);
   const listHeading = useRef<HTMLHeadingElement>(null);
+  const openEndedHeading = useRef<HTMLHeadingElement>(null);
 
   const { free, openEnded, upcoming, giveaways } = splitIntoSections(
     data?.games ?? [],
@@ -105,8 +106,17 @@ function FreeGamesPage() {
 
   const toggleOwned = (game: FreeGame) => {
     toggle(game);
-    // The card, and the focused button with it, leaves the list
-    listHeading.current?.focus({ preventScroll: true });
+    if (showsOwned) {
+      return;
+    }
+    // The card leaves the list, so the focus moves from its button to the list's heading
+    const isLastOpenEnded =
+      shownOpenEnded.length === 1 && shownOpenEnded.includes(game);
+    const heading =
+      openEnded.includes(game) && !isLastOpenEnded
+        ? openEndedHeading
+        : listHeading;
+    heading.current?.focus({ preventScroll: true });
   };
   const freeCards = (games: FreeGame[]) => (
     <ul className="fg-grid">
@@ -253,7 +263,9 @@ function FreeGamesPage() {
 
           {shownOpenEnded.length > 0 && (
             <section id="no-end-date">
-              <h2>{t.nav_open_ended}</h2>
+              <h2 ref={openEndedHeading} tabIndex={-1}>
+                {t.nav_open_ended}
+              </h2>
               <p>{t.open_ended_text}</p>
               {freeCards(shownOpenEnded)}
             </section>
@@ -296,12 +308,10 @@ function FreeGamesPage() {
             <section id="extras">
               <details>
                 <summary>
-                  <h2>
-                    {t.extras_title.replace(
-                      "{count}",
-                      String(data.extras.length),
-                    )}
-                  </h2>
+                  {t.extras_title.replace(
+                    "{count}",
+                    String(data.extras.length),
+                  )}
                 </summary>
                 <OfferList
                   offers={data.extras}

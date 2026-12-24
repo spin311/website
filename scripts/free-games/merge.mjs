@@ -24,7 +24,8 @@ export function mergeGames(sources, now) {
         ...kept,
         worth: kept.worth ?? game.worth,
         addedAt: kept.addedAt ?? game.addedAt,
-        ...(kept.endsAt ? {} : { endsAt: game.endsAt, isEndDateOnly: game.isEndDateOnly }),
+        // A key giveaway's end says nothing about the store's own offer
+        ...(kept.endsAt || !game.isStoreLink ? {} : { endsAt: game.endsAt, isEndDateOnly: game.isEndDateOnly }),
       });
     }
   }

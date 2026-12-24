@@ -213,12 +213,9 @@
 }
 
 #extras summary {
-    cursor: pointer;
-}
-
-#extras summary h2 {
-    display: inline;
     font-size: 1.15rem;
+    font-weight: 600;
+    cursor: pointer;
 }
 
 .fg-offers {
@@ -247,6 +244,46 @@
 
 /* On a phone each game is a row with its picture at the side, so more games fit the screen. */
 @media screen and (max-width: 600px) {
+    .free-games-page .App-header {
+        margin-bottom: 1rem;
+    }
+
+    .free-games-page .App-header .name {
+        margin-block: 1.75rem 0.5rem;
+        font-size: 1.6rem !important;
+    }
+
+    /* The Claimer's own page and the section below have the store links too. */
+    .free-games-page .header-links a[target="_blank"] {
+        display: none;
+    }
+
+    .free-games-page .header-byline,
+    .free-games-page .ext-lead {
+        font-size: 0.875rem;
+    }
+
+    .fg-filters {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        padding: 3px;
+    }
+
+    .fg-filters button {
+        flex: none;
+    }
+
+    .fg-selects {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .fg-selects label {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.2rem;
+    }
+
     .fg-grid {
         grid-template-columns: 1fr;
         gap: 0.75rem;
@@ -254,16 +291,17 @@
 
     .fg-card {
         display: grid;
-        grid-template-columns: 6.5rem 1fr;
-    }
-
-    .fg-image {
-        height: 100%;
-        aspect-ratio: auto;
+        grid-template-columns: 6rem 1fr;
+        align-items: start;
     }
 
     .fg-body {
         gap: 0.2rem;
         padding: 0.6rem 0.7rem;
+    }
+
+    .extension-page section .fg-buttons a.fg-claim {
+        padding-inline: 0.6rem;
+        font-size: 0.8rem;
     }
 }

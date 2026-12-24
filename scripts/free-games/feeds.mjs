@@ -30,7 +30,9 @@ export function toPublicJson(data) {
 }
 
 const ESCAPES = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&apos;" };
-const escapeXml = (text) => text.replace(/[&<>"']/g, (character) => ESCAPES[character]);
+// Control characters make a whole XML file unreadable, even escaped
+const escapeXml = (text) =>
+  text.replace(/[^\P{Cc}\t\n\r]/gu, "").replace(/[&<>"']/g, (character) => ESCAPES[character]);
 
 /** @param {import("./model.mjs").FreeGame} game */
 function rssItem(game) {

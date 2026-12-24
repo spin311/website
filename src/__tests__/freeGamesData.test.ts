@@ -10,6 +10,7 @@ import type {
 } from "../../scripts/free-games/model.mjs";
 import { normalPrice } from "../../scripts/free-games/prices.mjs";
 import { needsRebuild } from "../../scripts/free-games/rebuild.mjs";
+import { shareImage } from "../../scripts/free-games/shareImage.mjs";
 import { applyStorePage } from "../../scripts/free-games/storePage.mjs";
 
 const NOW = Date.parse("2026-12-24T09:00:00Z");
@@ -135,6 +136,13 @@ describe("merging a game's details", () => {
   });
 });
 
+it("doesn't take a key giveaway's end for the store's own offer", () => {
+  const steam = candidate({ store: "Steam", endsAt: null });
+  const giveaway = candidate({ store: "Steam", isStoreLink: false });
+
+  expect(mergeGames([[steam], [giveaway]], NOW)[0].endsAt).toBeNull();
+});
+
 const data = (overrides: Partial<FreeGamesData> = {}): FreeGamesData => ({
   updatedAt: "2026-12-24T08:00:00.000Z",
   games: [game()],
@@ -142,6 +150,15 @@ const data = (overrides: Partial<FreeGamesData> = {}): FreeGamesData => ({
   past: [],
   failedSources: [],
   ...overrides,
+});
+
+describe("the share image", () => {
+  it("skips pictures that can't be read", async () => {
+    const base = "scripts/og/free-games-base.png";
+    const image = await shareImage(base, ["package.json", "missing.webp"]);
+
+    expect(image.length).toBeGreaterThan(0);
+  });
 });
 
 describe("the history of ended games", () => {
@@ -203,14 +220,25 @@ describe("deciding whether to rebuild", () => {
     expect(needsRebuild(published, ["epic-a"], NOW)).toBe(false);
   });
 
-  it("rebuilds when the list is more than eight hours old", () => {
-    const later = NOW + 8 * 60 * 60 * 1000;
+  it("rebuilds when a game listed as upcoming becomes free", () => {
+    const upcoming = game({ id: "epic-b", startsAt: "2026-12-24T08:30:00Z" });
+    const list = toPublicJson(data({ games: [upcoming] }));
+
+    expect(needsRebuild(list, ["epic-b"], NOW)).toBe(true);
+  });
+
+  it("rebuilds when the list is more than ten hours old", () => {
+    const later = NOW + 10 * 60 * 60 * 1000;
 
     expect(needsRebuild(published, ["epic-a"], later)).toBe(true);
   });
 
-  it("rebuilds when the published list can't be read", () => {
-    expect(needsRebuild({}, [], NOW)).toBe(true);
+  it("asks only every six hours while builds keep failing", () => {
+    const nextDay = (time: string) => Date.parse(`2026-12-26T${time}:00Z`);
+
+    expect(needsRebuild(published, [], nextDay("12:05"))).toBe(true);
+    expect(needsRebuild(published, [], nextDay("13:05"))).toBe(false);
+    expect(needsRebuild({}, [], nextDay("13:05"))).toBe(false);
   });
 });
 
@@ -235,7 +263,7 @@ describe("the feeds", () => {
         games: [
           game({ title: "Old", addedAt: "2026-12-01T00:00:00.000Z" }),
           game({
-            title: "Cats & <Dogs>",
+            title: "Cats & <Dogs>\u0003",
             url: "https://a.itch.io/x?a=1&b=2",
             addedAt: "2026-12-20T00:00:00.000Z",
           }),

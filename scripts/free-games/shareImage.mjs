@@ -10,16 +10,24 @@ const GAP = 24;
 const ORIGIN = { left: 48, top: 228 };
 const QUALITY = 82;
 
-export const SHARE_IMAGE_TILES = COLUMNS * ROWS;
-
 /** @param {string} basePath @param {string[]} pictures Files, the most important first. */
 export async function shareImage(basePath, pictures) {
-  const tiles = await Promise.all(
-    pictures.slice(0, SHARE_IMAGE_TILES).map(async (file, index) => ({
-      input: await sharp(path.resolve(file)).resize(TILE.width, TILE.height, { fit: "cover" }).toBuffer(),
+  const resized = await Promise.all(
+    pictures.map((file) =>
+      sharp(path.resolve(file))
+        .resize(TILE.width, TILE.height, { fit: "cover" })
+        .toBuffer()
+        // An unreadable picture leaves its place to the next one
+        .catch(() => null),
+    ),
+  );
+  const tiles = resized
+    .filter((input) => input !== null)
+    .slice(0, COLUMNS * ROWS)
+    .map((input, index) => ({
+      input,
       left: ORIGIN.left + (index % COLUMNS) * (TILE.width + GAP),
       top: ORIGIN.top + Math.floor(index / COLUMNS) * (TILE.height + GAP),
-    })),
-  );
+    }));
   return sharp(basePath).composite(tiles).flatten().jpeg({ quality: QUALITY }).toBuffer();
 }

@@ -11,7 +11,7 @@
  * @property {string} url An https link where the game is claimed.
  * @property {string | null} image Site path of the downloaded picture.
  * @property {string | null} worth The normal price, e.g. "$39.99".
- * @property {string | null} platforms Devices other than a PC, e.g. "Android, iOS".
+ * @property {string | null} platforms The devices when not only a PC, e.g. "Android, iOS".
  * @property {string | null} startsAt ISO time it becomes free, for a game that isn't free yet.
  * @property {string | null} endsAt ISO time the offer ends.
  * @property {boolean} isEndDateOnly The source gives the last day, not a time.

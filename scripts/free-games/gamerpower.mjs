@@ -46,7 +46,9 @@ function deviceNote(platforms) {
     .split(",")
     .map((part) => part.trim())
     .filter((part) => part && !PC_PLATFORMS.test(part));
-  return devices.length ? devices.join(", ") : null;
+  if (!devices.length) return null;
+  const isOnPc = platforms.split(",").some((part) => part.trim().toUpperCase() === "PC");
+  return [...(isOnPc ? ["PC"] : []), ...devices].join(", ");
 }
 
 /** GamerPower gives "2026-12-24 23:59:00" without a zone: keep the day, end it in UTC. */

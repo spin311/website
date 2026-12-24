@@ -5,8 +5,8 @@ import {
   applyControls,
   controlsFromSearch,
   DEFAULT_CONTROLS,
-  deviceOf,
   devicesIn,
+  devicesOf,
   searchWithControls,
 } from "../components/free-games/controls";
 import {
@@ -77,12 +77,13 @@ describe("sorting and filtering the free games", () => {
   });
 
   it("reads the device from the platforms, a PC when there are none", () => {
-    expect(deviceOf(game({}))).toBe("pc");
-    expect(deviceOf(mobile)).toBe("mobile");
-    expect(deviceOf(game({ platforms: "VR" }))).toBe("vr");
-    expect(deviceOf(game({ platforms: "Playstation 5, Xbox One" }))).toBe(
-      "console",
-    );
+    expect(devicesOf(game({}))).toEqual(["pc"]);
+    expect(devicesOf(mobile)).toEqual(["mobile"]);
+    expect(devicesOf(game({ platforms: "VR" }))).toEqual(["vr"]);
+    expect(devicesOf(game({ platforms: "PC, Android" }))).toEqual([
+      "pc",
+      "mobile",
+    ]);
     expect(devicesIn(games)).toEqual(["pc", "mobile"]);
   });
 });

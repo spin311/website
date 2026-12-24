@@ -106,6 +106,15 @@ async function checkStorePages(games, now) {
   return checked.filter((game) => game !== null);
 }
 
+/** Steam and GOG don't say when an offer began: use the first build that listed it. */
+function withAddedTimes(games, published, now) {
+  const known = new Map((published?.games ?? []).map((game) => [game.id, game.addedAt]));
+  return games.map((game) => ({
+    ...game,
+    addedAt: game.addedAt ?? known.get(game.id) ?? new Date(now).toISOString(),
+  }));
+}
+
 /** A price that can't be read is left out: the list is still useful without it. */
 async function addNormalPrices(games) {
   return mapLimit(games, async (game) => {
@@ -187,7 +196,7 @@ async function main() {
     readExtras(now),
     readPublished(),
   ]);
-  const games = await saveImages(priced);
+  const games = await saveImages(withAddedTimes(priced, published, now));
   await saveShareImage(games, now);
   /** @type {import("./model.mjs").FreeGamesData} */
   const data = {

@@ -18,25 +18,25 @@ export const DEFAULT_CONTROLS: Controls = {
   sort: "ending",
 };
 
-/** `platforms` names only devices other than a PC. */
-export function deviceOf({ platforms }: Pick<FreeGame, "platforms">): Device {
-  if (!platforms) {
-    return "pc";
-  }
-  if (/android|ios/i.test(platforms)) {
-    return "mobile";
-  }
-  if (/\bvr\b|quest|rift/i.test(platforms)) {
-    return "vr";
-  }
-  if (/playstation|xbox|switch/i.test(platforms)) {
-    return "console";
-  }
-  return "pc";
+const DEVICE_NAMES: Record<Device, RegExp> = {
+  pc: /\bpc\b/i,
+  mobile: /android|ios/i,
+  vr: /\bvr\b|quest|rift/i,
+  console: /playstation|xbox|switch/i,
+};
+
+/** A game without `platforms` runs on a PC. */
+export function devicesOf({
+  platforms,
+}: Pick<FreeGame, "platforms">): Device[] {
+  const named = DEVICES.filter((device) =>
+    DEVICE_NAMES[device].test(platforms ?? ""),
+  );
+  return named.length > 0 ? named : ["pc"];
 }
 
 export function devicesIn(games: FreeGame[]): Device[] {
-  const present = new Set(games.map(deviceOf));
+  const present = new Set(games.flatMap(devicesOf));
   return DEVICES.filter((device) => present.has(device));
 }
 
@@ -57,7 +57,7 @@ export function applyControls(
 ): FreeGame[] {
   return games
     .filter((game) => !store || game.store === store)
-    .filter((game) => !device || deviceOf(game) === device)
+    .filter((game) => !device || devicesOf(game).includes(device))
     .sort(COMPARE[sort]);
 }
 
