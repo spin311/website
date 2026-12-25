@@ -32,6 +32,7 @@
     "check-translations": "node scripts/check-translations.js",
     "check-sitemap": "node scripts/check-sitemap.js",
     "check-netlify-routes": "node scripts/check-netlify-routes.js",
+    "check-layout": "node scripts/check-layout.mjs",
     "build-cv": "node scripts/build-cv.mjs",
     "lint": "eslint \"src/**/*.{ts,tsx}\"",
     "lint:fix": "eslint \"src/**/*.{ts,tsx}\" --fix",

@@ -38,7 +38,6 @@ import { formatDay, gameState, splitIntoSections } from "./schedule";
 import { useClock } from "./useClock";
 import { useControls } from "./useControls";
 import LocalLink from "../local-link/LocalLink";
-import SponsorSection from "../sponsors/SponsorSection";
 
 export const FREE_GAMES_PATH = "/free-games";
 const UTM_MEDIUM = "free-games";
@@ -161,8 +160,6 @@ function FreeGamesPage() {
               </div>
             )}
           </section>
-
-          <SponsorSection />
 
           {upcoming.length > 0 && (
             <section id="next">

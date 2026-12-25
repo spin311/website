@@ -79,9 +79,7 @@ function SponsorsPage() {
               Ko-fi post, while you sponsor.
             </li>
             <li>
-              The same logo, line and link on my{" "}
-              <LocalLink to="/free-games">free games page</LocalLink>, under the
-              games that are free now, and on the{" "}
+              The same logo, line and link on the{" "}
               <LocalLink to="/donate">donate page</LocalLink>.
             </li>
             <li>
@@ -158,9 +156,7 @@ function SponsorsPage() {
           </li>
           <li>
             Google search sent {format(REACH.googleClicks)} clicks to this
-            website in the same 7 days. The free games page opened on 18
-            December and got {format(REACH.freeGamesPage.googleClicks)} clicks
-            from Google from {REACH.freeGamesPage.period}.
+            website in the same 7 days.
           </li>
           <li>
             I don&rsquo;t count clicks on your link, because the site has no

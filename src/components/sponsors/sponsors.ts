@@ -12,7 +12,7 @@ export type Sponsor = {
 
 export const MAX_SPONSORS = 3;
 
-/** Shown on /donate and /free-games while they pay for the Sponsor tier. */
+/** Shown on /donate while they pay for the Sponsor tier. */
 export const SPONSORS: Sponsor[] = [
   {
     name: "Neon Hyperdrive",
