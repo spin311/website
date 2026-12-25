@@ -5,7 +5,8 @@ import {
   localizedPath,
   splitLanguagePath,
 } from "../helpers/localizedPaths";
-import { getPageMeta, PRERENDER_PATHS } from "../seo/routes";
+import { getPageMeta, NOINDEX_PATHS, PRERENDER_PATHS } from "../seo/routes";
+import { ALL_LANGUAGES } from "../helpers/languages";
 import { Language } from "../types/enums";
 
 describe("splitLanguagePath", () => {
@@ -17,12 +18,14 @@ describe("splitLanguagePath", () => {
       "/free-game-claimer",
     ],
     ["/sl", Language.SLOVENIAN, "/"],
+    ["/pl", Language.POLISH, "/"],
+    ["/zh-tw/contact", Language.CHINESE_TRADITIONAL, "/contact"],
     ["/sl/", Language.SLOVENIAN, "/"],
   ])("reads the language of %s", (pathname, urlLanguage, path) => {
     expect(splitLanguagePath(pathname)).toEqual({ urlLanguage, path });
   });
 
-  it.each(["/", "/free-games", "/pl", "/pl/contact", "/xx/free-games", "/slo"])(
+  it.each(["/", "/free-games", "/pl/uninstall", "/xx/free-games", "/slo"])(
     "leaves %s alone",
     (pathname) => {
       expect(splitLanguagePath(pathname)).toEqual({
@@ -42,13 +45,22 @@ describe("localizedPath", () => {
   });
 
   it("leaves pages without that language in English", () => {
-    expect(localizedPath("/contact", Language.GERMAN)).toBe("/contact");
+    expect(localizedPath("/uninstall", Language.GERMAN)).toBe("/uninstall");
     expect(localizedPath("/uninstall", Language.SLOVENIAN)).toBe("/uninstall");
     expect(localizedPath("/free-games", Language.ENGLISH)).toBe("/free-games");
   });
 });
 
 describe("localized pages' head", () => {
+  it("covers every indexable page", () => {
+    const indexable = PRERENDER_PATHS.filter(
+      (path) => !NOINDEX_PATHS.includes(path),
+    );
+    expect(LOCALIZED_PATHS).toHaveLength(
+      indexable.length * (ALL_LANGUAGES.length - 1),
+    );
+  });
+
   it("only localizes pages that exist", () => {
     for (const { path } of LOCALIZED_PATHS) {
       expect(PRERENDER_PATHS).toContain(splitLanguagePath(path).path);

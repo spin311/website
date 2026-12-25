@@ -1,23 +1,5 @@
 {
-  "/": [
-    "sl"
-  ],
-  "/contact": [
-    "sl"
-  ],
-  "/privacy": [
-    "sl"
-  ],
-  "/donate": [
-    "sl"
-  ],
-  "/microsoft-automatic-rewards": [
-    "sl"
-  ],
-  "/prolific-studies-notifier": [
-    "sl"
-  ],
-  "/free-game-claimer": [
+  "languages": [
     "sl",
     "es",
     "pl",
@@ -26,17 +8,22 @@
     "fr",
     "ja",
     "de",
-    "th"
+    "th",
+    "vi",
+    "zh-CN",
+    "zh-TW"
   ],
-  "/free-games": [
-    "sl",
-    "es",
-    "pl",
-    "pt-BR",
-    "it",
-    "fr",
-    "ja",
-    "de",
-    "th"
+  "paths": [
+    "/",
+    "/contact",
+    "/privacy",
+    "/donate",
+    "/microsoft-automatic-rewards",
+    "/microsoft-automatic-rewards/mobile/privacy",
+    "/microsoft-automatic-rewards/mobile/website",
+    "/microsoft-automatic-rewards/mobile/test-app",
+    "/prolific-studies-notifier",
+    "/free-game-claimer",
+    "/free-games"
   ]
 }

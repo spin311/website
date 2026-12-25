@@ -8,7 +8,7 @@ import { localizedPath } from "../../helpers/localizedPaths";
 function BackArrow() {
   const navigate = useNavigate();
   const location = useLocation();
-  const { language } = useLanguage();
+  const { language, text } = useLanguage();
 
   const handleBackClick = () => {
     if (location.key === "default") {
@@ -24,7 +24,7 @@ function BackArrow() {
         <img
           className="left-arrow"
           src={`${import.meta.env.PUBLIC_URL ?? ""}/assets/svgs/left-arrow.svg`}
-          alt="left arrow"
+          alt={text.GENERAL.back}
         />
       </div>
     </div>

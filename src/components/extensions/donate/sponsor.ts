@@ -25,6 +25,11 @@ export const CURRENT_SPONSOR: Sponsor | null = {
       "一款动作游戏，每一关都是可以玩的音乐视频。欢迎在 Steam 上加入愿望单。",
     "zh-TW":
       "一款動作遊戲，每一關都是可以玩的音樂影片。歡迎在 Steam 上加入願望清單。",
+    pl: "Gra akcji, w której każdy poziom to grywalny teledysk. Dodaj ją do listy życzeń na Steamie.",
+    it: "Un gioco d’azione in cui ogni livello è un video musicale giocabile. Aggiungilo alla lista dei desideri su Steam.",
+    de: "Ein Actionspiel, in dem jedes Level ein spielbares Musikvideo ist. Setzen Sie es auf Steam auf Ihre Wunschliste.",
+    ja: "すべてのステージが、プレイできるミュージックビデオになったアクションゲームです。Steam のウィッシュリストに追加できます。",
+    th: "เกมแอ็กชันที่ทุกด่านคือมิวสิกวิดีโอที่เล่นได้ เพิ่มลงในสิ่งที่อยากได้บน Steam",
   },
   url: "https://store.steampowered.com/app/3422100/Neon_Hyperdrive/?utm_source=github&utm_medium=website&utm_campaign=sponsor&utm_content=spin311",
   logo: "sponsor-neon-hyperdrive.webp",

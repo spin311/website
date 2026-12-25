@@ -1,24 +1,11 @@
 // Checks the translation files in src/assets/translations (or the folder given as the
-// first argument):
-// - sl.json has exactly en.json's keys;
-// - each partial file (the languages only some pages have) holds a subset of
-//   en.json's keys, and every value it has keeps the English value's {placeholders},
-//   HTML tag names and link targets. Missing keys are fine: the site shows English;
-// - except on the pages with a URL per language (src/seo/localizedPages.json): Google
-//   indexes those, so each of their languages needs every key they show.
+// first argument): every language has exactly en.json's keys, and every value keeps the
+// English value's {placeholders}, HTML tag names and link targets.
 const fs = require('fs');
 const path = require('path');
 
 const dir = path.resolve(process.argv[2] || path.join(__dirname, '../src/assets/translations'));
-const PARTIAL_LANGUAGES = ['es', 'fr', 'pt-BR', 'vi', 'zh-CN', 'zh-TW', 'pl', 'it', 'de', 'ja', 'th'];
-
-const localizedPages = require('../src/seo/localizedPages.json');
-// Slovenian has every key, so only the other languages' pages need this list
-const localizedLanguages = new Set(Object.values(localizedPages).flat().filter(language => language !== 'sl'));
-const LOCALIZED_GROUPS = ['GENERAL', 'HEADER', 'CONTACT', 'EXTENSION', 'CLAIMER', 'FREE_GAMES'];
-// Not on those pages: other pages' text, and What's new, which only English and Slovenian show
-const NOT_REQUIRED = /^(HEADER\.(role|stack|proof)|CONTACT\.(meta_\w+|success_test_app)|CLAIMER\.(whats_new\w*|new\d+|prev\d+))$/;
-const REQUIRED_DONATE = /^DONATE\.(lead|github_preferred|monthly_\w+|paypal\w*|perks_title|tier\d\w*|sponsors_button|once_\w+|kofi|bitcoin\w*|cop\w+)$/;
+const { languages } = require('../src/seo/localizedPages.json');
 
 function readJson(name) {
     return JSON.parse(fs.readFileSync(path.join(dir, `${name}.json`), 'utf8'));
@@ -59,26 +46,26 @@ function compare(label, english, translated, extract) {
         : [`${label}: expected [${want.join(', ')}], found [${got.join(', ')}]`];
 }
 
-/** Problems in one partial file, as "GROUP.key: message" lines. */
-function checkPartial(en, partial) {
-    if (!isObject(partial)) {
+/** Problems in one language's file, as "GROUP.key: message" lines. */
+function checkFile(en, translated) {
+    if (!isObject(translated)) {
         return ['the file must be a JSON object of groups'];
     }
-    return Object.keys(partial).flatMap(group => {
+    return Object.keys(translated).flatMap(group => {
         if (!has(en, group)) {
             return [`${group}: group not in en.json`];
         }
-        if (!isObject(partial[group])) {
+        if (!isObject(translated[group])) {
             return [`${group}: must be an object of keys`];
         }
-        return Object.keys(partial[group]).flatMap(key => {
+        return Object.keys(translated[group]).flatMap(key => {
             const id = `${group}.${key}`;
             if (!has(en[group], key)) {
                 return [`${id}: key not in en.json`];
             }
-            const value = partial[group][key];
+            const value = translated[group][key];
             if (typeof value !== 'string' || value.trim() === '') {
-                return [`${id}: must be non-empty text (leave the key out to show English)`];
+                return [`${id}: must be non-empty text`];
             }
             const english = en[group][key];
             return [
@@ -92,42 +79,17 @@ function checkPartial(en, partial) {
 
 let failed = false;
 const en = readJson('en');
-const sl = readJson('sl');
-
 const enKeys = getAllKeys(en);
-const slKeys = getAllKeys(sl);
 
-const missingInSl = enKeys.filter(key => !slKeys.includes(key));
-const missingInEn = slKeys.filter(key => !enKeys.includes(key));
-
-if (missingInSl.length > 0 || missingInEn.length > 0) {
-    failed = true;
-    console.error('❌ Translation key mismatch detected!');
-    if (missingInSl.length > 0) {
-        console.error('Missing in `sl.json`:');
-        missingInSl.forEach(key => console.error(`  - ${key}`));
-    }
-    if (missingInEn.length > 0) {
-        console.error('Missing in `en.json`:');
-        missingInEn.forEach(key => console.error(`  - ${key}`));
-    }
-} else {
-    console.log('✅ Translation files match.');
-}
-
-const requiredKeys = enKeys.filter(
-    key => (LOCALIZED_GROUPS.includes(key.split('.')[0]) && !NOT_REQUIRED.test(key)) || REQUIRED_DONATE.test(key)
-);
-
-for (const language of PARTIAL_LANGUAGES) {
+for (const language of languages) {
     let problems;
     try {
-        const partial = readJson(language);
-        problems = checkPartial(en, partial);
-        if (localizedLanguages.has(language)) {
-            const keys = new Set(getAllKeys(partial));
-            problems.push(...requiredKeys.filter(key => !keys.has(key)).map(key => `${key}: missing, but the ${language} pages show it`));
-        }
+        const translated = readJson(language);
+        const keys = new Set(getAllKeys(translated));
+        problems = [
+            ...checkFile(en, translated),
+            ...enKeys.filter(key => !keys.has(key)).map(key => `${key}: missing`),
+        ];
     } catch (error) {
         problems = [`cannot read: ${error.message}`];
     }
@@ -136,8 +98,7 @@ for (const language of PARTIAL_LANGUAGES) {
         console.error(`❌ ${language}.json:`);
         problems.forEach(problem => console.error(`  - ${problem}`));
     } else {
-        const count = getAllKeys(readJson(language)).length;
-        console.log(`✅ ${language}.json: ${count} of ${enKeys.length} keys translated, the rest show in English.`);
+        console.log(`✅ ${language}.json: all ${enKeys.length} keys translated.`);
     }
 }
 

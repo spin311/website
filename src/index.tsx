@@ -51,7 +51,7 @@ const app = (
 // Netlify serves every page prerendered (scripts/prerender.mjs). That HTML shows the
 // default visit (English, light theme), so only visitors who match it can hydrate it;
 // everyone else, and `vite dev` where #root is empty, gets a client render. The route's
-// chunk, and the text of a language only the extension views have, are loaded first so
+// chunk, and the text of a language outside the main bundle, are loaded first so
 // the prerendered page stays on screen until the app can replace it, with no blank
 // frame or English flash in between.
 const landing = localizedLanding(

@@ -23,7 +23,7 @@
     grid-area: website;
     justify-self: end;
     align-self: center;
-    white-space: nowrap;
+    text-align: end;
 }
 
 .mt-0 {

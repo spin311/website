@@ -1,10 +1,5 @@
 import { isLanguage, Language } from "../types/enums";
-import {
-  isPartialLanguage,
-  menuLanguages,
-  normalizeLanguage,
-  resolveLanguage,
-} from "./languages";
+import { normalizeLanguage, resolveLanguage } from "./languages";
 import { localizedPath, splitLanguagePath } from "./localizedPaths";
 
 const LANGUAGE_CHOICE_KEY = "languageChoice";
@@ -75,7 +70,7 @@ export function readBrowserLanguages(): readonly string[] {
 /**
  * Where a link with `?lang=` should open: the page's own URL in that language, or null to
  * stay. The extensions link to the English URL and add `?lang=`, so they don't need to know
- * which pages have which languages. A choice saved from the language menu goes first.
+ * the site's language URLs. A choice saved from the language menu goes first.
  */
 export function localizedLanding(
   pathname: string,
@@ -87,15 +82,7 @@ export function localizedLanding(
   if (!hint || splitLanguagePath(pathname).urlLanguage) {
     return null;
   }
-  const offered = menuLanguages(pathname, search);
-  const language = [readSavedLanguage(), hint].find(
-    (candidate) => candidate !== null && offered.includes(candidate),
-  );
-  // Only the fully translated languages have the What's new section
-  if (!language || (hash === "#whats-new" && isPartialLanguage(language))) {
-    return null;
-  }
-  const localized = localizedPath(pathname, language);
+  const localized = localizedPath(pathname, readSavedLanguage() ?? hint);
   if (localized === pathname) {
     return null;
   }
@@ -138,6 +125,7 @@ export function canHydratePrerenderedHtml(
   search: string,
 ): boolean {
   const params = new URLSearchParams(search);
+  const { urlLanguage, path } = splitLanguagePath(pathname);
   // /donate?thanks=… shows a card the prerendered page doesn't have
   if (params.get("thanks")) {
     return false;
@@ -147,15 +135,13 @@ export function canHydratePrerenderedHtml(
     return false;
   }
   if (
-    visitLanguage(pathname, search) !==
-      (splitLanguagePath(pathname).urlLanguage ?? Language.ENGLISH) ||
+    visitLanguage(pathname, search) !== (urlLanguage ?? Language.ENGLISH) ||
     readStoredDarkMode()
   ) {
     return false;
   }
   // The mobile-searches form restores its last inputs from localStorage
   return !(
-    pathname.startsWith(WEBSITE_FORM_PATH) &&
-    readStorage(WEBSITE_FORM_KEY) !== null
+    path.startsWith(WEBSITE_FORM_PATH) && readStorage(WEBSITE_FORM_KEY) !== null
   );
 }

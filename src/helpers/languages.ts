@@ -4,11 +4,7 @@ import {
   PROLIFIC_STUDIES_NOTIFIER,
   SEARCH_AUTOMATIC_REWARDS,
 } from "../components/extensions/extensionInfo";
-import {
-  localizedLanguages,
-  normalizePath,
-  splitLanguagePath,
-} from "./localizedPaths";
+import { normalizePath, splitLanguagePath } from "./localizedPaths";
 
 /** Every language, in the order the language menu lists them. */
 export const ALL_LANGUAGES: readonly Language[] = [
@@ -25,24 +21,6 @@ export const ALL_LANGUAGES: readonly Language[] = [
   Language.GERMAN,
   Language.JAPANESE,
   Language.THAI,
-];
-
-/** The languages of the pages the extensions open. */
-export const EXTENSION_LANGUAGES: readonly Language[] = [
-  Language.ENGLISH,
-  Language.SLOVENIAN,
-  Language.SPANISH,
-  Language.FRENCH,
-  Language.PORTUGUESE_BRAZIL,
-  Language.VIETNAMESE,
-  Language.CHINESE_SIMPLIFIED,
-  Language.CHINESE_TRADITIONAL,
-];
-
-/** The languages the whole site is translated into. */
-export const SITE_LANGUAGES: readonly Language[] = [
-  Language.ENGLISH,
-  Language.SLOVENIAN,
 ];
 
 /** Each language's name in that language, as the menu shows it. */
@@ -62,10 +40,10 @@ export const LANGUAGE_NAMES: Record<Language, string> = {
   [Language.THAI]: "ไทย",
 };
 
-/** True for the languages only some pages have. */
-export function isPartialLanguage(language: Language): boolean {
-  return !SITE_LANGUAGES.includes(language);
-}
+const MAIN_LANGUAGES: readonly Language[] = [
+  Language.ENGLISH,
+  Language.SLOVENIAN,
+];
 
 // The pages the extensions open: /donate, /uninstall, and an extension page's welcome view
 const EXTENSION_VIEW_PATHS = ["/donate", "/uninstall"];
@@ -76,32 +54,23 @@ const WELCOME_VIEW_PATHS = [
 ];
 
 /**
- * The languages a URL without a language can be shown in: the extensions' languages on the
- * views they open, else en and sl.
+ * The languages the browser's own settings can switch a URL without a language to: every
+ * one on the views the extensions open. Elsewhere only Slovenian, because each other
+ * language has its own URL and the English one stays English for search engines and links.
  */
-export function viewLanguages(
+export function browserLanguages(
   pathname: string,
   search: string,
 ): readonly Language[] {
   const path = normalizePath(pathname);
   if (EXTENSION_VIEW_PATHS.includes(path)) {
-    return EXTENSION_LANGUAGES;
+    return ALL_LANGUAGES;
   }
   // Any non-empty value counts, as in ExtensionPage
   const isWelcome = Boolean(new URLSearchParams(search).get("welcome"));
   return isWelcome && WELCOME_VIEW_PATHS.includes(path)
-    ? EXTENSION_LANGUAGES
-    : SITE_LANGUAGES;
-}
-
-/** The language menu's entries: what this URL can show, plus the page's own URLs per language. */
-export function menuLanguages(
-  pathname: string,
-  search: string,
-): readonly Language[] {
-  const { path } = splitLanguagePath(pathname);
-  const offered = [...viewLanguages(path, search), ...localizedLanguages(path)];
-  return ALL_LANGUAGES.filter((language) => offered.includes(language));
+    ? ALL_LANGUAGES
+    : MAIN_LANGUAGES;
 }
 
 // A Map, not an object: a tag like "constructor" must not find Object.prototype's members
@@ -174,8 +143,8 @@ export type LanguageInputs = {
 };
 
 /**
- * The language to show: the URL's own (/pl/...), else the first candidate the view
- * offers, in the order saved choice, URL hint, browser languages; English when none fits.
+ * The language to show: the URL's own (/pl/...), else the saved choice, the URL hint, or
+ * the first browser language this URL can switch to; English when none fits.
  */
 export function resolveLanguage({
   pathname,
@@ -188,8 +157,12 @@ export function resolveLanguage({
   if (urlLanguage) {
     return urlLanguage;
   }
-  const offered = viewLanguages(pathname, search);
-  const match = [saved, urlHint, ...browser]
+  const asked = normalizeLanguage(saved) ?? normalizeLanguage(urlHint);
+  if (asked) {
+    return asked;
+  }
+  const offered = browserLanguages(pathname, search);
+  const match = browser
     .map(normalizeLanguage)
     .find(
       (language): language is Language =>

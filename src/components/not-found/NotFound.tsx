@@ -17,7 +17,7 @@ function NotFound() {
         <img
           className={"dogImg"}
           src={`${import.meta.env.PUBLIC_URL ?? ""}/assets/images/sniffer.jpg`}
-          alt="dog"
+          alt=""
         />
       </main>
     </>

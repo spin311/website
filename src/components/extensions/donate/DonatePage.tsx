@@ -6,6 +6,7 @@ import { useLocation, useSearchParams } from "react-router-dom";
 import { useLanguage } from "../../../context/LanguageContext";
 import useExtensionUsers from "../../../hooks/useExtensionUsers";
 import { IMAGES_URL } from "../../../helpers/images";
+import { parseWithInternalLinks } from "../../../helpers/parseInternalLinks";
 import BackArrow from "../../back-arrow/BackArrow";
 import LocalLink from "../../local-link/LocalLink";
 import { formatUsers } from "../shared/ExtensionFacts";
@@ -31,7 +32,7 @@ type SupportedProject = {
 
 /** /donate: what the donations pay for, then the ways to donate. */
 function DonatePage() {
-  const { text, language, formatHtml } = useLanguage();
+  const { text, language } = useLanguage();
   // Any non-empty `thanks` value counts. The prerendered HTML has no query string, so
   // index.tsx skips hydration when it is set (canHydratePrerenderedHtml): no mismatch.
   const [searchParams] = useSearchParams();
@@ -83,7 +84,7 @@ function DonatePage() {
             {/* Not a heading: it sits above the page's h1, and the heading order should start there */}
             <p className="donate-thanks-title">{text.DONATE.thanks_title}</p>
             <p>{text.DONATE.thanks_text}</p>
-            <p>{formatHtml(text.DONATE.thanks_contact)}</p>
+            <p>{parseWithInternalLinks(text.DONATE.thanks_contact)}</p>
           </section>
         )}
         <h1>{text.DONATE.page_title}</h1>

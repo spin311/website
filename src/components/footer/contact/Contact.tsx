@@ -74,7 +74,7 @@ export default function Contact({
         createNotification(text.CONTACT.success, "success");
       } else {
         createNotification(
-          `${text.CONTACT.error}\nError:${re.Message ?? "Error sending email. Please try again later."}`,
+          [text.CONTACT.error, re.Message].filter(Boolean).join("\n"),
           "error",
         );
       }

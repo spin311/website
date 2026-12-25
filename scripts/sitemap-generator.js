@@ -26,7 +26,7 @@ const links = [
     { url: '/free-game-claimer' },
     { url: '/free-games' },
 ].flatMap(({ url }) => {
-    const languages = localizedPages[url] ?? [];
+    const languages = localizedPages.paths.includes(url) ? localizedPages.languages : [];
     const dates = UPDATED_BY_BUILD.includes(url) ? { lastmod: today } : {};
     if (languages.length === 0) return [{ url, ...dates }];
     // Google wants every version listed, each naming all versions including itself

@@ -13,12 +13,7 @@ import enText from "../assets/translations/en.json";
 import { ReactNodeProps } from "../types/PropTypes";
 import { Language } from "../types/enums";
 import type { Translations } from "../seo/routes";
-import {
-  ALL_LANGUAGES,
-  SITE_LANGUAGES,
-  menuLanguages,
-  resolveLanguage,
-} from "../helpers/languages";
+import { ALL_LANGUAGES, resolveLanguage } from "../helpers/languages";
 import { localizedPath, splitLanguagePath } from "../helpers/localizedPaths";
 import {
   readBrowserLanguages,
@@ -34,12 +29,8 @@ type LanguageContextType = {
   urlLanguage: Language | null;
   /** The menu's value: the language asked for, which can still be loading. */
   selectedLanguage: Language;
-  /** The languages the current view can be shown in, in menu order. */
-  languages: readonly Language[];
   /** A choice from the language menu: loads the language, then shows and saves it. */
   chooseLanguage: (newLanguage: Language) => void;
-  /** The English/Slovenian flag button. */
-  toggleLanguage: () => void;
   text: Translations;
   formatTextWithLineBreaks: (text: string) => ReactNode[];
   formatHtml: (html: string) => ReactNode | string;
@@ -49,9 +40,7 @@ const LanguageContext = createContext<LanguageContextType>({
   language: Language.ENGLISH,
   urlLanguage: null,
   selectedLanguage: Language.ENGLISH,
-  languages: SITE_LANGUAGES,
   chooseLanguage: () => {},
-  toggleLanguage: () => {},
   text: {},
   formatTextWithLineBreaks: () => [],
   formatHtml: () => "",
@@ -115,9 +104,8 @@ export function LanguageProvider({ children }: ReactNodeProps) {
     [],
   );
 
-  // Reached by a link from a page that doesn't offer the language (the first page's
-  // language is loaded before the first render)
-  // Also the retry after a failed load: choosing a language again clears `failed`.
+  // After a choice from the menu (the first page's language is loaded before the first
+  // render). Also the retry after a failed load: choosing a language again clears `failed`.
   useEffect(() => {
     if (wantedText || failed === wanted) {
       return;
@@ -155,12 +143,6 @@ export function LanguageProvider({ children }: ReactNodeProps) {
     [navigate, path, pathname, hash],
   );
 
-  const toggleLanguage = () => {
-    chooseLanguage(
-      language === Language.ENGLISH ? Language.SLOVENIAN : Language.ENGLISH,
-    );
-  };
-
   const formatTextWithLineBreaks = (text: string) => {
     return text.split("\n").map((line, index) => (
       <React.Fragment key={index}>
@@ -180,9 +162,7 @@ export function LanguageProvider({ children }: ReactNodeProps) {
         language,
         urlLanguage,
         selectedLanguage,
-        languages: menuLanguages(pathname, search),
         chooseLanguage,
-        toggleLanguage,
         text,
         formatTextWithLineBreaks,
         formatHtml,

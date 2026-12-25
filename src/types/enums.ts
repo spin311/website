@@ -1,9 +1,4 @@
-/**
- * English and Slovenian translate the whole site. The others translate only some pages:
- * those the browser extensions open (src/helpers/languages.ts) and those with a URL per
- * language (src/seo/localizedPages.json). They fall back to English key by key
- * (src/helpers/translations.ts).
- */
+/** The site's languages. Every page is translated into all of them. */
 export enum Language {
   ENGLISH = "en",
   SLOVENIAN = "sl",
