@@ -511,6 +511,21 @@
     "tag_none": "一致するタグがありません。",
     "image_alt": "今無料のゲーム。無料で入手してずっと遊べるゲームの画像付き"
   },
+  "FREE_GAMES_EPIC": {
+    "meta_title": "Epic Games の無料ゲーム: 今日の配布と次回の予定",
+    "meta_description": "Epic Games ストアで今無料のゲームと終了日時、次に無料になるゲームの一覧です。1時間ごとに Epic の情報と照合しています。",
+    "title": "Epic で今無料のゲーム",
+    "lead": "今日 Epic Games ストアで無料で入手でき、ずっと手元に残るゲームと、終了日時、次に無料になるゲームをまとめています。1時間ごとに Epic の情報と照合しています。",
+    "empty": "現在、Epic で無料の PC ゲームはありません。次の更新後にもう一度ご覧ください。",
+    "nav_phones": "スマートフォンで無料",
+    "phones_text": "Epic が Android と iOS 向けのストアで配布しているゲームです。同じ Epic アカウントを使い、スマートフォンで入手します。",
+    "about_title": "Epic の無料ゲームについて",
+    "about1": "Epic の無料ゲームは通常、毎週木曜日の中央ヨーロッパ時間17時に入れ替わります。年末のキャンペーン中は毎日新しいゲームが配布されます。",
+    "about2": "入手には無料の Epic アカウントが必要です。ストアのサイトまたはランチャーから入手できます。入手したゲームは、配布が終わったあともライブラリに残ります。",
+    "about3": "一覧には、Epic の無料配布ではなく、期間限定で100%オフになっているゲームも含まれます。これらとスマートフォン向けゲームの情報は <a href='https://www.gamerpower.com/' target='_blank' rel='noopener noreferrer'>GamerPower</a> によるものです。",
+    "all_stores": "すべてのストアの無料ゲームを見る",
+    "only_epic": "Epic の無料ゲームだけを見る"
+  },
   "APP_PRIVACY": {
     "meta_title": "Search Automatic Rewards アプリのプライバシーポリシー",
     "meta_description": "Svit Spindler のモバイルアプリ Search Automatic Rewards が収集するデータと、その利用方法について。",

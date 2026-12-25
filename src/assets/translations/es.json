@@ -511,6 +511,21 @@
     "tag_none": "Ninguna etiqueta coincide.",
     "image_alt": "Juegos gratis ahora mismo, con imágenes de juegos que puedes quedarte gratis"
   },
+  "FREE_GAMES_EPIC": {
+    "meta_title": "Juegos gratis de Epic Games hoy y los próximos",
+    "meta_description": "Qué juegos están gratis ahora en la Epic Games Store, cuándo termina cada oferta y cuáles vienen después. Se compara con la lista de Epic cada hora.",
+    "title": "Juegos gratis de Epic ahora mismo",
+    "lead": "Juegos que hoy puedes quedarte gratis en la Epic Games Store, cuándo termina cada oferta y cuáles vienen después. La lista se compara con la de Epic cada hora.",
+    "empty": "Ahora mismo no hay juegos de PC gratis en Epic. Vuelve después de la próxima actualización.",
+    "nav_phones": "Gratis en el móvil",
+    "phones_text": "Epic regala estos juegos en su tienda para Android e iOS. Se consiguen en el móvil, con la misma cuenta de Epic.",
+    "about_title": "Sobre los juegos gratis de Epic",
+    "about1": "Epic suele cambiar sus juegos gratis cada jueves a las 17:00, hora central europea. Durante su promoción navideña hay un juego nuevo cada día.",
+    "about2": "Para conseguir un juego necesitas una cuenta gratuita de Epic, en la web de la tienda o en su launcher. El juego se queda en tu biblioteca cuando termina la oferta.",
+    "about3": "Algunos juegos de la lista no son parte de la promoción de Epic: tienen un 100 % de descuento durante un tiempo. Esos y los de móvil vienen de <a href='https://www.gamerpower.com/' target='_blank' rel='noopener noreferrer'>GamerPower</a>.",
+    "all_stores": "Ver los juegos gratis de todas las tiendas",
+    "only_epic": "Ver solo los juegos gratis de Epic"
+  },
   "APP_PRIVACY": {
     "meta_title": "Política de privacidad de la app Search Automatic Rewards",
     "meta_description": "Qué datos recopila la app móvil Search Automatic Rewards de Svit Spindler y cómo se usan.",

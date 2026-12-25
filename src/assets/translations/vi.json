@@ -511,6 +511,21 @@
     "tag_none": "Không có thẻ nào khớp.",
     "image_alt": "Game miễn phí hiện nay, kèm hình ảnh các game bạn có thể nhận miễn phí và giữ luôn"
   },
+  "FREE_GAMES_EPIC": {
+    "meta_title": "Game miễn phí trên Epic Games hôm nay và sắp tới",
+    "meta_description": "Game nào đang miễn phí trên Epic Games Store, khi nào hết hạn và game nào sắp tới. Được đối chiếu với danh sách của Epic mỗi giờ.",
+    "title": "Game Epic đang miễn phí",
+    "lead": "Những game bạn có thể nhận miễn phí và giữ luôn trên Epic Games Store hôm nay, khi nào hết hạn và game nào sắp tới. Danh sách được đối chiếu với danh sách của Epic mỗi giờ.",
+    "empty": "Hiện Epic chưa có game PC miễn phí. Hãy quay lại sau lần cập nhật tới.",
+    "nav_phones": "Miễn phí trên điện thoại",
+    "phones_text": "Epic tặng những game này trong cửa hàng dành cho Android và iOS. Bạn nhận chúng trên điện thoại, bằng cùng tài khoản Epic.",
+    "about_title": "Về game miễn phí của Epic",
+    "about1": "Epic thường đổi game miễn phí vào thứ Năm hằng tuần, lúc 17:00 giờ Trung Âu. Trong đợt tặng game cuối năm, mỗi ngày có một game mới.",
+    "about2": "Bạn cần một tài khoản Epic miễn phí để nhận game, trên trang web của cửa hàng hoặc trong launcher. Game đã nhận vẫn ở trong thư viện của bạn sau khi hết hạn.",
+    "about3": "Một số game trong danh sách không thuộc đợt tặng của Epic mà được giảm giá 100% trong một thời gian. Những game này và game điện thoại lấy từ <a href='https://www.gamerpower.com/' target='_blank' rel='noopener noreferrer'>GamerPower</a>.",
+    "all_stores": "Xem game miễn phí ở mọi cửa hàng",
+    "only_epic": "Chỉ xem game miễn phí của Epic"
+  },
   "APP_PRIVACY": {
     "meta_title": "Chính sách quyền riêng tư: ứng dụng Search Automatic Rewards",
     "meta_description": "Ứng dụng di động Search Automatic Rewards của Svit Spindler thu thập dữ liệu gì và dữ liệu đó được dùng ra sao.",

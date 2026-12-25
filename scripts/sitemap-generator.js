@@ -1,6 +1,6 @@
 // Writes the sitemap. `npm run build` runs it with build/sitemap.xml; without an argument it
-// refreshes the committed public/sitemap.xml. Only /free-games gets a <lastmod>: every build
-// updates its list, and search engines stop trusting dates that change on unchanged pages.
+// refreshes the committed public/sitemap.xml. Only the free games pages get a <lastmod>: every build
+// updates their list, and search engines stop trusting dates that change on unchanged pages.
 // Pages with noindex (see NOINDEX_PATHS in src/seo/routes.ts) stay out of it.
 const { SitemapStream, streamToPromise } = require('sitemap');
 const { writeFileSync, mkdirSync, existsSync } = require('fs');
@@ -10,7 +10,7 @@ const localizedPages = require('../src/seo/localizedPages.json');
 const HOSTNAME = 'https://svitspindler.com';
 
 const today = new Date().toISOString().slice(0, 10);
-const UPDATED_BY_BUILD = ['/free-games'];
+const UPDATED_BY_BUILD = ['/free-games', '/free-games/epic'];
 
 // Define links for your routes
 const links = [
@@ -26,6 +26,7 @@ const links = [
     { url: '/prolific-studies-notifier' },
     { url: '/free-game-claimer' },
     { url: '/free-games' },
+    { url: '/free-games/epic' },
 ].flatMap(({ url }) => {
     const languages = localizedPages.paths.includes(url) ? localizedPages.languages : [];
     const dates = UPDATED_BY_BUILD.includes(url) ? { lastmod: today } : {};

@@ -247,6 +247,14 @@ const ROUTES: RouteDefinition[] = [
     }),
     image: "free-games",
   },
+  {
+    path: "/free-games/epic",
+    meta: (text) => ({
+      title: text.FREE_GAMES_EPIC.meta_title,
+      description: text.FREE_GAMES_EPIC.meta_description,
+    }),
+    image: "free-games",
+  },
 ];
 
 /** Not a route of its own: the page behind the `*` route and Netlify's 404. */
