@@ -511,6 +511,21 @@
     "tag_none": "Żaden tag nie pasuje.",
     "image_alt": "Gry teraz za darmo, z obrazkami gier, które możesz zachować bez opłat"
   },
+  "FREE_GAMES_EPIC": {
+    "meta_title": "Darmowe gry Epic Games dziś i kolejne tytuły",
+    "meta_description": "Które gry są teraz za darmo w Epic Games Store, kiedy kończy się promocja i co będzie następne. Lista jest co godzinę porównywana z listą Epic.",
+    "title": "Darmowe gry Epic teraz",
+    "lead": "Gry, które możesz dziś odebrać za darmo i zachować w Epic Games Store, kiedy kończy się promocja i co będzie następne. Lista jest co godzinę porównywana z listą Epic.",
+    "empty": "Obecnie nie ma w Epic darmowych gier na PC. Zajrzyj tu po następnej aktualizacji.",
+    "nav_phones": "Za darmo na telefonie",
+    "phones_text": "Epic rozdaje te gry w swoim sklepie na Androida i iOS. Odbierasz je na telefonie, na tym samym koncie Epic.",
+    "about_title": "O darmowych grach Epic",
+    "about1": "Epic zwykle zmienia darmowe gry w każdy czwartek o 17:00 czasu środkowoeuropejskiego. W czasie świątecznej promocji nowa gra jest codziennie.",
+    "about2": "Do odebrania gry potrzebujesz darmowego konta Epic. Zrobisz to na stronie sklepu albo w jego launcherze. Odebrana gra zostaje w Twojej bibliotece także po zakończeniu promocji.",
+    "about3": "Niektóre gry z listy nie należą do promocji Epic, tylko przez pewien czas mają zniżkę 100%. Te gry i gry na telefon pochodzą z <a href='https://www.gamerpower.com/' target='_blank' rel='noopener noreferrer'>GamerPower</a>.",
+    "all_stores": "Zobacz darmowe gry ze wszystkich sklepów",
+    "only_epic": "Zobacz tylko darmowe gry Epic"
+  },
   "APP_PRIVACY": {
     "meta_title": "Polityka prywatności aplikacji Search Automatic Rewards",
     "meta_description": "Jakie dane zbiera aplikacja mobilna Search Automatic Rewards, której autorem jest Svit Spindler, i jak są one wykorzystywane.",

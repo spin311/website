@@ -13,8 +13,6 @@ import {
   faPlus,
   faPuzzlePiece,
 } from "@fortawesome/free-solid-svg-icons";
-import { faChrome } from "@fortawesome/free-brands-svg-icons/faChrome";
-import { faFirefoxBrowser } from "@fortawesome/free-brands-svg-icons/faFirefoxBrowser";
 
 import { useLanguage } from "../../context/LanguageContext";
 import { IMAGES_URL } from "../../helpers/images";
@@ -22,43 +20,37 @@ import { parseWithInternalLinks } from "../../helpers/parseInternalLinks";
 import JsonLd from "../../seo/JsonLd";
 import RouteMeta from "../../seo/RouteMeta";
 import { freeGamesList } from "../../seo/structuredData";
-import { Link, Section } from "../../types/ComponentTypes";
-import { FREE_GAME_CLAIMER } from "../extensions/extensionInfo";
+import { Section } from "../../types/ComponentTypes";
 import Contact from "../footer/contact/Contact";
 import Footer from "../footer/Footer";
 import Header from "../header/Header";
 import SidebarMenu from "../sidebar-menu/SidebarMenu";
+import { claimerHeaderLinks } from "./claimerLinks";
+import ClaimerSection from "./ClaimerSection";
 import { applyControls, availableControls, DEFAULT_CONTROLS } from "./controls";
 import { FREE_GAMES_DATA } from "./freeGamesData";
 import DlcSection from "./DlcSection";
 import GameGrid from "./GameGrid";
 import ListControls from "./ListControls";
+import ListStatus from "./ListStatus";
 import OfferList from "./OfferList";
-import {
-  formatDay,
-  formatMoment,
-  gameState,
-  isStale,
-  splitIntoSections,
-} from "./schedule";
+import { formatDay, gameState, splitIntoSections } from "./schedule";
 import { useClock } from "./useClock";
 import { useControls } from "./useControls";
 import LocalLink from "../local-link/LocalLink";
 import SponsorSection from "../sponsors/SponsorSection";
 
 export const FREE_GAMES_PATH = "/free-games";
-// Installs from this page show up as "website / free-games" in the stores' reports.
-const UTM = "utm_source=website&utm_medium=free-games";
+const UTM_MEDIUM = "free-games";
 // Written next to the page by scripts/free-games/fetch.mjs
 const RSS_URL = "https://svitspindler.com/free-games.xml";
-const withUtm = (url: string) => `${url.split("?")[0]}?${UTM}`;
 
 function FreeGamesPage() {
   const { text, language, formatHtml } = useLanguage();
   const t = text.FREE_GAMES;
   const data = FREE_GAMES_DATA;
   const clock = useClock(data?.updatedAt);
-  const { now, timeZone } = clock;
+  const { now } = clock;
   const [chosen, changeControls] = useControls();
   const searchInput = useRef<HTMLInputElement>(null);
 
@@ -101,29 +93,6 @@ function FreeGamesPage() {
     { id: "about-list", icon: faCircleInfo, text: t.nav_about },
     { id: "contact", icon: faAddressBook, text: text.CONTACT.contact },
   ];
-  const headerLinks: Link[] = [
-    {
-      href: FREE_GAME_CLAIMER.page,
-      text: FREE_GAME_CLAIMER.name,
-      icon: faGamepad,
-      link: true,
-      internal: true,
-    },
-    {
-      href: withUtm(FREE_GAME_CLAIMER.chromeUrl),
-      text: text.EXTENSION.add_chrome,
-      icon: faChrome,
-      link: true,
-      internal: false,
-    },
-    {
-      href: withUtm(FREE_GAME_CLAIMER.firefoxUrl),
-      text: text.EXTENSION.add_firefox,
-      icon: faFirefoxBrowser,
-      link: true,
-      internal: false,
-    },
-  ];
 
   return (
     <>
@@ -149,37 +118,19 @@ function FreeGamesPage() {
                 {parseWithInternalLinks(text.HEADER.byline)}
               </p>
             }
-            links={headerLinks}
+            links={claimerHeaderLinks(UTM_MEDIUM, text)}
             image={{ src: `${IMAGES_URL}/claimer.webp`, alt: "" }}
           />
 
           <section id="games">
             <p className="ext-lead">{t.lead}</p>
+            <p>
+              <LocalLink to="/free-games/epic">
+                {text.FREE_GAMES_EPIC.only_epic}
+              </LocalLink>
+            </p>
             <h2>{t.nav_free}</h2>
-            {data && (
-              <p className="fg-updated">
-                {t.updated.replace(
-                  "{date}",
-                  formatMoment(data.updatedAt, language, timeZone),
-                )}
-              </p>
-            )}
-            {data && data.failedSources.length > 0 && (
-              <p className="fg-notice" role="status">
-                {t.failed_sources.replace(
-                  "{sources}",
-                  data.failedSources.join(", "),
-                )}
-              </p>
-            )}
-            {data && isStale(data.updatedAt, now) && (
-              <p className="fg-notice" role="status">
-                {t.stale.replace(
-                  "{date}",
-                  formatMoment(data.updatedAt, language, timeZone),
-                )}
-              </p>
-            )}
+            {data && <ListStatus data={data} clock={clock} />}
             {available.length > 0 && (
               <ListControls
                 games={available}
@@ -249,31 +200,7 @@ function FreeGamesPage() {
             </section>
           )}
 
-          <section id="claimer">
-            <h2>{t.claimer_title}</h2>
-            <p>{t.claimer_text}</p>
-            <p className="fg-actions">
-              <a
-                className="fg-claim"
-                href={withUtm(FREE_GAME_CLAIMER.chromeUrl)}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                {text.EXTENSION.add_chrome}
-              </a>
-              <a
-                className="fg-claim"
-                href={withUtm(FREE_GAME_CLAIMER.firefoxUrl)}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                {text.EXTENSION.add_firefox}
-              </a>
-              <LocalLink to={FREE_GAME_CLAIMER.page}>
-                {t.how_it_works}
-              </LocalLink>
-            </p>
-          </section>
+          <ClaimerSection medium={UTM_MEDIUM} />
 
           <section id="about-list">
             <h2>{t.nav_about}</h2>

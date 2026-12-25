@@ -84,6 +84,12 @@
   status = 200
   force = true
 
+[[redirects]]
+  from = "/free-games/epic"
+  to = "/free-games/epic/index.html"
+  status = 200
+  force = true
+
 # The app downloads moved to a GitHub release (bandwidth); old links still reach them.
 [[redirects]]
   from = "/assets/files/Gobar.apk"

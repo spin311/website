@@ -511,6 +511,21 @@
     "tag_none": "Nenhum marcador corresponde.",
     "image_alt": "Jogos grátis agora, com imagens de jogos que você pode resgatar e manter de graça"
   },
+  "FREE_GAMES_EPIC": {
+    "meta_title": "Jogos grátis da Epic Games hoje e os próximos",
+    "meta_description": "Quais jogos estão grátis agora na Epic Games Store, quando cada oferta termina e o que vem depois. Comparado com a lista da Epic a cada hora.",
+    "title": "Jogos grátis da Epic agora",
+    "lead": "Jogos que você pode resgatar de graça hoje na Epic Games Store e manter, quando cada oferta termina e o que vem depois. A lista é comparada com a da Epic a cada hora.",
+    "empty": "Nenhum jogo de PC está grátis na Epic no momento. Volte depois da próxima atualização.",
+    "nav_phones": "Grátis no celular",
+    "phones_text": "A Epic dá estes jogos na loja dela para Android e iOS. O resgate é feito no celular, com a mesma conta da Epic.",
+    "about_title": "Sobre os jogos grátis da Epic",
+    "about1": "A Epic costuma trocar os jogos grátis toda quinta-feira às 17h no horário da Europa Central. Na promoção de fim de ano, há um jogo novo por dia.",
+    "about2": "Para resgatar um jogo, você precisa de uma conta gratuita da Epic, no site da loja ou no launcher. O jogo resgatado continua na sua biblioteca depois do fim da oferta.",
+    "about3": "Alguns jogos da lista não fazem parte da promoção da Epic: estão com 100% de desconto por um tempo. Esses e os de celular vêm do <a href='https://www.gamerpower.com/' target='_blank' rel='noopener noreferrer'>GamerPower</a>.",
+    "all_stores": "Ver jogos grátis de todas as lojas",
+    "only_epic": "Ver só os jogos grátis da Epic"
+  },
   "APP_PRIVACY": {
     "meta_title": "Política de privacidade do app Search Automatic Rewards",
     "meta_description": "Quais dados o app Search Automatic Rewards para celular, de Svit Spindler, coleta e como eles são usados.",

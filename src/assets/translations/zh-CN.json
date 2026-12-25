@@ -511,6 +511,21 @@
     "tag_none": "没有匹配的标签。",
     "image_alt": "当前免费游戏，配有可免费领取并永久保留的游戏图片"
   },
+  "FREE_GAMES_EPIC": {
+    "meta_title": "Epic Games 今日免费游戏与下期预告",
+    "meta_description": "Epic Games 商店当前有哪些免费游戏、何时结束、接下来是什么。每小时与 Epic 的列表核对一次。",
+    "title": "Epic 当前免费游戏",
+    "lead": "今天可在 Epic Games 商店免费领取并永久保留的游戏、结束时间，以及接下来的游戏。列表每小时与 Epic 核对一次。",
+    "empty": "Epic 目前没有免费的 PC 游戏。请在下次更新后再来看看。",
+    "nav_phones": "手机版免费游戏",
+    "phones_text": "这些游戏由 Epic 在其 Android 和 iOS 商店中赠送。请在手机上用同一个 Epic 账户领取。",
+    "about_title": "关于 Epic 的免费游戏",
+    "about1": "Epic 通常在每周四中欧时间 17:00 更换免费游戏。年末赠送活动期间，每天都有一款新游戏。",
+    "about2": "领取游戏需要一个免费的 Epic 账户，可在商店网站或启动器中领取。活动结束后，已领取的游戏仍会保留在您的游戏库中。",
+    "about3": "列表中有些游戏不属于 Epic 的赠送活动，而是限时 100% 折扣。这些游戏和手机游戏的信息来自 <a href='https://www.gamerpower.com/' target='_blank' rel='noopener noreferrer'>GamerPower</a>。",
+    "all_stores": "查看所有商店的免费游戏",
+    "only_epic": "只看 Epic 的免费游戏"
+  },
   "APP_PRIVACY": {
     "meta_title": "Search Automatic Rewards 应用隐私政策",
     "meta_description": "Svit Spindler 开发的 Search Automatic Rewards 移动应用收集哪些数据，以及如何使用这些数据。",

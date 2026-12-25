@@ -511,6 +511,21 @@
     "tag_none": "Kein Tag passt.",
     "image_alt": "Aktuelle Gratis-Spiele, mit Bildern von Spielen, die Sie kostenlos behalten können"
   },
+  "FREE_GAMES_EPIC": {
+    "meta_title": "Epic Games: kostenlose Spiele heute und was als Nächstes kommt",
+    "meta_description": "Welche Spiele im Epic Games Store gerade gratis sind, wann die Aktionen enden und was als Nächstes kommt. Stündlich mit Epics Liste abgeglichen.",
+    "title": "Aktuelle Gratis-Spiele bei Epic",
+    "lead": "Spiele, die Sie heute im Epic Games Store gratis bekommen und behalten können, wann die Aktionen enden und was als Nächstes kommt. Die Liste wird stündlich mit der von Epic abgeglichen.",
+    "empty": "Gerade gibt es bei Epic keine Gratis-Spiele für den PC. Schauen Sie nach der nächsten Aktualisierung wieder vorbei.",
+    "nav_phones": "Gratis auf dem Smartphone",
+    "phones_text": "Diese Spiele verschenkt Epic in seinem Store für Android und iOS. Sie holen sie auf dem Smartphone mit demselben Epic-Konto ab.",
+    "about_title": "Über die Gratis-Spiele von Epic",
+    "about1": "Epic wechselt seine Gratis-Spiele in der Regel jeden Donnerstag um 17:00 Uhr mitteleuropäischer Zeit. Während der Weihnachtsaktion gibt es jeden Tag ein neues Spiel.",
+    "about2": "Zum Abholen brauchen Sie ein kostenloses Epic-Konto. Es geht auf der Website des Stores oder im Launcher. Ein abgeholtes Spiel bleibt auch nach dem Ende der Aktion in Ihrer Bibliothek.",
+    "about3": "Einige Spiele hier gehören nicht zu Epics eigener Aktion, sondern sind eine Zeit lang um 100 % reduziert. Diese und die Smartphone-Spiele stammen von <a href='https://www.gamerpower.com/' target='_blank' rel='noopener noreferrer'>GamerPower</a>.",
+    "all_stores": "Gratis-Spiele in allen Stores ansehen",
+    "only_epic": "Nur die Gratis-Spiele von Epic ansehen"
+  },
   "APP_PRIVACY": {
     "meta_title": "Datenschutzerklärung der App Search Automatic Rewards",
     "meta_description": "Welche Daten die mobile App Search Automatic Rewards von Svit Spindler erhebt und wie sie verwendet werden.",

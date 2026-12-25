@@ -511,6 +511,21 @@
     "tag_none": "No tag matches.",
     "image_alt": "Free games right now, with pictures of games you can keep for free"
   },
+  "FREE_GAMES_EPIC": {
+    "meta_title": "Epic Games Free Games Today: Current List and What's Next",
+    "meta_description": "Which games are free on the Epic Games Store right now, when each offer ends and what comes next. Checked against Epic's own list every hour.",
+    "title": "Free Epic games right now",
+    "lead": "Games you can keep for free on the Epic Games Store today, when each offer ends and what comes next. The list is checked against Epic's own every hour.",
+    "empty": "No PC games are free on Epic right now. Check back after the next update.",
+    "nav_phones": "Free on phones",
+    "phones_text": "Epic gives these away in its store for Android and iOS. You claim them on a phone, with the same Epic account.",
+    "about_title": "About Epic's free games",
+    "about1": "Epic usually changes its free games every Thursday at 17:00 Central European Time (11:00 in New York). During its holiday giveaway there is a new game every day.",
+    "about2": "You need a free Epic account to claim a game, on the store's website or in its launcher. A claimed game stays in your library after the offer ends.",
+    "about3": "Some games here aren't part of Epic's own giveaway: they are 100% off for a while. Those and the phone games come from <a href='https://www.gamerpower.com/' target='_blank' rel='noopener noreferrer'>GamerPower</a>.",
+    "all_stores": "See free games on all stores",
+    "only_epic": "See only Epic's free games"
+  },
   "APP_PRIVACY": {
     "meta_title": "Privacy policy of the Search Automatic Rewards app",
     "meta_description": "What data the Search Automatic Rewards mobile app by Svit Spindler collects and how it is used.",

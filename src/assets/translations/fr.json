@@ -511,6 +511,21 @@
     "tag_none": "Aucun tag ne correspond.",
     "image_alt": "Les jeux gratuits du moment, avec des images de jeux que vous pouvez garder gratuitement"
   },
+  "FREE_GAMES_EPIC": {
+    "meta_title": "Jeux gratuits Epic Games du jour et prochains jeux",
+    "meta_description": "Les jeux gratuits en ce moment sur l’Epic Games Store, la fin de chaque offre et les prochains jeux. Comparé à la liste d’Epic toutes les heures.",
+    "title": "Les jeux gratuits d’Epic en ce moment",
+    "lead": "Les jeux que vous pouvez garder gratuitement aujourd’hui sur l’Epic Games Store, la fin de chaque offre et les prochains jeux. La liste est comparée à celle d’Epic toutes les heures.",
+    "empty": "Aucun jeu PC gratuit sur Epic pour le moment. Revenez après la prochaine mise à jour.",
+    "nav_phones": "Gratuits sur téléphone",
+    "phones_text": "Epic offre ces jeux dans sa boutique pour Android et iOS. Vous les récupérez sur un téléphone, avec le même compte Epic.",
+    "about_title": "À propos des jeux gratuits d’Epic",
+    "about1": "Epic change généralement ses jeux gratuits chaque jeudi à 17 h, heure d’Europe centrale. Pendant l’opération de fin d’année, il y a un nouveau jeu chaque jour.",
+    "about2": "Il faut un compte Epic gratuit pour récupérer un jeu, sur le site de la boutique ou dans son launcher. Un jeu récupéré reste dans votre bibliothèque après la fin de l’offre.",
+    "about3": "Certains jeux de la liste ne font pas partie de l’opération d’Epic : ils sont à -100 % pendant un temps. Ces jeux et ceux pour téléphone viennent de <a href='https://www.gamerpower.com/' target='_blank' rel='noopener noreferrer'>GamerPower</a>.",
+    "all_stores": "Voir les jeux gratuits de toutes les boutiques",
+    "only_epic": "Voir seulement les jeux gratuits d’Epic"
+  },
   "APP_PRIVACY": {
     "meta_title": "Politique de confidentialité de l’appli Search Automatic Rewards",
     "meta_description": "Quelles données l’appli mobile Search Automatic Rewards de Svit Spindler collecte et comment elles sont utilisées.",

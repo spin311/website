@@ -511,6 +511,21 @@
     "tag_none": "Nobena oznaka ne ustreza.",
     "image_alt": "Trenutno brezplačne igre s slikami iger, ki jih lahko brezplačno obdržite"
   },
+  "FREE_GAMES_EPIC": {
+    "meta_title": "Brezplačne igre na Epic Games danes in kaj sledi",
+    "meta_description": "Katere igre so zdaj brezplačne v trgovini Epic Games, kdaj se ponudba konča in kaj sledi. Seznam se vsako uro primerja z Epicovim.",
+    "title": "Brezplačne Epicove igre zdaj",
+    "lead": "Igre, ki jih danes lahko brezplačno obdržite v trgovini Epic Games, kdaj se ponudba konča in kaj sledi. Seznam se vsako uro primerja z Epicovim.",
+    "empty": "Na Epicu trenutno ni brezplačnih iger za računalnik. Preverite znova po naslednji osvežitvi.",
+    "nav_phones": "Brezplačno na telefonu",
+    "phones_text": "Te igre Epic podarja v svoji trgovini za Android in iOS. Prevzamete jih na telefonu z istim Epicovim računom.",
+    "about_title": "O Epicovih brezplačnih igrah",
+    "about1": "Epic brezplačne igre običajno zamenja vsak četrtek ob 17. uri po srednjeevropskem času. Med praznično akcijo je nova igra vsak dan.",
+    "about2": "Za prevzem igre potrebujete brezplačen Epicov račun. Igro prevzamete na spletni strani trgovine ali v njenem zaganjalniku. Prevzeta igra ostane v vaši knjižnici tudi po koncu ponudbe.",
+    "about3": "Nekatere igre na seznamu niso del Epicove akcije, ampak so nekaj časa znižane za 100 %. Te igre in igre za telefon so s strani <a href='https://www.gamerpower.com/' target='_blank' rel='noopener noreferrer'>GamerPower</a>.",
+    "all_stores": "Brezplačne igre v vseh trgovinah",
+    "only_epic": "Samo Epicove brezplačne igre"
+  },
   "APP_PRIVACY": {
     "meta_title": "Politika zasebnosti aplikacije Search Automatic Rewards",
     "meta_description": "Katere podatke zbira mobilna aplikacija Search Automatic Rewards Svita Spindlerja in kako se uporabljajo.",

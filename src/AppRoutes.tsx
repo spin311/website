@@ -83,6 +83,10 @@ const FreeGames = lazyPage(
   () => import("./components/free-games/FreeGamesPage"),
 );
 
+const EpicFreeGames = lazyPage(
+  () => import("./components/free-games/EpicFreeGamesPage"),
+);
+
 const SponsorsPage = lazyPage(
   () => import("./components/sponsors/SponsorsPage"),
 );
@@ -100,6 +104,7 @@ const PAGES_BY_PATH: Record<string, Page> = {
   "/prolific-studies-notifier": ProlificStudiesNotifier,
   "/free-game-claimer": FreeGameClaimer,
   "/free-games": FreeGames,
+  "/free-games/epic": EpicFreeGames,
 };
 
 /** Downloads the chunk of the page that `pathname` shows (the not-found page if none). */
@@ -153,6 +158,7 @@ function AppRoutes() {
               />
               <Route path="/free-game-claimer" element={<FreeGameClaimer />} />
               <Route path="/free-games" element={<FreeGames />} />
+              <Route path="/free-games/epic" element={<EpicFreeGames />} />
 
               <Route path="*" element={<NotFound />} />
             </Routes>
