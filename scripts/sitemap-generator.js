@@ -18,6 +18,7 @@ const links = [
     { url: '/contact' },
     { url: '/privacy' },
     { url: '/donate' },
+    { url: '/sponsors' },
     { url: '/microsoft-automatic-rewards' },
     { url: '/microsoft-automatic-rewards/mobile/privacy' },
     { url: '/microsoft-automatic-rewards/mobile/website' },

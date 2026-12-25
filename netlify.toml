@@ -31,6 +31,12 @@
   force = true
 
 [[redirects]]
+  from = "/sponsors"
+  to = "/sponsors/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
   from = "/uninstall"
   to = "/uninstall/index.html"
   status = 200

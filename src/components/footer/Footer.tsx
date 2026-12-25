@@ -22,6 +22,7 @@ function Footer() {
           {text.GENERAL.gh_code} <FontAwesomeIcon icon={faGithub} />
         </a>
         <LocalLink to="/privacy">{text.GENERAL.privacy}</LocalLink>
+        <LocalLink to="/sponsors">{text.GENERAL.sponsorship}</LocalLink>
       </p>
     </footer>
   );

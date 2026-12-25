@@ -83,10 +83,15 @@ const FreeGames = lazyPage(
   () => import("./components/free-games/FreeGamesPage"),
 );
 
+const SponsorsPage = lazyPage(
+  () => import("./components/sponsors/SponsorsPage"),
+);
+
 const PAGES_BY_PATH: Record<string, Page> = {
   "/contact": ContactMe,
   "/privacy": PrivacyPolicy,
   "/donate": DonatePage,
+  "/sponsors": SponsorsPage,
   "/uninstall": Uninstall,
   "/microsoft-automatic-rewards": MicrosoftAutomaticRewards,
   "/microsoft-automatic-rewards/mobile/privacy": Privacy,
@@ -124,6 +129,7 @@ function AppRoutes() {
               <Route path="/contact" element={<ContactMe />} />
               <Route path="/privacy" element={<PrivacyPolicy />} />
               <Route path="/donate" element={<DonatePage />} />
+              <Route path="/sponsors" element={<SponsorsPage />} />
               <Route path="/uninstall" element={<Uninstall />} />
               <Route
                 path="/microsoft-automatic-rewards"
