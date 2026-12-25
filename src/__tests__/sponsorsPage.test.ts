@@ -1,15 +1,15 @@
 import { describe, expect, it } from "vitest";
 
-import { CURRENT_SPONSOR } from "../components/extensions/donate/sponsor";
 import {
   OPEN_SPONSOR_PLACES,
   REACH,
 } from "../components/sponsors/sponsorOffer";
+import { SPONSORS } from "../components/sponsors/sponsors";
 import { getPageMeta } from "../seo/routes";
 
 describe("/sponsors", () => {
-  it("counts the current sponsor as one of the two places", () => {
-    expect(OPEN_SPONSOR_PLACES).toBe(CURRENT_SPONSOR ? 1 : 2);
+  it("counts the open places out of three", () => {
+    expect(OPEN_SPONSOR_PLACES).toBe(3 - SPONSORS.length);
   });
 
   it("has its own title and only an English version", () => {
