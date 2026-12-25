@@ -2,6 +2,7 @@ import { CURRENT_SPONSOR } from "../extensions/donate/sponsor";
 
 const MAX_SPONSORS = 2;
 
+/** CURRENT_SPONSOR holds one sponsor: set this to 0 by hand when a second one pays. */
 export const OPEN_SPONSOR_PLACES = MAX_SPONSORS - (CURRENT_SPONSOR ? 1 : 0);
 
 /**

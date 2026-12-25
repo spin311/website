@@ -13,7 +13,6 @@ import {
   PROLIFIC_STUDIES_NOTIFIER,
   SEARCH_AUTOMATIC_REWARDS,
 } from "../extensions/extensionInfo";
-import { CURRENT_SPONSOR } from "../extensions/donate/sponsor";
 import { formatUsers } from "../extensions/shared/ExtensionFacts";
 import Footer from "../footer/Footer";
 import LocalLink from "../local-link/LocalLink";
@@ -82,8 +81,7 @@ function SponsorsPage() {
           <p>
             {OPEN_SPONSOR_PLACES === 0
               ? "Both places are taken right now. Write to me if you want the next one."
-              : `${OPEN_SPONSOR_PLACES} of 2 places ${OPEN_SPONSOR_PLACES === 1 ? "is" : "are"} free.`}
-            {CURRENT_SPONSOR && ` ${CURRENT_SPONSOR.name} is sponsoring now.`}{" "}
+              : `${OPEN_SPONSOR_PLACES} of 2 places ${OPEN_SPONSOR_PLACES === 1 ? "is" : "are"} free.`}{" "}
             <a
               href={README_SPONSORS_URL}
               target="_blank"
@@ -164,7 +162,10 @@ function SponsorsPage() {
             <LocalLink to="/contact">contact form</LocalLink> and say what you
             want to show. I look at every sponsor before saying yes.
           </li>
-          <li>You pay through GitHub Sponsors.</li>
+          <li>
+            You pay $100 through GitHub Sponsors, every month or once for one
+            month.
+          </li>
           <li>
             You send a logo (SVG or PNG), one line of up to about 90 characters
             and one link. It is in the READMEs within a few days.

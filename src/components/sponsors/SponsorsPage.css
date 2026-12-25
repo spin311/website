@@ -54,7 +54,7 @@
 }
 
 .sponsors-table thead th {
-    color: var(--text-secondary-color);
+    opacity: 0.8;
     font-size: 0.9rem;
     font-weight: 500;
     vertical-align: bottom;
@@ -62,7 +62,7 @@
 
 .sponsors-table tbody th span {
     display: block;
-    color: var(--text-secondary-color);
+    opacity: 0.8;
     font-size: 0.9rem;
     font-weight: 400;
 }
