@@ -2,7 +2,7 @@
 
 > Svit Spindler is a full-stack software engineer in Ljubljana (Java, Spring Boot, Kotlin, TypeScript, React, Next.js) with a computer science degree from the University of Ljubljana. This portfolio lists his work experience, Digitalna Košarica, three free browser extensions with 140,000+ users in total, and hobby projects (mobile apps, websites and a video game), and tells you how to get in touch.
 
-Every page listed here is also in 12 more languages, under its own path (for example https://svitspindler.com/de/free-games): Slovenian (`/sl`), Spanish (`/es`), French (`/fr`), Brazilian Portuguese (`/pt-br`), Vietnamese (`/vi`), Simplified Chinese (`/zh-cn`), Traditional Chinese (`/zh-tw`), Polish (`/pl`), Italian (`/it`), German (`/de`), Japanese (`/ja`) and Thai (`/th`).
+Every page listed here except Sponsorship is also in 12 more languages, under its own path (for example https://svitspindler.com/de/free-games): Slovenian (`/sl`), Spanish (`/es`), French (`/fr`), Brazilian Portuguese (`/pt-br`), Vietnamese (`/vi`), Simplified Chinese (`/zh-cn`), Traditional Chinese (`/zh-tw`), Polish (`/pl`), Italian (`/it`), German (`/de`), Japanese (`/ja`) and Thai (`/th`).
 
 ## About
 
@@ -35,4 +35,5 @@ Every page listed here is also in 12 more languages, under its own path (for exa
 ## Optional
 
 - [Privacy policy](https://svitspindler.com/privacy): what the site, its API and the three extensions collect, and what they don't
+- [Sponsorship](https://svitspindler.com/sponsors): what companies get for sponsoring the extensions, prices and reach (English only)
 - [Donate](https://svitspindler.com/donate): support the extensions monthly or once, through GitHub Sponsors, PayPal or a card, Ko-fi or Bitcoin

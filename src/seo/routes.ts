@@ -177,6 +177,15 @@ const ROUTES: RouteDefinition[] = [
     }),
   },
   {
+    path: "/sponsors",
+    // English in every language, like the page
+    meta: () => ({
+      title: "Sponsor my extensions | Svit Spindler",
+      description:
+        "What sponsors of Free Game Claimer, Search Automatic Rewards and Prolific Studies Notifier get, what it costs, how many people use the extensions and how to apply.",
+    }),
+  },
+  {
     path: "/uninstall",
     meta: (text) => ({
       title: text.UNINSTALL.meta_title,

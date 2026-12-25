@@ -1,0 +1,74 @@
+/* On top of Donate.css, which styles the page, the cards, the tiers and the buttons. */
+
+.sponsors-page .donate-card h2 {
+    margin-top: 0;
+}
+
+.sponsors-page p a,
+.sponsors-page .sponsors-list a,
+.sponsors-table a {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+.sponsors-list {
+    margin: 1rem 0;
+    padding-left: 1.25rem;
+}
+
+.sponsors-list li + li {
+    margin-top: 0.5rem;
+}
+
+.sponsors-actions {
+    display: grid;
+    gap: 0.75rem;
+    margin-top: 1.25rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+}
+
+.sponsors-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: var(--font-text);
+    line-height: 1.6;
+    font-variant-numeric: tabular-nums;
+}
+
+.sponsors-table th,
+.sponsors-table td {
+    padding: 0.75rem 0.5rem;
+    border-bottom: 1px solid var(--donate-line);
+    text-align: right;
+    vertical-align: top;
+}
+
+.sponsors-table th:first-child {
+    padding-left: 0;
+    text-align: left;
+}
+
+.sponsors-table td:last-child,
+.sponsors-table th:last-child {
+    padding-right: 0;
+}
+
+.sponsors-table thead th {
+    color: var(--text-secondary-color);
+    font-size: 0.9rem;
+    font-weight: 500;
+    vertical-align: bottom;
+}
+
+.sponsors-table tbody th span {
+    display: block;
+    color: var(--text-secondary-color);
+    font-size: 0.9rem;
+    font-weight: 400;
+}
+
+@media screen and (min-width: 600px) {
+    .sponsors-tiers {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}

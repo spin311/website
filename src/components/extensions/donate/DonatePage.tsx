@@ -128,6 +128,9 @@ function DonatePage() {
         <DonateOptions source={source} />
 
         {CURRENT_SPONSOR && <SponsorCard sponsor={CURRENT_SPONSOR} />}
+        <p className="donate-small">
+          <LocalLink to="/sponsors">{text.GENERAL.sponsorship}</LocalLink>
+        </p>
 
         <h2>{text.DONATE.help_title}</h2>
         <TranslatedList group="DONATE" keys={numberedKeys("help", 3)} />

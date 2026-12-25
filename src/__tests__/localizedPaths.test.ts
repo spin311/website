@@ -9,6 +9,9 @@ import { getPageMeta, NOINDEX_PATHS, PRERENDER_PATHS } from "../seo/routes";
 import { ALL_LANGUAGES } from "../helpers/languages";
 import { Language } from "../types/enums";
 
+/** Written for companies; its GitHub tiers are in English too. */
+const ENGLISH_ONLY_PATHS = ["/sponsors"];
+
 describe("splitLanguagePath", () => {
   it.each([
     ["/pl/free-games", Language.POLISH, "/free-games"],
@@ -54,7 +57,8 @@ describe("localizedPath", () => {
 describe("localized pages' head", () => {
   it("covers every indexable page", () => {
     const indexable = PRERENDER_PATHS.filter(
-      (path) => !NOINDEX_PATHS.includes(path),
+      (path) =>
+        !NOINDEX_PATHS.includes(path) && !ENGLISH_ONLY_PATHS.includes(path),
     );
     expect(LOCALIZED_PATHS).toHaveLength(
       indexable.length * (ALL_LANGUAGES.length - 1),
