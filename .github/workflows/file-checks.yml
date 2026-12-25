@@ -28,3 +28,23 @@ jobs:
 
       - name: Check Netlify routes matching
         run: npm run check-netlify-routes
+
+  check-layout:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v3
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Firefox and Chromium
+        run: npx playwright-core install --with-deps firefox chromium
+
+      - name: Check that nothing overlaps on the free games pages
+        run: npm run check-layout

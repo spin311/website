@@ -24,7 +24,6 @@ import Footer from "../footer/Footer";
 import Header from "../header/Header";
 import LocalLink from "../local-link/LocalLink";
 import SidebarMenu from "../sidebar-menu/SidebarMenu";
-import SponsorSection from "../sponsors/SponsorSection";
 import { claimerHeaderLinks } from "./claimerLinks";
 import ClaimerSection from "./ClaimerSection";
 import { epicSections } from "./epicGames";
@@ -112,8 +111,6 @@ function EpicFreeGamesPage() {
               <GameGrid games={upcoming} state="next" clock={clock} />
             </section>
           )}
-
-          <SponsorSection />
 
           {phones.length > 0 && (
             <section id="phones">

@@ -9,17 +9,19 @@ type GameGridProps = { games: FreeGame[]; state: GameState; clock: Clock };
 
 function GameGrid({ games, state, clock: { now, timeZone } }: GameGridProps) {
   return (
-    <ul className="fg-grid">
-      {games.map((game) => (
-        <GameCard
-          key={game.id}
-          game={game}
-          state={state}
-          timeZone={timeZone}
-          now={timeZone || state !== "now" ? undefined : now}
-        />
-      ))}
-    </ul>
+    <div className="fg-grid-box">
+      <ul className="fg-grid">
+        {games.map((game) => (
+          <GameCard
+            key={game.id}
+            game={game}
+            state={state}
+            timeZone={timeZone}
+            now={timeZone || state !== "now" ? undefined : now}
+          />
+        ))}
+      </ul>
+    </div>
   );
 }
 

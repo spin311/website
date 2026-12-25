@@ -297,13 +297,37 @@
     outline-offset: 2px;
 }
 
+.fg-grid-box {
+    container-type: inline-size;
+}
+
+/* The picture's height is worked out from the column's width. Firefox sizes the shared rows
+   before it knows that width, so with aspect-ratio or a percentage the rows come out too low
+   and the cards cover the section below. */
 .fg-grid {
+    --fg-columns: 1;
+    --fg-gap: 1rem;
+    --fg-image-width: calc(
+        (100cqw - (var(--fg-columns) - 1) * var(--fg-gap)) / var(--fg-columns)
+    );
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-    gap: 1rem;
+    grid-template-columns: repeat(var(--fg-columns), minmax(0, 1fr));
+    gap: var(--fg-gap);
     margin: 0;
     padding: 0;
     list-style: none;
+}
+
+@container (min-width: 456px) {
+    .fg-grid {
+        --fg-columns: 2;
+    }
+}
+
+@container (min-width: 692px) {
+    .fg-grid {
+        --fg-columns: 3;
+    }
 }
 
 /* Picture, store, title, price, date, tags and button: each card shares these rows with the
@@ -322,10 +346,7 @@
 .fg-image {
     display: block;
     width: 100%;
-    height: auto;
-    aspect-ratio: 460 / 215;
-    /* Without it Firefox reserves the picture's full height and spreads the rest over the card. */
-    contain: size;
+    height: calc(var(--fg-image-width) * 215 / 460);
     object-fit: cover;
 }
 
@@ -517,8 +538,9 @@
     }
 
     .fg-grid {
-        grid-template-columns: 1fr;
-        gap: 0.75rem;
+        --fg-columns: 1;
+        --fg-gap: 0.75rem;
+        --fg-image-width: 5rem;
     }
 
     .fg-card {

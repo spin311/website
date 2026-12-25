@@ -16,10 +16,6 @@ export const REACH = {
   },
   stars: 3193,
   googleClicks: 8394,
-  freeGamesPage: {
-    period: "18 to 24 December 2026",
-    googleClicks: 847,
-  },
 } as const;
 
 type Tier = { price: string; name: string; gets: string };
