@@ -1,5 +1,7 @@
 .sidebar-buttons {
     position: fixed;
+    /* The open language list covers the page */
+    z-index: 3;
     top: 5%;
     right: 2%;
     display: flex;
@@ -25,19 +27,113 @@
 /* The language menu lists scripts the web fonts lack (Vietnamese,
    Chinese), so it always uses the system font. */
 .language-select {
-    max-width: 11rem;
-    padding: 0.3rem 0.4rem;
-    border: 1px solid var(--border-color);
-    border-radius: 5px;
-    background-color: var(--background-secondary-color);
-    color: var(--primary-color);
+    position: relative;
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif;
     font-size: 0.9rem;
+}
+
+.language-select span {
+    font-family: inherit;
+}
+
+/* As wide as the longest name, so the button keeps its size in every language. */
+.language-button {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    box-sizing: border-box;
+    width: 12.5rem;
+    min-height: 2.25rem;
+    padding: 0.3rem 0.65rem;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    background-color: var(--background-secondary-color);
+    color: var(--primary-color);
+    font: inherit;
     cursor: pointer;
 }
 
-.dark-mode .language-select {
-    color-scheme: dark;
+.language-button span,
+.language-list span {
+    flex: 1;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.language-button svg {
+    font-size: 0.7rem;
+    transition: transform 0.15s;
+}
+
+.language-button[aria-expanded="true"] svg {
+    transform: rotate(180deg);
+}
+
+.language-button:hover,
+.language-button[aria-expanded="true"] {
+    border-color: var(--active-color);
+}
+
+.language-button:focus-visible {
+    outline: 2px solid var(--active-color);
+    outline-offset: 2px;
+}
+
+/* The outline keeps the white parts of a flag visible on a white menu. */
+.language-flag {
+    flex: none;
+    width: 20px;
+    height: 15px;
+    border-radius: 2px;
+    outline: 1px solid rgb(128 128 128 / 40%);
+    outline-offset: -1px;
+}
+
+.language-list {
+    position: absolute;
+    top: calc(100% + 0.35rem);
+    right: 0;
+    box-sizing: border-box;
+    overflow-y: auto;
+    width: 100%;
+    max-height: min(30rem, 75vh);
+    margin: 0;
+    padding: 0.3rem;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    outline: none;
+    background: var(--background-secondary-color);
+    box-shadow: 0 8px 24px rgb(0 0 0 / 22%);
+    color: var(--primary-color);
+    list-style: none;
+}
+
+.language-list li {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    min-height: 2.15rem;
+    padding: 0 0.35rem;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.language-list .language-active {
+    background: color-mix(in srgb, var(--active-color) 16%, transparent);
+}
+
+.language-list li svg {
+    visibility: hidden;
+    color: var(--active-color);
+    font-size: 0.75rem;
+}
+
+.language-list [aria-selected="true"] {
+    font-weight: 600;
+}
+
+.language-list [aria-selected="true"] svg {
+    visibility: visible;
 }
 
 @media screen and (max-width: 767px) {
@@ -46,8 +142,16 @@
         width: 1.5rem;
     }
     .language-select {
-        padding: 0.2rem 0.3rem;
         font-size: 0.8rem;
+    }
+    .language-button {
+        width: 11.5rem;
+        min-height: 2rem;
+        padding: 0.2rem 0.55rem;
+    }
+    /* Tall enough for a finger */
+    .language-list li {
+        min-height: 2.5rem;
     }
     /* One row on phones, at the top of the page: pages leave room for it
        above their content, and it scrolls away instead of covering the text (the
