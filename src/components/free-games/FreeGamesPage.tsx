@@ -44,6 +44,7 @@ import {
 import { useClock } from "./useClock";
 import { useControls } from "./useControls";
 import LocalLink from "../local-link/LocalLink";
+import SponsorSection from "../sponsors/SponsorSection";
 
 export const FREE_GAMES_PATH = "/free-games";
 // Installs from this page show up as "website / free-games" in the stores' reports.
@@ -209,6 +210,8 @@ function FreeGamesPage() {
               </div>
             )}
           </section>
+
+          <SponsorSection />
 
           {upcoming.length > 0 && (
             <section id="next">

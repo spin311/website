@@ -1,9 +1,6 @@
-import { CURRENT_SPONSOR } from "../extensions/donate/sponsor";
+import { MAX_SPONSORS, SPONSORS } from "./sponsors";
 
-const MAX_SPONSORS = 2;
-
-/** CURRENT_SPONSOR holds one sponsor: set this to 0 by hand when a second one pays. */
-export const OPEN_SPONSOR_PLACES = MAX_SPONSORS - (CURRENT_SPONSOR ? 1 : 0);
+export const OPEN_SPONSOR_PLACES = MAX_SPONSORS - SPONSORS.length;
 
 /**
  * Reach on fixed dates. Views are GitHub's traffic numbers and searches Google Search
@@ -19,6 +16,10 @@ export const REACH = {
   },
   stars: 3193,
   googleClicks: 8394,
+  freeGamesPage: {
+    period: "18 to 24 December 2026",
+    googleClicks: 847,
+  },
 } as const;
 
 type Tier = { price: string; name: string; gets: string };

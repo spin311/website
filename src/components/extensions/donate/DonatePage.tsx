@@ -9,6 +9,8 @@ import { IMAGES_URL } from "../../../helpers/images";
 import { parseWithInternalLinks } from "../../../helpers/parseInternalLinks";
 import BackArrow from "../../back-arrow/BackArrow";
 import LocalLink from "../../local-link/LocalLink";
+import SponsorSection from "../../sponsors/SponsorSection";
+import { SPONSORS } from "../../sponsors/sponsors";
 import { formatUsers } from "../shared/ExtensionFacts";
 import TranslatedList, { numberedKeys } from "../shared/TranslatedList";
 import {
@@ -20,8 +22,6 @@ import {
   sanitizeDonateSource,
 } from "../extensionInfo";
 import DonateOptions from "./DonateOptions";
-import SponsorCard from "./SponsorCard";
-import { CURRENT_SPONSOR } from "./sponsor";
 
 type SupportedProject = {
   extension: ExtensionInfo;
@@ -127,10 +127,13 @@ function DonatePage() {
         <h2 id="how-to-donate">{text.DONATE.options_title}</h2>
         <DonateOptions source={source} />
 
-        {CURRENT_SPONSOR && <SponsorCard sponsor={CURRENT_SPONSOR} />}
-        <p className="donate-small">
-          <LocalLink to="/sponsors">{text.GENERAL.sponsorship}</LocalLink>
-        </p>
+        {SPONSORS.length > 0 ? (
+          <SponsorSection />
+        ) : (
+          <p className="donate-small">
+            <LocalLink to="/sponsors">{text.GENERAL.sponsorship}</LocalLink>
+          </p>
+        )}
 
         <h2>{text.DONATE.help_title}</h2>
         <TranslatedList group="DONATE" keys={numberedKeys("help", 3)} />

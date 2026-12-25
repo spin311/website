@@ -128,8 +128,7 @@
 
 .donate-button:focus-visible,
 .donate-bitcoin summary:focus-visible,
-.donate-project:focus-visible,
-.donate-sponsor-card:focus-visible {
+.donate-project:focus-visible {
     outline: 2px solid var(--active-color);
     outline-offset: 2px;
 }
@@ -330,31 +329,6 @@
     object-fit: cover;
 }
 
-.donate-sponsor-card {
-    display: grid;
-    grid-template-columns: 240px 1fr;
-    align-items: center;
-    gap: 1rem;
-    padding: 0.9rem 1rem;
-    border: 1px solid var(--donate-line);
-    border-radius: 6px;
-    background: var(--background-card-color);
-}
-
-.donate-sponsor-card img {
-    max-width: 100%;
-    height: auto;
-}
-
-.donate-sponsor-logo-dark,
-.dark-mode .donate-sponsor-logo-light {
-    display: none;
-}
-
-.dark-mode .donate-sponsor-logo-dark {
-    display: block;
-}
-
 .donate-project-name {
     display: block;
     font-weight: 600;
@@ -377,10 +351,6 @@
 
     .donate-project {
         grid-template-columns: 48px 1fr;
-    }
-
-    .donate-sponsor-card {
-        grid-template-columns: 1fr;
     }
 
     .donate-project-users {
