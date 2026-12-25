@@ -78,6 +78,7 @@ describe("browserLanguages", () => {
     ["/donate", "?src=epic-free-games-claim-popup&lang=zh-CN"],
     ["/donate/", ""],
     ["/uninstall", "?extension=Free%20Game%20Claimer&v=4.1.0"],
+    ["/free-games/email", ""],
     ["/free-game-claimer", "?welcome=1"],
     ["/microsoft-automatic-rewards", "?welcome=1&lang=pt-BR"],
     ["/prolific-studies-notifier/", "?welcome=yes"],

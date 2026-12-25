@@ -1,6 +1,6 @@
 import "../donate/Donate.css";
 import "./WelcomeView.css";
-import React from "react";
+import React, { ReactNode } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faHeart } from "@fortawesome/free-solid-svg-icons";
 
@@ -18,6 +18,8 @@ export type WelcomeConfig = {
   stepKeys: string[];
   /** GitHub repo name, used as the donate link's `src` tag. */
   repo: string;
+  /** Shown between the steps and the donate card. */
+  afterSteps?: ReactNode;
 };
 
 type WelcomeViewProps = {
@@ -50,6 +52,7 @@ function WelcomeView({ extension, icon, welcome }: WelcomeViewProps) {
             className="ext-steps"
           />
         </section>
+        {welcome.afterSteps}
         <section className="welcome-support">
           <div className="welcome-card donate-card donate-sponsors">
             <h3>{text.EXTENSION.welcome_support_title}</h3>

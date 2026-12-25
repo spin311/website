@@ -6,6 +6,7 @@ import {
   faAddressBook,
   faArrowLeft,
   faCircleInfo,
+  faEnvelope,
   faGamepad,
   faGift,
   faHourglassHalf,
@@ -44,6 +45,7 @@ import {
 import { useClock } from "./useClock";
 import { useControls } from "./useControls";
 import LocalLink from "../local-link/LocalLink";
+import EmailSignUp from "../email-list/EmailSignUp";
 
 export const FREE_GAMES_PATH = "/free-games";
 // Installs from this page show up as "website / free-games" in the stores' reports.
@@ -96,6 +98,7 @@ function FreeGamesPage() {
     ...(dlc.length > 0
       ? [{ id: "extras", icon: faPlus, text: t.nav_extras }]
       : []),
+    { id: "email", icon: faEnvelope, text: text.EMAIL_LIST.title },
     { id: "claimer", icon: faPuzzlePiece, text: t.nav_claimer },
     { id: "about-list", icon: faCircleInfo, text: t.nav_about },
     { id: "contact", icon: faAddressBook, text: text.CONTACT.contact },
@@ -245,6 +248,12 @@ function FreeGamesPage() {
               />
             </section>
           )}
+
+          <section id="email">
+            <h2>{text.EMAIL_LIST.title}</h2>
+            <p>{text.EMAIL_LIST.lead}</p>
+            <EmailSignUp />
+          </section>
 
           <section id="claimer">
             <h2>{t.claimer_title}</h2>

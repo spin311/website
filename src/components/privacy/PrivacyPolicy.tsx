@@ -12,6 +12,7 @@ const SECTIONS = [
   "summary",
   "website",
   "contact_form",
+  "weekly_email",
   "uninstall",
   "extensions",
   "donations",
