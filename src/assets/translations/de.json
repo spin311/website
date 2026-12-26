@@ -246,7 +246,7 @@
     "new2": "Blenden Sie ein Spiel aus, das Sie im Tab „Gratis-Spiele“ oder „Gesichert“ nicht sehen möchten. Es wird weiterhin gesichert, und „Einblenden“ holt es zurück.",
     "new3": "Die Warnung eines Stores hat jetzt eine Schaltfläche „Ausblenden“. Eine alte Warnung zum Sichern verschwindet außerdem, wenn das Spiel nicht mehr gratis ist, und nach einem Update.",
     "new4": "Epic wird innerhalb weniger Minuten nach dem Start eines neuen Gratis-Spiels geprüft, und die Einstellungen zeigen, wann die nächste Prüfung kommt. Bei Epic werden jetzt höchstens 3 Bestellungen in 5 Minuten aufgegeben, und die anderen Stores warten nicht mehr auf Epic.",
-    "new5": "Das Popup gibt es jetzt auch auf Tschechisch, Japanisch und Thailändisch, also in 20 Sprachen. Der Tab „Gratis-Spiele“ listet nur die Stores auf, die Sie eingeschaltet haben.",
+    "new5": "Das Popup gibt es jetzt auch auf Tschechisch, Japanisch, Thailändisch und Indonesisch, also in 21 Sprachen. Der Tab „Gratis-Spiele“ listet nur die Stores auf, die Sie eingeschaltet haben.",
     "new6": "In Firefox wird ein Epic-Spiel nicht mehr als gesichert markiert, bevor die Bestellung aufgegeben ist. Steam zeigt keine Warnung mehr, wenn das Spiel doch angekommen ist. Schlägt das Sichern bei Prime Gaming fehl, wird das jetzt gemeldet.",
     "whats_new_prev_title": "Zuvor, in Version 4.3",
     "prev1": "Der Tab „Gesichert“ listet nach Monaten jedes Spiel auf, das die Erweiterung sichert, mit der Gesamtzahl für jeden Store, einer Titelsuche und CSV-Export.",

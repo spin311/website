@@ -246,7 +246,7 @@
     "new2": "Hide a game you don't want to see in the Free Games or Claimed tab. It is still claimed, and Unhide brings it back.",
     "new3": "A store's warning now has a Dismiss button. An old claim warning also goes away when the game is no longer free, and after an update.",
     "new4": "Epic is checked within minutes of a new free game's start, and Settings shows when the next check comes. Epic claims now go at most 3 orders in 5 minutes, and the other stores no longer wait for Epic.",
-    "new5": "The popup now also comes in Czech, Japanese and Thai, so it is available in 20 languages. The Free Games tab lists only the stores you have turned on.",
+    "new5": "The popup now also comes in Czech, Japanese, Thai and Indonesian, so it is available in 21 languages. The Free Games tab lists only the stores you have turned on.",
     "new6": "In Firefox, an Epic game is no longer marked as claimed before its order is placed. Steam no longer shows a warning when the game did arrive. A Prime Gaming claim that fails now says so.",
     "whats_new_prev_title": "Earlier, in 4.3",
     "prev1": "A Claimed tab lists every game the extension claims, by month, with each store's total, a title search and CSV export.",

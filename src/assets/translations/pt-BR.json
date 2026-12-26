@@ -246,7 +246,7 @@
     "new2": "Oculte um jogo que você não quer ver na aba Jogos grátis ou Resgatados. Ele continua sendo resgatado, e Reexibir o traz de volta.",
     "new3": "O aviso de uma loja agora tem um botão Dispensar. Um aviso antigo de resgate também some quando o jogo deixa de ser grátis e depois de uma atualização.",
     "new4": "A Epic é verificada poucos minutos depois do início de um novo jogo grátis, e as Configurações mostram quando será a próxima verificação. Na Epic, agora são feitos no máximo 3 pedidos em 5 minutos, e as outras lojas não esperam mais pela Epic.",
-    "new5": "A janela da extensão agora também está em tcheco, japonês e tailandês, então está disponível em 20 idiomas. A aba Jogos grátis mostra só as lojas que você ativou.",
+    "new5": "A janela da extensão agora também está em tcheco, japonês, tailandês e indonésio, então está disponível em 21 idiomas. A aba Jogos grátis mostra só as lojas que você ativou.",
     "new6": "No Firefox, um jogo da Epic não é mais marcado como resgatado antes de o pedido ser feito. A Steam não mostra mais um aviso quando o jogo chegou. Um resgate da Prime Gaming que falha agora é informado.",
     "whats_new_prev_title": "Antes, na 4.3",
     "prev1": "Uma aba Resgatados lista, por mês, todos os jogos que a extensão resgata, com o total de cada loja, pesquisa por título e exportação em CSV.",

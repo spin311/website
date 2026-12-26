@@ -246,7 +246,7 @@
     "new2": "Oculta un juego que no quieras ver en la pestaña Juegos gratis o Reclamados. Se sigue reclamando, y Restaurar lo devuelve a la lista.",
     "new3": "El aviso de una tienda tiene ahora un botón Descartar. Un aviso antiguo de reclamación también desaparece cuando el juego deja de ser gratis y después de una actualización.",
     "new4": "Epic se revisa pocos minutos después de que empiece un nuevo juego gratis, y Ajustes muestra cuándo será la próxima revisión. En Epic ahora se hacen como máximo 3 pedidos en 5 minutos, y las demás tiendas ya no esperan a Epic.",
-    "new5": "La ventana de la extensión también está ahora en checo, japonés y tailandés, así que está disponible en 20 idiomas. La pestaña Juegos gratis muestra solo las tiendas que has activado.",
+    "new5": "La ventana de la extensión también está ahora en checo, japonés, tailandés e indonesio, así que está disponible en 21 idiomas. La pestaña Juegos gratis muestra solo las tiendas que has activado.",
     "new6": "En Firefox, un juego de Epic ya no se marca como reclamado antes de hacer el pedido. Steam ya no muestra un aviso cuando el juego sí llegó. Si una reclamación de Prime Gaming falla, ahora se indica.",
     "whats_new_prev_title": "Antes, en la 4.3",
     "prev1": "La pestaña Reclamados muestra por meses todos los juegos que reclama la extensión, con el total de cada tienda, búsqueda por título y exportación a CSV.",

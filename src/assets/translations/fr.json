@@ -246,7 +246,7 @@
     "new2": "Masquez un jeu que vous ne voulez pas voir dans l’onglet « Jeux gratuits » ou « Récupérés ». Il est toujours récupéré, et « Réafficher » le fait revenir.",
     "new3": "L’avertissement d’une boutique a maintenant un bouton « Ignorer ». Un ancien avertissement de récupération disparaît aussi quand le jeu n’est plus gratuit, et après une mise à jour.",
     "new4": "Epic est vérifié dans les minutes qui suivent le début d’un nouveau jeu gratuit, et les Paramètres indiquent quand aura lieu la prochaine vérification. Sur Epic, au maximum 3 commandes sont désormais passées en 5 minutes, et les autres boutiques n’attendent plus Epic.",
-    "new5": "La fenêtre de l’extension existe maintenant aussi en tchèque, japonais et thaï, soit 20 langues au total. L’onglet « Jeux gratuits » ne montre que les boutiques que vous avez activées.",
+    "new5": "La fenêtre de l’extension existe maintenant aussi en tchèque, japonais, thaï et indonésien, soit 21 langues au total. L’onglet « Jeux gratuits » ne montre que les boutiques que vous avez activées.",
     "new6": "Dans Firefox, un jeu Epic n’est plus marqué comme récupéré avant que sa commande soit passée. Steam n’affiche plus d’avertissement quand le jeu est bien arrivé. Une récupération Prime Gaming qui échoue est maintenant signalée.",
     "whats_new_prev_title": "Auparavant, dans la version 4.3",
     "prev1": "Un onglet « Récupérés » liste par mois tous les jeux que l’extension récupère, avec le total de chaque boutique, une recherche par titre et un export CSV.",
