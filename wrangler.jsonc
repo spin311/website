@@ -1,0 +1,18 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "svitspindler-website",
+  "main": "worker/index.mjs",
+  "compatibility_date": "2026-12-25",
+  // No "routes" here until the domain has moved: a deploy would point svitspindler.com at this
+  // Worker and take the live site away from Netlify.
+  "assets": {
+    "directory": "./build",
+    "binding": "ASSETS",
+    // /contact serves build/contact/index.html without a redirect
+    "html_handling": "drop-trailing-slash",
+    "not_found_handling": "404-page"
+  },
+  // Five past the hour: Epic changes its games on the hour.
+  "triggers": { "crons": ["5 * * * *"] },
+  "observability": { "enabled": true }
+}
