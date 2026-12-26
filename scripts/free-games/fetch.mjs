@@ -31,7 +31,7 @@ import { recentlyEnded } from "./history.mjs";
 import { downloadImage } from "./images.mjs";
 import { resolveGiveawayLink } from "./links.mjs";
 import { mergeGames } from "./merge.mjs";
-import { dealsUrl, normalPrice, steamAppId } from "./prices.mjs";
+import { dealsUrl, normalPrice, publishedPrice, steamAppId } from "./prices.mjs";
 import { shareImage } from "./shareImage.mjs";
 import { parseSteam, STEAM_SEARCH_URL } from "./steam.mjs";
 import { applyStorePage, hasReadablePage } from "./storePage.mjs";
@@ -166,18 +166,19 @@ async function findSteamAppId(game, page, deals, unread) {
   }
 }
 
-/** Adds the normal prices and finds the games on Steam. What can't be read is left out. */
-async function addPrices(games, pages, unread) {
+/** Adds the normal prices and finds the games on Steam. A price that can't be read stays as published. */
+async function addPrices(games, pages, published, unread) {
   /** @type {Map<string, number>} */
   const appIds = new Map();
   const priced = await mapLimit(games, async (game) => {
     const deals = await fetchJson(dealsUrl(game.title), CHEAPSHARK_USER_AGENT).catch((error) => {
       console.error(`free games: couldn't read the price of ${game.title}:`, error);
-      return [];
+      return null;
     });
     const appId = await findSteamAppId(game, pages.get(game.id), deals, unread);
     if (appId) appIds.set(game.id, appId);
-    return { ...game, worth: game.worth ?? (game.isStoreLink ? normalPrice(game, deals) : null) };
+    const price = deals === null ? publishedPrice(game, published) : normalPrice(game, deals);
+    return { ...game, worth: game.worth ?? (game.isStoreLink ? price : null) };
   });
   return { priced, appIds };
 }
@@ -311,7 +312,7 @@ async function main() {
     readExtras(now, published),
     readStorePages(mergeGames(lists, now), now, unread),
   ]);
-  const { priced, appIds } = await addPrices(mergeGames([listed], now), pages, unread);
+  const { priced, appIds } = await addPrices(mergeGames([listed], now), pages, published, unread);
   const detailed = await addDetails(priced, pages, appIds, published, unread);
   const games = await saveImages(withAddedTimes(mergeGames([detailed], now), published?.games, now));
   await saveShareImage(games, now);

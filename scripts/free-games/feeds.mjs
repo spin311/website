@@ -13,6 +13,7 @@ function publicGame(game) {
     title: game.title,
     store: game.store,
     url: game.url,
+    ...(game.pageUrl ? { pageUrl: game.pageUrl } : {}),
     image: game.image ? `${SITE_URL}${game.image}` : null,
     normalPrice: game.worth,
     devices: game.platforms,

@@ -9,6 +9,7 @@
  * @property {string} store Display name of the store, e.g. "Epic Games".
  * @property {boolean} isStoreLink True when `url` is on the store itself, false for a giveaway site.
  * @property {string} url An https link where the game is claimed.
+ * @property {string} [pageUrl] The game's own page, when it is claimed somewhere else.
  * @property {string | null} image Site path of the downloaded picture.
  * @property {string | null} worth The normal price, e.g. "$39.99".
  * @property {string | null} platforms The devices when not only a PC, e.g. "Android, iOS".

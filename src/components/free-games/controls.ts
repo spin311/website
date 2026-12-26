@@ -2,7 +2,7 @@ import { type FreeGame, titleKey } from "../../../scripts/free-games/model.mjs";
 import { type Tag, TAGS } from "../../../scripts/free-games/tags.mjs";
 import { storeFilters } from "./schedule";
 
-export const SORTS = ["ending", "newest", "price"] as const;
+export const SORTS = ["price", "rating", "ending", "newest"] as const;
 export type Sort = (typeof SORTS)[number];
 
 export const DEVICES = ["pc", "mobile", "vr", "console"] as const;
@@ -27,7 +27,7 @@ export const DEFAULT_CONTROLS: Controls = {
   devices: [],
   tags: [],
   hidden: [],
-  sort: "ending",
+  sort: "price",
 };
 
 const DEVICE_NAMES: Record<Device, RegExp> = {
@@ -77,12 +77,14 @@ const IS_EXCLUDED: Record<Exclusion, (game: FreeGame) => boolean> = {
 const addedTime = (game: FreeGame) =>
   Date.parse(game.addedAt ?? game.startsAt ?? "") || 0;
 const price = (game: FreeGame) => Number(game.worth?.slice(1) ?? 0);
+const rating = (game: FreeGame) => game.details?.positivePercent ?? -1;
 
 const COMPARE: Record<Sort, (a: FreeGame, b: FreeGame) => number> = {
-  // The data already lists the games ending soonest first
+  // The data already lists the games ending soonest first, which also orders equal ones below
   ending: () => 0,
   newest: (a, b) => addedTime(b) - addedTime(a),
   price: (a, b) => price(b) - price(a),
+  rating: (a, b) => rating(b) - rating(a),
 };
 
 const hasChosen = <T>(chosen: T[], own: T[]) =>

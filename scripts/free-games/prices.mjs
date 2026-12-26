@@ -11,6 +11,15 @@ export function dealsUrl(title) {
   return `https://www.cheapshark.com/api/1.0/deals?${query}`;
 }
 
+/**
+ * The published list's price, for a game whose lookup failed: without one it would sort last.
+ * @param {{ id: string }} game @param {any} published The last /free-games.json.
+ */
+export function publishedPrice(game, published) {
+  const games = Array.isArray(published?.games) ? published.games : [];
+  return priceOrNull(games.find((known) => known?.id === game.id)?.normalPrice);
+}
+
 /** @param {{ title: string }} game @param {unknown} deals */
 function dealsOf(game, deals) {
   if (!Array.isArray(deals)) return [];
