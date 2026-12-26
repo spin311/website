@@ -24,6 +24,13 @@ describe("hostFiles", () => {
     );
   });
 
+  it("sends language codes with capitals to the lowercase address on Cloudflare", () => {
+    const redirects = hostFiles(false, ["/zh-cn", "/zh-cn/contact", "/sl"]);
+    expect(redirects._redirects).toMatch(
+      /\n\/zh-CN \/zh-cn 301\n\/zh-CN\/\* \/zh-cn\/:splat 301\n$/,
+    );
+  });
+
   it("sends the same headers from Cloudflare as Netlify does", () => {
     const headers = hostFiles(false, [])._headers;
     expect(headers).toContain(

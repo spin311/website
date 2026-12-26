@@ -37,6 +37,17 @@ describe("comparePage", () => {
     expect(comparePage(netlify, cloudflare)).toEqual([]);
   });
 
+  it("compares only how long HTTPS is required", () => {
+    const hsts = (value: string) =>
+      page({ headers: { "strict-transport-security": value } });
+    const site = hsts("max-age=31536000");
+    expect(
+      comparePage(hsts("max-age=31536000; includeSubDomains; preload"), site),
+    ).toEqual([]);
+    expect(comparePage(site, hsts("max-age=0"))).toHaveLength(1);
+    expect(comparePage(site, page())).toHaveLength(1);
+  });
+
   it("treats both names of the JavaScript type as the same", () => {
     const script = (type: string) =>
       page({ body: "", headers: { "content-type": `${type}; charset=UTF-8` } });

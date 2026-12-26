@@ -18,13 +18,31 @@ const CLOUDFLARE_HEADERS = `/*
   Access-Control-Allow-Origin: *
 `;
 
+/** /zh-CN/contact to /zh-cn/contact: Netlify ignores capitals in an address, Cloudflare doesn't. */
+function languageRedirects(localizedPaths) {
+  const prefixes = new Set(localizedPaths.map((page) => page.split("/")[1]));
+  return [...prefixes]
+    .filter((prefix) => prefix.includes("-"))
+    .map((prefix) => {
+      const [language, region] = prefix.split("-");
+      const code = `${language}-${region.toUpperCase()}`;
+      return `/${code} /${prefix} 301\n/${code}/* /${prefix}/:splat 301\n`;
+    })
+    .join("");
+}
+
 /**
  * @param {boolean} isNetlify
  * @param {string[]} localizedPaths
  * @returns {Record<string, string>} File name to content.
  */
 export function hostFiles(isNetlify, localizedPaths) {
-  if (!isNetlify) return { _redirects: CLOUDFLARE_REDIRECTS, _headers: CLOUDFLARE_HEADERS };
+  if (!isNetlify) {
+    return {
+      _redirects: CLOUDFLARE_REDIRECTS + languageRedirects(localizedPaths),
+      _headers: CLOUDFLARE_HEADERS,
+    };
+  }
   // Netlify reads _redirects before netlify.toml, whose last rule is the 404. "!" forces the
   // rewrite, as `force = true` does there.
   const rewrites = localizedPaths.map((page) => `${page} ${page}/index.html 200!`);

@@ -23,6 +23,12 @@ const EXTRA_PATHS = [
   "/robots.txt",
   "/llms.txt",
 ];
+// A host may add scripts or cookies only for browsers.
+const BROWSER_HEADERS = {
+  accept: "text/html,application/xhtml+xml,*/*;q=0.8",
+  "user-agent":
+    "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36",
+};
 const SAME_BODY_PATHS = new Set(["/robots.txt", "/llms.txt", "/sitemap.xml"]);
 
 const [oldOrigin, newOrigin] = process.argv.slice(2).map((url) => new URL(url).origin);
@@ -34,6 +40,7 @@ if (!oldOrigin || !newOrigin) {
 /** @param {string} origin @param {string} path */
 async function load(origin, path) {
   const response = await fetch(`${origin}${path}`, {
+    headers: BROWSER_HEADERS,
     redirect: "manual",
     signal: AbortSignal.timeout(TIMEOUT_MS),
   });

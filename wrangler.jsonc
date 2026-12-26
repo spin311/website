@@ -14,5 +14,7 @@
   },
   // Five past the hour: Epic changes its games on the hour.
   "triggers": { "crons": ["5 * * * *"] },
+  // Preview builds of other branches fail without this block, even when it's empty
+  "previews": {},
   "observability": { "enabled": true }
 }

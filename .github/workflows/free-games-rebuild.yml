@@ -23,6 +23,8 @@ jobs:
         env:
           # Set SITE_BUILD_HOOK to Cloudflare's deploy hook once the domain points there
           BUILD_HOOK: ${{ secrets.SITE_BUILD_HOOK || secrets.NETLIFY_BUILD_HOOK }}
+          # Netlify shows this as the deploy's title
+          HOOK_QUERY: ${{ secrets.SITE_BUILD_HOOK == '' && '?trigger_title=Free+games+update' || '' }}
         run: |
           if [ -z "$BUILD_HOOK" ]; then
             echo "::error::Neither SITE_BUILD_HOOK (Cloudflare: Worker > Settings > Builds > Deploy Hooks) nor NETLIFY_BUILD_HOOK is set"
@@ -33,4 +35,4 @@ jobs:
             echo "The list is current."
             exit 0
           fi
-          curl --fail --silent --show-error --max-time 30 -X POST -d '{}' "$BUILD_HOOK"
+          curl --fail --silent --show-error --max-time 30 -X POST -d '{}' "$BUILD_HOOK$HOOK_QUERY"

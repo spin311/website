@@ -3,7 +3,6 @@ import { parse } from "node-html-parser";
 // A redirect has no content, and hosts differ in whether they send these with it.
 const CONTENT_HEADERS = ["content-type", "cache-control"];
 const HEADERS = [
-  "strict-transport-security",
   "access-control-allow-origin",
   "x-robots-tag",
 ];
@@ -49,6 +48,9 @@ export function readPage(response, body, origin) {
       ...Object.fromEntries(
         headers.map((name) => [name, normalized(response.headers.get(name))]),
       ),
+      // netlify.app adds includeSubDomains and preload, which the site's own domain doesn't have
+      "strict-transport-security":
+        response.headers.get("strict-transport-security")?.match(/max-age=\d+/)?.[0] ?? "",
     },
     cookie: response.headers.get("set-cookie"),
     scripts: html ? addedScripts(html, origin) : [],
