@@ -64,11 +64,18 @@ Once the development server is running, you can view the portfolio in your brows
 ## Features
 -**Projects**: Fetches and displays GitHub projects and their stats using the GitHub API.
 - **Languages**: Every page is in 13 languages, each at its own URL, e.g. `/pl/contact` (`src/seo/localizedPages.json`). `/uninstall` has one URL and follows `?lang=` or the browser. The texts are in `src/assets/translations`. `npm run check-translations` fails when a language misses a key, so a new English text needs all of them.
-- **Free games list**: `scripts/free-games/fetch.mjs` reads the stores before every build. `netlify/functions/rebuild-free-games.mjs` asks for a build when the list is out of date; it needs a Netlify build hook in the `FREE_GAMES_BUILD_HOOK` environment variable.
+- **Free games list**: `scripts/free-games/fetch.mjs` reads the stores before every build. An hourly job asks for a build when the list is out of date: `netlify/functions/rebuild-free-games.mjs` on Netlify (build hook in the `FREE_GAMES_BUILD_HOOK` environment variable) and `worker/index.mjs` on Cloudflare (deploy hook in the `DEPLOY_HOOK_URL` secret).
 - **Dark Mode**: Toggle between light and dark themes.
 - **Project Sorting**: Sort projects by stars, name, or date.
 - **Responsive Design**: Optimized for both desktop and mobile devices.
 - **Contact Form**: Send an email directly from the portfolio.
+
+## Hosting
+
+The live site runs on Netlify (`netlify.toml`). The same build also runs on Cloudflare Workers (`wrangler.jsonc`), which doesn't serve the domain yet. `scripts/hostFiles.mjs` writes the rules each host needs: Netlify's when `NETLIFY=true`, which Netlify sets itself, and Cloudflare's otherwise.
+
+- `npm run build && npx wrangler dev` serves the site as Cloudflare does.
+- `npm run compare-hosts -- <old origin> <new origin>` checks that two hosts answer every address the same way.
 
 ## License
 
