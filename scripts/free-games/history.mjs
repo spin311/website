@@ -7,7 +7,8 @@ const MAX_ENTRIES = 60;
 
 /** @param {any} entry @returns {import("./model.mjs").PastGame | null} */
 function toPastGame(entry) {
-  const url = httpsUrl(entry?.url);
+  // Once the offer is over, the place it was claimed says nothing about the game
+  const url = httpsUrl(entry?.pageUrl) ?? httpsUrl(entry?.url);
   const endsAt = isoOrNull(entry?.endsAt);
   if (!url || !endsAt || typeof entry.title !== "string" || typeof entry.store !== "string") {
     return null;

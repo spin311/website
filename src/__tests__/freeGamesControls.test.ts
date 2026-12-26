@@ -52,21 +52,49 @@ describe("sorting and filtering the free games", () => {
   });
   const games = [cheap, mobile, dear];
 
-  it("keeps the list's own order, ending soonest first, by default", () => {
-    expect(applyControls(games, DEFAULT_CONTROLS)).toEqual(games);
+  it("starts with the highest normal price, unknown prices last", () => {
+    expect(ids(applyControls(games, DEFAULT_CONTROLS))).toEqual([
+      "dear",
+      "cheap",
+      "mobile",
+    ]);
   });
 
-  it("sorts by date added and by price, unknown prices last", () => {
-    const by = (sort: "newest" | "price") =>
+  it("sorts by Steam rating, games without one last", () => {
+    const rated = (id: string, positivePercent: number | null) =>
+      game({
+        id,
+        details: { tags: [], usesAi: null, isMature: null, positivePercent },
+      });
+    const list = [
+      cheap,
+      rated("none", null),
+      rated("bad", 0),
+      rated("good", 95),
+    ];
+
+    expect(
+      ids(applyControls(list, { ...DEFAULT_CONTROLS, sort: "rating" })),
+    ).toEqual(["good", "bad", "cheap", "none"]);
+  });
+
+  it("sorts by date added, or keeps the list's own order, ending soonest first", () => {
+    const by = (sort: "newest" | "ending") =>
       ids(applyControls(games, { ...DEFAULT_CONTROLS, sort }));
 
     expect(by("newest")).toEqual(["mobile", "cheap", "dear"]);
-    expect(by("price")).toEqual(["dear", "cheap", "mobile"]);
+    expect(by("ending")).toEqual(ids(games));
   });
 
   it("shows any of the chosen stores, on any of the chosen devices", () => {
     const shown = (change: Partial<Controls>) =>
-      ids(applyControls(games, { ...DEFAULT_CONTROLS, ...change }));
+      ids(
+        applyControls(games, {
+          ...DEFAULT_CONTROLS,
+          sort: "ending",
+          ...change,
+        }),
+      );
 
     expect(shown({ stores: ["Steam"] })).toEqual(["mobile", "dear"]);
     expect(shown({ stores: ["Steam", "itch.io"] })).toEqual(ids(games));
@@ -146,12 +174,12 @@ describe("the choices in the page's address", () => {
       devices: ["pc", "mobile"],
       tags: ["rpg", "horror"],
       hidden: ["ai", "mature"],
-      sort: "price",
+      sort: "rating",
     };
     const search = searchWithControls("?utm_source=x", controls);
 
     expect(search).toBe(
-      "?utm_source=x&q=dark+meadow&tag=rpg%2Chorror&hide=ai%2Cmature&store=Epic+Games%2Citch.io&device=pc%2Cmobile&sort=price",
+      "?utm_source=x&q=dark+meadow&tag=rpg%2Chorror&hide=ai%2Cmature&store=Epic+Games%2Citch.io&device=pc%2Cmobile&sort=rating",
     );
     expect(controlsFromSearch(search)).toEqual(controls);
   });
@@ -167,7 +195,7 @@ describe("the choices in the page's address", () => {
 
   it("are left out when they are the defaults", () => {
     expect(
-      searchWithControls("?store=Steam&sort=price", DEFAULT_CONTROLS),
+      searchWithControls("?store=Steam&sort=newest", DEFAULT_CONTROLS),
     ).toBe("");
   });
 

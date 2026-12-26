@@ -8,7 +8,10 @@ import type {
   FreeGameCandidate,
   FreeGamesData,
 } from "../../scripts/free-games/model.mjs";
-import { normalPrice } from "../../scripts/free-games/prices.mjs";
+import {
+  normalPrice,
+  publishedPrice,
+} from "../../scripts/free-games/prices.mjs";
 import { needsRebuild } from "../../scripts/free-games/rebuild.mjs";
 import { shareImage } from "../../scripts/free-games/shareImage.mjs";
 import { applyStorePage } from "../../scripts/free-games/storePage.mjs";
@@ -92,6 +95,14 @@ describe("reading a game's own store page", () => {
 });
 
 describe("the normal price from CheapShark", () => {
+  it("stays as published when the lookup fails", () => {
+    const published = { games: [{ id: "gp-1", normalPrice: "$29.99" }] };
+
+    expect(publishedPrice({ id: "gp-1" }, published)).toBe("$29.99");
+    expect(publishedPrice({ id: "gp-2" }, published)).toBeNull();
+    expect(publishedPrice({ id: "gp-1" }, null)).toBeNull();
+  });
+
   const deals = [
     { storeID: "15", title: "Fortune Seller", normalPrice: "9.99" },
     { storeID: "1", title: "Fortune Seller", normalPrice: "7.99" },
@@ -202,6 +213,20 @@ describe("the history of ended games", () => {
     expect(
       recentlyEnded(previous, [again], NOW).map((entry) => entry.title),
     ).toEqual(["Fortune Seller"]);
+  });
+
+  it("links an ended game's own page, not the banner it was claimed from", () => {
+    const pageUrl = "https://www.gog.com/en/game/memoria";
+    const ended = {
+      type: "store",
+      title: "Memoria",
+      store: "GOG",
+      url: "https://www.gog.com/en/#giveaway",
+      pageUrl,
+      endsAt: new Date(NOW - 60_000).toISOString(),
+    };
+
+    expect(recentlyEnded({ games: [ended] }, [], NOW)[0].url).toBe(pageUrl);
   });
 
   it("starts empty and skips entries it can't trust", () => {

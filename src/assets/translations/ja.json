@@ -424,6 +424,7 @@
     "sort_ending": "終了が近い順",
     "sort_newest": "新着順",
     "sort_price": "通常価格が高い順",
+    "sort_rating": "Steam の評価が高い順",
     "device_label": "デバイス",
     "device_all": "すべてのデバイス",
     "device_pc": "PC",
