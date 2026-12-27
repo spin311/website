@@ -9,6 +9,7 @@ import {
   publishedDetails,
   steamAppIdFromSearch,
   steamAppIdIn,
+  worthOrSteamPrice,
 } from "../../scripts/free-games/details.mjs";
 import { steamAppId } from "../../scripts/free-games/prices.mjs";
 import { TAGS } from "../../scripts/free-games/tags.mjs";
@@ -170,6 +171,7 @@ describe("whether a Steam app is the same game", () => {
     name: "Escape",
     makers: ["Some Studio"],
     isFree: false,
+    regularPrice: null,
     normalPrice: null,
     freeUntil: null,
     parentId: null,
@@ -248,4 +250,49 @@ it("has a name on the page for every tag", () => {
   const names: Record<string, string> = en.FREE_GAMES;
 
   expect(TAGS.filter(({ key }) => !names[`tag_${key}`])).toEqual([]);
+});
+
+describe("the price when CheapShark can't be read", () => {
+  const app = (offer?: Record<string, unknown>) =>
+    parseSteamItems({
+      response: {
+        store_items: [
+          { success: 1, appid: 1, name: "Game", best_purchase_option: offer },
+        ],
+      },
+    }).get(1);
+  const game = { worth: null, isStoreLink: true, store: "Epic Games" };
+
+  it("is Steam's regular price, not a discounted one", () => {
+    const discounted = app({
+      final_price_in_cents: "199",
+      original_price_in_cents: "999",
+      discount_pct: 80,
+    });
+    expect(worthOrSteamPrice(game, discounted)).toBe("$9.99");
+    expect(worthOrSteamPrice(game, app({ final_price_in_cents: "1499" }))).toBe(
+      "$14.99",
+    );
+  });
+
+  it("stays the store's own when that is known", () => {
+    const steam = app({ final_price_in_cents: "1499" });
+    expect(worthOrSteamPrice({ ...game, worth: "$4.99" }, steam)).toBe("$4.99");
+  });
+
+  it("stays empty for stores that often charge less than Steam", () => {
+    const steam = app({ final_price_in_cents: "2999" });
+    for (const store of ["IndieGala", "itch.io"]) {
+      expect(worthOrSteamPrice({ ...game, store }, steam)).toBeNull();
+    }
+  });
+
+  it("stays empty for a key giveaway, a free game and one that isn't on Steam", () => {
+    const steam = app({ final_price_in_cents: "1499" });
+    expect(
+      worthOrSteamPrice({ ...game, isStoreLink: false }, steam),
+    ).toBeNull();
+    expect(worthOrSteamPrice(game, app())).toBeNull();
+    expect(worthOrSteamPrice(game, undefined)).toBeNull();
+  });
 });

@@ -13,6 +13,7 @@ import { tagsFromNames, tagsFromSteam } from "./tags.mjs";
  * @property {string} name
  * @property {string[]} makers
  * @property {boolean} isFree
+ * @property {string | null} regularPrice Without any discount, e.g. "$9.99".
  * @property {string | null} normalPrice Only while a 100% discount runs, e.g. "$6.99".
  * @property {string | null} freeUntil ISO time that discount ends.
  * @property {number | null} parentId The app id of a DLC's game.
@@ -134,11 +135,14 @@ export function steamItemsUrl(appIds) {
 }
 
 function currentOffer(option) {
-  if (option?.discount_pct !== 100) return { normalPrice: null, freeUntil: null };
-  const cents = Number(option.original_price_in_cents);
+  // Steam names an original price only while a discount runs
+  const cents = Number(option?.original_price_in_cents ?? option?.final_price_in_cents);
+  const regularPrice = cents > 0 ? `$${(cents / 100).toFixed(2)}` : null;
+  if (option?.discount_pct !== 100) return { regularPrice, normalPrice: null, freeUntil: null };
   const ends = Number(option.free_to_keep_ends);
   return {
-    normalPrice: cents > 0 ? `$${(cents / 100).toFixed(2)}` : null,
+    regularPrice,
+    normalPrice: regularPrice,
     freeUntil: ends > 0 ? new Date(ends * 1000).toISOString() : null,
   };
 }
@@ -196,6 +200,21 @@ export function isSameGame(game, page, app) {
   if (game.store !== "itch.io" || page?.steamAppId) return true;
   const author = titleKey(page?.author ?? "");
   return author !== "" && app.makers.some((maker) => titleKey(maker) === author);
+}
+
+// On 27 Dec 2026 IndieGala sold a game for $3.99 that costs $29.99 on Steam.
+const STORES_CHEAPER_THAN_STEAM = ["IndieGala", "itch.io"];
+
+/**
+ * The game's known price, else Steam's: CheapShark, which has the other stores' prices, refuses
+ * Cloudflare's build servers (HTTP 403 on 27 Dec 2026).
+ * @param {{ worth: string | null, isStoreLink: boolean, store: string }} game
+ * @param {SteamApp | undefined} app
+ * @returns {string | null}
+ */
+export function worthOrSteamPrice(game, app) {
+  const hasSteamPrice = game.isStoreLink && !STORES_CHEAPER_THAN_STEAM.includes(game.store);
+  return game.worth ?? (hasSteamPrice ? (app?.regularPrice ?? null) : null);
 }
 
 const eitherSays = (a, b) => (a || b ? true : (a ?? b ?? null));

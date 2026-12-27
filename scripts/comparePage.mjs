@@ -27,6 +27,14 @@ function addedScripts(html, origin) {
     .filter((src) => src.includes("/cdn-cgi/") || new URL(src, origin).origin !== origin);
 }
 
+/** Without an encoding in the header, a module script is UTF-8 and a page's meta tag decides. */
+function contentType(value, html) {
+  const type = normalized(value);
+  const charset = html?.querySelector("meta[charset]")?.getAttribute("charset")?.toLowerCase();
+  const isSettled = type.startsWith("text/javascript") || charset === "utf-8";
+  return isSettled ? type.replace(";charset=utf-8", "") : type;
+}
+
 /**
  * What must be the same on both hosts.
  * @param {Response} response
@@ -46,7 +54,10 @@ export function readPage(response, body, origin) {
       canonical: html?.querySelector('link[rel="canonical"]')?.getAttribute("href") ?? "",
       lang: html?.querySelector("html")?.getAttribute("lang") ?? "",
       ...Object.fromEntries(
-        headers.map((name) => [name, normalized(response.headers.get(name))]),
+        headers.map((name) => {
+          const value = response.headers.get(name);
+          return [name, name === "content-type" ? contentType(value, html) : normalized(value)];
+        }),
       ),
       // netlify.app adds includeSubDomains and preload, which the site's own domain doesn't have
       "strict-transport-security":
