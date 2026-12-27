@@ -128,3 +128,14 @@
   [headers.values]
     Content-Type = "application/rss+xml; charset=UTF-8"
     Access-Control-Allow-Origin = "*"
+
+# Baseline security headers for every page. No Content-Security-Policy here:
+# the inline theme script in index.html and third-party embeds would need a
+# carefully tested policy first.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    X-Frame-Options = "SAMEORIGIN"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"

@@ -12,9 +12,10 @@ function Notification({ notificationMessage, onClose }: NotificationProps) {
   const { message, type, id } = notificationMessage;
   const CLOSE_TIMEOUT = 10000;
   useEffect(() => {
-    setTimeout(() => {
+    const timer = setTimeout(() => {
       onClose(id);
     }, CLOSE_TIMEOUT);
+    return () => clearTimeout(timer);
   }, [id, onClose]);
 
   const formatMessage = (message: string) => {
@@ -27,13 +28,22 @@ function Notification({ notificationMessage, onClose }: NotificationProps) {
   };
 
   return (
-    <div className={`notification ${type}`}>
-      <span className="x-button" onClick={() => onClose(id)}>
-        X
-      </span>
+    <div
+      className={`notification ${type}`}
+      role={type === "error" ? "alert" : "status"}
+    >
+      <button
+        type="button"
+        className="x-button"
+        onClick={() => onClose(id)}
+        aria-label="Dismiss notification"
+      >
+        <span aria-hidden="true">X</span>
+      </button>
       <div className="content">
         <span
           className={`icon ${type === "success" ? "fa fa-check-circle" : type === "error" ? "fa fa-times-circle" : ""}`}
+          aria-hidden="true"
         ></span>
         <p>{formatMessage(message)}</p>
       </div>

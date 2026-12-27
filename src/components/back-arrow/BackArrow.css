@@ -1,3 +1,14 @@
+.left-arrow-button {
+    background: none;
+    border: none;
+    padding: 0;
+}
+
+.left-arrow-button:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+}
+
 .left-arrow {
     position: fixed;
     top: 5%;

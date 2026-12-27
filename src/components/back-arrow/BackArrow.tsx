@@ -20,13 +20,19 @@ function BackArrow() {
 
   return (
     <div>
-      <div className="left-arrow-button" onClick={handleBackClick}>
+      <button
+        type="button"
+        className="left-arrow-button"
+        onClick={handleBackClick}
+        aria-label={text.GENERAL.back}
+      >
         <img
           className="left-arrow"
           src={`${import.meta.env.PUBLIC_URL ?? ""}/assets/svgs/left-arrow.svg`}
-          alt={text.GENERAL.back}
+          alt=""
+          aria-hidden="true"
         />
-      </div>
+      </button>
     </div>
   );
 }

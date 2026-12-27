@@ -102,7 +102,7 @@ export default function Contact({
       {backArrow && <BackArrow />}
       <Heading>{text.CONTACT.title}</Heading>
       <p>{text.CONTACT.description}</p>
-      <form onSubmit={(e) => void handleSubmit(e)}>
+      <form onSubmit={(e) => void handleSubmit(e)} aria-busy={isSending}>
         <label htmlFor="subject">
           {text.CONTACT.subject} <IsRequired />
         </label>
@@ -121,6 +121,7 @@ export default function Contact({
           type="text"
           id="sender"
           name="sender"
+          autoComplete="name"
           value={inputs.sender}
           onChange={handleChange}
           placeholder={text.CONTACT.sender_placeholder}
@@ -131,9 +132,11 @@ export default function Contact({
           {text.CONTACT.contact} <IsRequired />
         </label>
         <input
-          type="text"
+          type="email"
           id="contactInput"
           name="contact"
+          autoComplete="email"
+          required
           value={inputs.contact}
           placeholder={text.CONTACT.contact_placeholder}
           onChange={handleChange}
@@ -144,6 +147,7 @@ export default function Contact({
           value={inputs.website}
           onChange={handleChange}
           autoComplete="off"
+          aria-hidden="true"
           style={{ display: "none" }}
           tabIndex={-1}
         />
