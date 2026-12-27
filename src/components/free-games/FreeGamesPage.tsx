@@ -21,12 +21,12 @@ import JsonLd from "../../seo/JsonLd";
 import RouteMeta from "../../seo/RouteMeta";
 import { freeGamesList } from "../../seo/structuredData";
 import { Section } from "../../types/ComponentTypes";
-import Contact from "../footer/contact/Contact";
 import Footer from "../footer/Footer";
 import Header from "../header/Header";
 import SidebarMenu from "../sidebar-menu/SidebarMenu";
 import { claimerHeaderLinks } from "./claimerLinks";
 import ClaimerSection from "./ClaimerSection";
+import ContactSection from "./ContactSection";
 import { applyControls, availableControls, DEFAULT_CONTROLS } from "./controls";
 import { FREE_GAMES_DATA } from "./freeGamesData";
 import DlcSection from "./DlcSection";
@@ -209,7 +209,7 @@ function FreeGamesPage() {
             <p>{formatHtml(t.about_feeds)}</p>
           </section>
 
-          <Contact />
+          <ContactSection subject={t.title} />
           <Footer />
         </main>
       </div>

@@ -437,6 +437,8 @@
     "ended": "Đã kết thúc {date}",
     "about_prices": "Giá gốc lấy từ chính cửa hàng hoặc từ <a href='https://www.cheapshark.com/' target='_blank' rel='noopener noreferrer'>CheapShark</a>. Game không có giá gốc thì không hiện giá.",
     "about_feeds": "Danh sách này cũng có ở dạng <a href='/free-games.json'>JSON</a> và <a href='/free-games.xml'>RSS</a>.",
+    "contact_text": "Thiếu game nào hoặc có liên kết không hoạt động?",
+    "contact_link": "Hãy viết cho tôi",
     "no_end_date": "Không rõ ngày kết thúc",
     "search_label": "Tìm game",
     "store_label": "Cửa hàng",

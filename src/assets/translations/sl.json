@@ -437,6 +437,8 @@
     "ended": "Konec: {date}",
     "about_prices": "Običajna cena je iz same trgovine ali s strani <a href='https://www.cheapshark.com/' target='_blank' rel='noopener noreferrer'>CheapShark</a>. Če je ni mogoče najti, ni prikazana.",
     "about_feeds": "Isti seznam je na voljo kot <a href='/free-games.json'>JSON</a> in <a href='/free-games.xml'>RSS</a>.",
+    "contact_text": "Manjka kakšna igra ali povezava ne deluje?",
+    "contact_link": "Pišite mi",
     "no_end_date": "Konec ni naveden",
     "search_label": "Išči igre",
     "store_label": "Trgovina",
