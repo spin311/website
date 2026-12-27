@@ -10,7 +10,7 @@ describe("keyboard-accessible controls", () => {
   it("back arrow is a labelled button", () => {
     const source = read("../components/back-arrow/BackArrow.tsx");
     expect(source).toContain("<button");
-    expect(source).toContain('aria-label="Go back"');
+    expect(source).toContain("aria-label={text.GENERAL.back}");
     expect(source).not.toContain('className="left-arrow-button" onClick');
   });
 
