@@ -24,7 +24,7 @@ import { retinaImage } from "./helpers/images";
 function App() {
   const { text, language, formatHtml } = useLanguage();
   const title = { text: "Svit Spindler", class: "" };
-  const cvLink = `${import.meta.env.PUBLIC_URL ?? ""}/assets/CV/CV_${language === Language.ENGLISH ? "ENG" : "SLO"}.pdf`;
+  const cvLink = `${import.meta.env.PUBLIC_URL ?? ""}/assets/CV/CV_${language === Language.SLOVENIAN ? "SLO" : "ENG"}.pdf`;
 
   const links: Link[] = [
     {
@@ -43,7 +43,7 @@ function App() {
     },
     { text: "CV", href: cvLink, icon: faFile, link: true, internal: false },
   ];
-  const image = { ...retinaImage("profile", 170, 170), alt: "Profile" };
+  const image = { ...retinaImage("profile", 170, 170), alt: title.text };
 
   const mainAppSections: Section[] = [
     { id: "home", icon: faHouse, text: text.GENERAL.home },

@@ -1,7 +1,6 @@
 import "../donate/Donate.css";
 import "./WelcomeView.css";
 import React from "react";
-import { Link } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faHeart } from "@fortawesome/free-solid-svg-icons";
 
@@ -10,6 +9,7 @@ import Header from "../../header/Header";
 import Footer from "../../footer/Footer";
 import { ExtensionInfo } from "../extensionInfo";
 import TranslatedList from "./TranslatedList";
+import LocalLink from "../../local-link/LocalLink";
 
 export type WelcomeConfig = {
   /** Translation group holding the extension's setup steps. */
@@ -32,7 +32,7 @@ function WelcomeView({ extension, icon, welcome }: WelcomeViewProps) {
 
   return (
     <div className="App welcome-app">
-      <div className="Content extension-page welcome-view">
+      <main className="Content extension-page welcome-view">
         <Header
           title={{ text: extension.name, class: "md-text" }}
           links={[]}
@@ -55,20 +55,22 @@ function WelcomeView({ extension, icon, welcome }: WelcomeViewProps) {
             <h3>{text.EXTENSION.welcome_support_title}</h3>
             <p>{text[welcome.group].welcome_support_text}</p>
             <p>{text.EXTENSION.welcome_support_readme}</p>
-            <Link
+            <LocalLink
               className="donate-button donate-button-sponsor"
               to={`/donate?src=${welcome.repo}-welcome`}
             >
               <FontAwesomeIcon icon={faHeart} />
               {text.GENERAL.donate}
-            </Link>
+            </LocalLink>
           </div>
           <p>
-            <Link to={extension.page}>{text.EXTENSION.welcome_full_page}</Link>
+            <LocalLink to={extension.page}>
+              {text.EXTENSION.welcome_full_page}
+            </LocalLink>
           </p>
         </section>
         <Footer />
-      </div>
+      </main>
     </div>
   );
 }

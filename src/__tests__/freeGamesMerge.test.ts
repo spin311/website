@@ -23,6 +23,7 @@ function game(overrides: Partial<FreeGameCandidate>): FreeGameCandidate {
     startsAt: null,
     endsAt: null,
     isEndDateOnly: true,
+    addedAt: null,
     ...overrides,
   };
 }

@@ -1,5 +1,4 @@
 import React from "react";
-import { Link } from "react-router-dom";
 import {
   faCircleQuestion,
   faGamepad,
@@ -18,6 +17,7 @@ import ExtensionFacts from "../shared/ExtensionFacts";
 import FaqList from "../shared/FaqList";
 import Screenshot from "../shared/Screenshot";
 import TranslatedList, { numberedKeys } from "../shared/TranslatedList";
+import LocalLink from "../../local-link/LocalLink";
 
 const GROUP = "CLAIMER";
 const POPUP_SIZES = "(max-width: 767px) 80vw, 340px";
@@ -45,7 +45,7 @@ function FreeGameClaimer() {
       extraLinks={[
         {
           href: "/free-games",
-          text: text.PROJECT.free_games,
+          text: text.FREE_GAMES.title,
           icon: faGamepad,
           link: true,
           internal: true,
@@ -65,7 +65,7 @@ function FreeGameClaimer() {
         />
         <p>{text.CLAIMER.intro}</p>
         <p>
-          <Link to="/free-games">{text.CLAIMER.free_games_link}</Link>
+          <LocalLink to="/free-games">{text.CLAIMER.free_games_link}</LocalLink>
         </p>
         <Screenshot
           name="claimer-promo"
@@ -132,7 +132,7 @@ function FreeGameClaimer() {
 
       <section id="faq">
         <h2>{text.EXTENSION.faq_title}</h2>
-        <FaqList group={GROUP} count={10} />
+        <FaqList group={GROUP} count={11} ids={{ 11: "epic-sign-in" }} />
         <p>
           {text.EXTENSION.faq_bug}{" "}
           <a

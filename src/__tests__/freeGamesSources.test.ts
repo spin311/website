@@ -62,7 +62,8 @@ describe("GamerPower's giveaways", () => {
     expect(byId("gp-1482")).toMatchObject({
       title: "Will Glow the Wisp",
       store: "itch.io",
-      worth: "$2.99",
+      worth: null,
+      addedAt: expect.stringMatching(/Z$/) as string,
       platforms: null,
     });
     expect(byId("gp-3878")).toMatchObject({ title: "TTPK", store: "STOVE" });
@@ -141,6 +142,7 @@ describe("Steam's free-to-keep search", () => {
         startsAt: null,
         endsAt: null,
         isEndDateOnly: false,
+        addedAt: null,
       },
     ]);
   });
@@ -166,14 +168,15 @@ describe("Steam's free-to-keep search", () => {
 });
 
 describe("GOG's homepage giveaway", () => {
-  it("lists the running giveaway, linked to the homepage where it is claimed", () => {
+  it("lists the running giveaway, linked to the homepage banner where it is claimed", () => {
     expect(parseGog(fixture("gog-giveaway.html"), NOW)).toEqual([
       {
         id: "gog-beyond-a-steel-sky",
         title: "Beyond a Steel Sky",
         store: "GOG",
         isStoreLink: true,
-        url: "https://www.gog.com/en/",
+        url: "https://www.gog.com/en/#giveaway",
+        pageUrl: "https://www.gog.com/en/game/beyond_a_steel_sky",
         imageUrl:
           "https://images.gog-statics.com/abc_product_tile_extended_432x243.jpg",
         worth: null,
@@ -181,8 +184,20 @@ describe("GOG's homepage giveaway", () => {
         startsAt: null,
         endsAt: "2026-12-20T13:00:00.000Z",
         isEndDateOnly: false,
+        addedAt: null,
       },
     ]);
+  });
+
+  it("asks for a small picture instead of the original, which can be over 1 MB", () => {
+    const html = fixture("gog-giveaway.html").replace(
+      "abc_product_tile_extended_432x243.jpg",
+      "8cd8ee03.png",
+    );
+
+    expect(parseGog(html, NOW)[0].imageUrl).toBe(
+      "https://images.gog-statics.com/8cd8ee03_product_tile_extended_432x243.jpg",
+    );
   });
 
   it("returns nothing between giveaways", () => {

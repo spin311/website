@@ -8,9 +8,10 @@ import { BrowserRouter } from "react-router-dom";
 import AppRoutes, { preloadRoute } from "./AppRoutes";
 import {
   canHydratePrerenderedHtml,
+  localizedLanding,
   visitLanguage,
 } from "./helpers/preferences";
-import { loadTranslations } from "./helpers/translations";
+import { loadedTranslations, loadTranslations } from "./helpers/translations";
 
 // A deploy replaces the hashed route chunks, so a tab opened before it can ask for
 // files that no longer exist. Reload to pick up the new index.html, at most once per
@@ -20,7 +21,8 @@ const LAST_RELOAD_KEY = "lastChunkErrorReload";
 // A language's text (es-<hash>.js, zh-CN-<hash>.js, ...) is not a route chunk: when it
 // fails, the page stays in English (LanguageProvider) instead of reloading, which would
 // lose the visit offline. Safari's error names no file, so there it still reloads.
-const TRANSLATION_CHUNK = /\/(?:es|fr|pt-BR|vi|zh-CN|zh-TW)-[\w-]+\.js\b/;
+const TRANSLATION_CHUNK =
+  /\/(?:es|fr|pt-BR|vi|zh-CN|zh-TW|pl|it|de|ja|th)-[\w-]+\.js\b/;
 window.addEventListener("vite:preloadError", (event) => {
   if (TRANSLATION_CHUNK.test(String(event.payload?.message ?? ""))) {
     return;
@@ -49,15 +51,33 @@ const app = (
 // Netlify serves every page prerendered (scripts/prerender.mjs). That HTML shows the
 // default visit (English, light theme), so only visitors who match it can hydrate it;
 // everyone else, and `vite dev` where #root is empty, gets a client render. The route's
-// chunk, and the text of a language only the extension views have, are loaded first so
+// chunk, and the text of a language outside the main bundle, are loaded first so
 // the prerendered page stays on screen until the app can replace it, with no blank
 // frame or English flash in between.
+const landing = localizedLanding(
+  window.location.pathname,
+  window.location.search,
+  window.location.hash,
+);
+if (landing) {
+  window.history.replaceState(null, "", landing);
+}
 const { pathname, search } = window.location;
-if (container.hasChildNodes() && canHydratePrerenderedHtml(pathname, search)) {
+const language = visitLanguage(pathname, search);
+// After a move to another language's URL the HTML is still the English page's
+const canHydrate =
+  !landing &&
+  container.hasChildNodes() &&
+  canHydratePrerenderedHtml(pathname, search);
+if (canHydrate && loadedTranslations(language)) {
   hydrateRoot(container, app);
 } else {
-  const language = visitLanguage(pathname, search);
   const render = () => {
+    // A page in its URL's language matches its HTML once that language's text is here
+    if (canHydrate && loadedTranslations(language)) {
+      hydrateRoot(container, app);
+      return;
+    }
     document.documentElement.lang = language;
     createRoot(container).render(app);
   };

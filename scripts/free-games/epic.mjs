@@ -72,6 +72,7 @@ function toCandidate(game, offer) {
     startsAt,
     endsAt,
     isEndDateOnly: false,
+    addedAt: startsAt,
   };
 }
 

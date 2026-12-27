@@ -1,5 +1,4 @@
 import React from "react";
-import { Link } from "react-router-dom";
 
 import { useLanguage } from "../../../context/LanguageContext";
 import {
@@ -9,6 +8,7 @@ import {
   SEARCH_AUTOMATIC_REWARDS,
 } from "../extensionInfo";
 import { ReasonCode, issueUrl, storeUrl } from "./uninstallReasons";
+import LocalLink from "../../local-link/LocalLink";
 
 type ReasonHelpProps = {
   code: ReasonCode;
@@ -89,24 +89,24 @@ function ReasonHelp({ code, info, version, browser }: ReasonHelpProps) {
       {showFaq && info && (
         <p>
           {u[faq.intro]}{" "}
-          <Link to={`${info.page}#faq`} {...external}>
+          <LocalLink to={`${info.page}#faq`} {...external}>
             {text[FAQ_GROUP[info.page]][faq.question]}
-          </Link>
+          </LocalLink>
         </p>
       )}
       {code === "unclear" && info && (
         <p>
-          <Link to={`${info.page}#setup`} {...external}>
+          <LocalLink to={`${info.page}#setup`} {...external}>
             {u.setup_link}
-          </Link>
+          </LocalLink>
         </p>
       )}
       {showFgc && (
         <p>
           {u.help_fgc}{" "}
-          <Link to={FREE_GAME_CLAIMER.page} {...external}>
+          <LocalLink to={FREE_GAME_CLAIMER.page} {...external}>
             {u.fgc_link}
-          </Link>
+          </LocalLink>
         </p>
       )}
       {info && (REINSTALL.includes(code) || REPORT.includes(code)) && (

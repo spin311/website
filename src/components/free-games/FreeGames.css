@@ -1,5 +1,30 @@
 /* The /free-games list. It reuses the extension pages' section layout (ExtensionPage.css). */
 
+/* The games matter more than the header here, so it is smaller than on the other pages. */
+.free-games-page .App-header {
+    margin-bottom: 1.5rem;
+}
+
+.free-games-page .App-header .name {
+    margin-block: 0.75rem;
+    font-size: 2.2rem !important;
+}
+
+.free-games-page .header-links {
+    gap: 0.5rem 1.5rem;
+    margin-bottom: 0;
+    font-size: 1rem;
+}
+
+.free-games-page .profile-picture {
+    display: none;
+}
+
+.free-games-page .ext-lead {
+    font-size: 1rem;
+    font-weight: 400;
+}
+
 .fg-updated {
     margin-top: -0.5rem;
     color: var(--text-secondary-color);
@@ -14,48 +39,304 @@
     font-size: 0.9rem;
 }
 
-.fg-filters {
-    display: flex;
-    flex-wrap: wrap;
+.fg-controls {
+    display: grid;
     gap: 0.5rem;
     margin: 1rem 0 1.25rem;
 }
 
-.fg-filters button {
-    padding: 0.35rem 0.85rem;
+.fg-search,
+.fg-menus {
+    display: grid;
+    gap: 0.5rem;
+}
+
+.fg-search {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.fg-menus {
+    position: relative;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.fg-menu {
+    position: relative;
+}
+
+/* Its list opens across the whole row. */
+.fg-menu-wide {
+    position: static;
+}
+
+.fg-search input,
+.fg-search select,
+.fg-menu-panel > input,
+.fg-menu > button {
+    box-sizing: border-box;
+    width: 100%;
+    height: 2.1rem;
+    padding: 0 0.6rem;
     border: 1px solid var(--ext-divider);
     border-radius: 4px;
     background: var(--background-card-color);
     color: inherit;
     font: inherit;
     font-size: 0.85rem;
+}
+
+.fg-search input::placeholder,
+.fg-menu-panel > input::placeholder {
+    color: var(--text-secondary-color);
+    opacity: 1;
+}
+
+.fg-menu > button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.4rem;
     cursor: pointer;
 }
 
-.fg-filters button[aria-pressed="true"] {
+.fg-menu > button span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.fg-menu > button svg {
+    flex: none;
+    font-size: 0.7rem;
+}
+
+.fg-menu > .fg-menu-active {
     border-color: var(--active-color);
-    background: var(--active-color);
-    color: white;
+    font-weight: 600;
 }
 
-.fg-filters button:focus-visible,
-.fg-claim:focus-visible {
-    outline: 2px solid var(--active-color);
-    outline-offset: 2px;
+.fg-menu > button[aria-expanded="true"] {
+    border-color: var(--active-color);
 }
 
-.fg-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-    gap: 1rem;
+.fg-menu > button[aria-expanded="true"] svg {
+    transform: rotate(180deg);
+}
+
+.fg-menu-panel {
+    position: absolute;
+    z-index: 2;
+    top: calc(100% + 0.3rem);
+    left: 0;
+    box-sizing: border-box;
+    overflow-y: auto;
+    width: max-content;
+    min-width: max(100%, 12rem);
+    max-height: min(22rem, 60vh);
+    padding: 0.35rem;
+    border: 1px solid var(--ext-divider);
+    border-radius: 8px;
+    background: var(--background-card-color);
+    box-shadow: 0 8px 24px rgb(0 0 0 / 18%);
+}
+
+/* The last list would leave a phone's screen on the right. */
+.fg-menu:last-child:not(:first-child) .fg-menu-panel {
+    right: 0;
+    left: auto;
+}
+
+.fg-menu-wide .fg-menu-panel {
+    right: 0;
+    left: 0;
+    width: auto;
+    padding: 0.75rem;
+}
+
+.fg-menu-panel > input {
+    margin-bottom: 0.75rem;
+}
+
+.fg-menu-panel p {
+    margin: 0;
+    font-size: 0.85rem;
+}
+
+.fg-menu-panel ul,
+.fg-chosen {
     margin: 0;
     padding: 0;
     list-style: none;
 }
 
-.fg-card {
+.fg-option {
     display: flex;
-    flex-direction: column;
+    align-items: center;
+    gap: 0.6rem;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 2.1rem;
+    padding: 0.25rem 0.6rem;
+    border: 0;
+    border-radius: 5px;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-size: 0.85rem;
+    line-height: 1.2;
+    text-align: left;
+    cursor: pointer;
+}
+
+.fg-option:hover,
+.fg-option[aria-pressed="true"],
+.fg-option:has(:checked) {
+    background: color-mix(in srgb, var(--active-color) 12%, transparent);
+}
+
+.fg-option[aria-pressed="true"],
+.fg-option:has(:checked) {
+    font-weight: 600;
+}
+
+.fg-controls input[type="checkbox"] {
+    flex: none;
+    width: 1rem;
+    height: 1rem;
+    margin: 0;
+    accent-color: var(--active-color);
+}
+
+.fg-count {
+    margin-left: auto;
+    padding-left: 0.75rem;
+    color: var(--text-secondary-color);
+    font-size: 0.8rem;
+    font-weight: 400;
+}
+
+.fg-menu-wide ul,
+.fg-chosen {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+}
+
+.fg-menu-wide .fg-option,
+.fg-chosen button {
+    gap: 0.4rem;
+    width: auto;
+    min-height: 1.9rem;
+    padding: 0.2rem 0.7rem;
+    border: 1px solid var(--ext-divider);
+    border-radius: 999px;
+}
+
+.fg-menu-wide .fg-option[aria-pressed="true"],
+.fg-menu-wide .fg-option:has(:checked) {
+    border-color: var(--active-color);
+    background: var(--active-color);
+    color: white;
+}
+
+.fg-menu-wide .fg-option:has(:checked) .fg-count {
+    color: inherit;
+}
+
+.fg-menu-wide .fg-count {
+    margin: 0;
+    padding: 0;
+}
+
+/* The chip itself shows whether it's ticked. */
+.fg-menu-wide .fg-option input {
+    position: absolute;
+    opacity: 0;
+}
+
+.fg-menu-wide .fg-option:has(:focus-visible) {
+    outline: 2px solid var(--active-color);
+    outline-offset: 2px;
+}
+
+.fg-chosen button {
+    border-color: var(--active-color);
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-size: 0.8rem;
+    cursor: pointer;
+}
+
+.fg-chosen .fg-clear {
+    border-color: transparent;
+    text-decoration: underline;
+}
+
+.fg-exclusions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.5rem;
+}
+
+.fg-exclusions label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 1.75rem;
+    font-size: 0.85rem;
+    cursor: pointer;
+}
+
+.fg-controls input:focus-visible,
+.fg-controls select:focus-visible,
+.fg-controls button:focus-visible,
+.fg-secondary:focus-visible,
+.fg-claim:focus-visible {
+    outline: 2px solid var(--active-color);
+    outline-offset: 2px;
+}
+
+.fg-grid-box {
+    container-type: inline-size;
+}
+
+/* The picture's height is worked out from the column's width. Firefox sizes the shared rows
+   before it knows that width, so with aspect-ratio or a percentage the rows come out too low
+   and the cards cover the section below. */
+.fg-grid {
+    --fg-columns: 1;
+    --fg-gap: 1rem;
+    --fg-image-width: calc(
+        (100cqw - (var(--fg-columns) - 1) * var(--fg-gap)) / var(--fg-columns)
+    );
+    display: grid;
+    grid-template-columns: repeat(var(--fg-columns), minmax(0, 1fr));
+    gap: var(--fg-gap);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+@container (min-width: 456px) {
+    .fg-grid {
+        --fg-columns: 2;
+    }
+}
+
+@container (min-width: 692px) {
+    .fg-grid {
+        --fg-columns: 3;
+    }
+}
+
+/* Picture, store, title, price, date, tags and button: each card shares these rows with the
+   cards beside it, so every part sits at the same height whatever the others contain. */
+.fg-card {
+    display: grid;
+    grid-row: span 7;
+    grid-template-rows: subgrid;
+    row-gap: 0;
     overflow: hidden;
     border: 1px solid var(--ext-divider);
     border-radius: 6px;
@@ -65,8 +346,7 @@
 .fg-image {
     display: block;
     width: 100%;
-    height: auto;
-    aspect-ratio: 460 / 215;
+    height: calc(var(--fg-image-width) * 215 / 460);
     object-fit: cover;
 }
 
@@ -79,10 +359,10 @@
 }
 
 .fg-body {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    gap: 0.35rem;
+    display: grid;
+    grid-row: span 6;
+    grid-template-rows: subgrid;
+    row-gap: 0.4rem;
     padding: 0.75rem 0.9rem 0.9rem;
 }
 
@@ -103,24 +383,112 @@
 }
 
 .fg-price {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
     font-size: 0.9rem;
 }
 
-.fg-price s {
+.fg-price s,
+.fg-reviews {
     color: var(--text-secondary-color);
 }
 
+.fg-reviews {
+    flex: none;
+    font-size: 0.8rem;
+}
+
+.fg-last-day {
+    color: inherit;
+    font-weight: 600;
+}
+
+.fg-tags {
+    display: flex;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    gap: 0.3rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.72rem;
+}
+
+.fg-tags li {
+    padding: 0.1rem 0.45rem;
+    border: 1px solid var(--ext-divider);
+    border-radius: 4px;
+}
+
+.fg-tags .fg-label {
+    border-color: currentcolor;
+    font-weight: 600;
+}
+
 .extension-page section a.fg-claim {
-    display: inline-block;
-    align-self: flex-start;
-    margin-top: auto;
-    padding: 0.4rem 0.8rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    min-height: 1.9rem;
+    padding: 0.2rem 0.8rem;
     border-radius: 4px;
     background: var(--active-color);
     color: white;
     font-size: 0.85rem;
     font-weight: 600;
+    line-height: 1.2;
+    text-align: center;
     text-decoration: none;
+}
+
+.extension-page section .fg-body a.fg-claim {
+    align-self: end;
+    margin-top: 0.25rem;
+}
+
+.fg-secondary {
+    min-height: 2.5rem;
+    padding: 0.4rem 1rem;
+    border: 1px solid var(--active-color);
+    border-radius: 4px;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.fg-offers {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr));
+    gap: 0.6rem;
+    margin: 1rem 0;
+    padding: 0;
+    list-style: none;
+}
+
+.fg-offer {
+    padding: 0.6rem 0.8rem;
+    border: 1px solid var(--ext-divider);
+    border-radius: 6px;
+    background: var(--background-card-color);
+}
+
+.fg-offer p {
+    margin: 0;
+}
+
+.fg-offer .fg-offer-title {
+    font-size: 0.9rem;
+    font-weight: 600;
+    line-height: 1.3;
+}
+
+.fg-more {
+    margin-top: 1rem;
 }
 
 .fg-actions {
@@ -137,4 +505,60 @@
     overflow: hidden;
     clip: rect(0 0 0 0);
     white-space: nowrap;
+}
+
+/* On a phone each game is a row with its picture at the side, so more games fit the screen. */
+@media screen and (max-width: 600px) {
+    .free-games-page .App-header {
+        margin-bottom: 1rem;
+    }
+
+    .free-games-page .App-header .name {
+        margin-block: 1.75rem 0.5rem;
+        font-size: 1.6rem !important;
+    }
+
+    /* The Claimer's own page and the section below have the store links too. */
+    .free-games-page .header-links a[target="_blank"] {
+        display: none;
+    }
+
+    .free-games-page .header-byline,
+    .free-games-page .ext-lead {
+        font-size: 0.875rem;
+    }
+
+    .fg-menus {
+        grid-template-columns: repeat(3, auto);
+    }
+
+    .fg-menu > button {
+        padding: 0 0.45rem;
+        font-size: 0.8rem;
+    }
+
+    .fg-grid {
+        --fg-columns: 1;
+        --fg-gap: 0.75rem;
+        --fg-image-width: 5rem;
+    }
+
+    .fg-card {
+        grid-row: auto;
+        grid-template-rows: auto;
+        grid-template-columns: 5rem 1fr;
+        align-items: start;
+    }
+
+    .fg-body {
+        grid-row: auto;
+        grid-template-rows: none;
+        row-gap: 0.25rem;
+        padding: 0.6rem 0.7rem;
+    }
+
+    .extension-page section .fg-body a.fg-claim {
+        padding-inline: 0.25rem;
+        font-size: 0.8rem;
+    }
 }

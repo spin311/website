@@ -1,6 +1,7 @@
 import React from "react";
-import { Link as RouterLink } from "react-router-dom";
 import parse, { domToReact, type DOMNode } from "html-react-parser";
+
+import LocalLink from "../components/local-link/LocalLink";
 
 type TagNode = {
   name: string;
@@ -29,7 +30,7 @@ export function parseWithInternalLinks(html: string) {
       if (!href.startsWith("/") || href.startsWith("//")) {
         return undefined;
       }
-      return <RouterLink to={href}>{domToReact(node.children)}</RouterLink>;
+      return <LocalLink to={href}>{domToReact(node.children)}</LocalLink>;
     },
   });
 }

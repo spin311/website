@@ -1,7 +1,7 @@
 import "../extensions/shared/ExtensionPage.css";
 import "./FreeGames.css";
-import React, { useEffect, useState } from "react";
-import { Link as RouterLink } from "react-router-dom";
+import React, { useRef } from "react";
+import { Helmet } from "react-helmet";
 import {
   faAddressBook,
   faArrowLeft,
@@ -10,73 +10,64 @@ import {
   faGift,
   faHourglassHalf,
   faHouse,
-  faWandMagicSparkles,
+  faPlus,
+  faPuzzlePiece,
 } from "@fortawesome/free-solid-svg-icons";
-import { faChrome } from "@fortawesome/free-brands-svg-icons/faChrome";
-import { faFirefoxBrowser } from "@fortawesome/free-brands-svg-icons/faFirefoxBrowser";
 
 import { useLanguage } from "../../context/LanguageContext";
 import { IMAGES_URL } from "../../helpers/images";
 import { parseWithInternalLinks } from "../../helpers/parseInternalLinks";
+import JsonLd from "../../seo/JsonLd";
 import RouteMeta from "../../seo/RouteMeta";
-import { Link, Section } from "../../types/ComponentTypes";
-import { FREE_GAME_CLAIMER } from "../extensions/extensionInfo";
+import { freeGamesList } from "../../seo/structuredData";
+import { Section } from "../../types/ComponentTypes";
 import Contact from "../footer/contact/Contact";
 import Footer from "../footer/Footer";
 import Header from "../header/Header";
 import SidebarMenu from "../sidebar-menu/SidebarMenu";
+import { claimerHeaderLinks } from "./claimerLinks";
+import ClaimerSection from "./ClaimerSection";
+import { applyControls, availableControls, DEFAULT_CONTROLS } from "./controls";
 import { FREE_GAMES_DATA } from "./freeGamesData";
-import GameCard from "./GameCard";
-import {
-  formatMoment,
-  isStale,
-  splitIntoSections,
-  storeFilters,
-} from "./schedule";
+import DlcSection from "./DlcSection";
+import GameGrid from "./GameGrid";
+import ListControls from "./ListControls";
+import ListStatus from "./ListStatus";
+import OfferList from "./OfferList";
+import { formatDay, gameState, splitIntoSections } from "./schedule";
+import { useClock } from "./useClock";
+import { useControls } from "./useControls";
+import LocalLink from "../local-link/LocalLink";
 
 export const FREE_GAMES_PATH = "/free-games";
-// Installs from this page show up as "website / free-games" in the stores' reports.
-const UTM = "utm_source=website&utm_medium=free-games";
-const withUtm = (url: string) => `${url.split("?")[0]}?${UTM}`;
-
-type Clock = { now: number; timeZone?: string };
-
-/**
- * The prerendered page shows the list as it was at the build, in UTC. In the browser it moves
- * to the visitor's clock and time zone, which hides games that ended since the build.
- */
-function useClock(updatedAt: string | undefined): Clock {
-  const [clock, setClock] = useState<Clock>({
-    now: updatedAt ? Date.parse(updatedAt) : 0,
-    timeZone: "UTC",
-  });
-  useEffect(() => {
-    setClock({ now: Date.now(), timeZone: undefined });
-  }, []);
-  return clock;
-}
-
-function joinNames(names: string[]): string {
-  return names.length < 2
-    ? names.join("")
-    : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
-}
+const UTM_MEDIUM = "free-games";
+// Written next to the page by scripts/free-games/fetch.mjs
+const RSS_URL = "https://svitspindler.com/free-games.xml";
 
 function FreeGamesPage() {
-  const { text } = useLanguage();
+  const { text, language, formatHtml } = useLanguage();
+  const t = text.FREE_GAMES;
   const data = FREE_GAMES_DATA;
-  const { now, timeZone } = useClock(data?.updatedAt);
-  const [selectedStore, setSelectedStore] = useState<string | null>(null);
+  const clock = useClock(data?.updatedAt);
+  const { now } = clock;
+  const [chosen, changeControls] = useControls();
+  const searchInput = useRef<HTMLInputElement>(null);
 
-  const { free, upcoming, giveaways } = splitIntoSections(
-    data?.games ?? [],
-    now,
+  const all = splitIntoSections(data?.games ?? [], now);
+  const available = [...all.free, ...all.upcoming, ...all.giveaways];
+  const controls = availableControls(chosen, available);
+  const free = applyControls(all.free, controls);
+  const upcoming = applyControls(all.upcoming, controls);
+  const giveaways = applyControls(all.giveaways, controls);
+  const shownCount = free.length + upcoming.length + giveaways.length;
+  const clearFilters = () => {
+    changeControls({ ...DEFAULT_CONTROLS, sort: controls.sort });
+    // The button that had the focus goes away
+    searchInput.current?.focus();
+  };
+  const dlc = (data?.extras ?? []).filter(
+    (item) => gameState(item, now) === "now",
   );
-  const filters = storeFilters(free);
-  const store = filters.some((filter) => filter.store === selectedStore)
-    ? selectedStore
-    : null;
-  const shown = store ? free.filter((game) => game.store === store) : free;
 
   const sections: Section[] = [
     {
@@ -87,226 +78,140 @@ function FreeGamesPage() {
       href: "/",
     },
     { id: "home", icon: faHouse, text: text.GENERAL.home },
-    { id: "games", icon: faGamepad, text: "Free now" },
+    { id: "games", icon: faGamepad, text: t.nav_free },
     ...(upcoming.length > 0
-      ? [{ id: "next", icon: faHourglassHalf, text: "Coming next" }]
+      ? [{ id: "next", icon: faHourglassHalf, text: t.nav_next }]
       : []),
     ...(giveaways.length > 0
-      ? [{ id: "giveaways", icon: faGift, text: "Giveaways" }]
+      ? [{ id: "giveaways", icon: faGift, text: t.nav_giveaways }]
       : []),
-    { id: "claimer", icon: faWandMagicSparkles, text: "Claim automatically" },
-    { id: "about-list", icon: faCircleInfo, text: "About this list" },
+    ...(dlc.length > 0
+      ? [{ id: "extras", icon: faPlus, text: t.nav_extras }]
+      : []),
+    { id: "claimer", icon: faPuzzlePiece, text: t.nav_claimer },
+    { id: "about-list", icon: faCircleInfo, text: t.nav_about },
     { id: "contact", icon: faAddressBook, text: text.CONTACT.contact },
-  ];
-  const headerLinks: Link[] = [
-    {
-      href: FREE_GAME_CLAIMER.page,
-      text: FREE_GAME_CLAIMER.name,
-      icon: faWandMagicSparkles,
-      link: true,
-      internal: true,
-    },
-    {
-      href: withUtm(FREE_GAME_CLAIMER.chromeUrl),
-      text: text.EXTENSION.add_chrome,
-      icon: faChrome,
-      link: true,
-      internal: false,
-    },
-    {
-      href: withUtm(FREE_GAME_CLAIMER.firefoxUrl),
-      text: text.EXTENSION.add_firefox,
-      icon: faFirefoxBrowser,
-      link: true,
-      internal: false,
-    },
   ];
 
   return (
     <>
       <RouteMeta path={FREE_GAMES_PATH} />
+      <Helmet>
+        <link
+          rel="alternate"
+          type="application/rss+xml"
+          title={t.title}
+          href={RSS_URL}
+        />
+      </Helmet>
+      {all.free.length > 0 && (
+        <JsonLd data={freeGamesList(t.title, all.free)} />
+      )}
       <div className="App">
         <SidebarMenu classes="SidebarMenu" sections={sections} />
-        <div className="Content extension-page free-games-page">
+        <main className="Content extension-page free-games-page">
           <Header
-            title={{ text: "Free games right now", class: "md-text" }}
+            title={{ text: t.title, class: "md-text" }}
             tagline={
               <p className="header-byline">
                 {parseWithInternalLinks(text.HEADER.byline)}
               </p>
             }
-            links={headerLinks}
+            links={claimerHeaderLinks(UTM_MEDIUM, text)}
             image={{ src: `${IMAGES_URL}/claimer.webp`, alt: "" }}
           />
 
           <section id="games">
-            <p className="ext-lead">
-              Games you can keep for free on Epic Games, Steam, GOG, itch.io and
-              other stores, in one list. Keys that other sites give away are in
-              their own section. The list updates twice a day.
+            <p className="ext-lead">{t.lead}</p>
+            <p>
+              <LocalLink to="/free-games/epic">
+                {text.FREE_GAMES_EPIC.only_epic}
+              </LocalLink>
             </p>
-            <h2>Free now</h2>
-            {data && (
-              <p className="fg-updated">
-                Updated {formatMoment(data.updatedAt, timeZone)}
-              </p>
+            <h2>{t.nav_free}</h2>
+            {data && <ListStatus data={data} clock={clock} />}
+            {available.length > 0 && (
+              <ListControls
+                games={available}
+                controls={controls}
+                onChange={changeControls}
+                searchLabel={t.search_label}
+                searchRef={searchInput}
+              />
             )}
-            {data && data.failedSources.length > 0 && (
-              <p className="fg-notice" role="status">
-                The last update couldn&apos;t read{" "}
-                {joinNames(data.failedSources)}, so some games may be missing.
-              </p>
+            <p className="fg-hidden" role="status">
+              {t.games_shown.replace("{count}", String(shownCount))}
+            </p>
+            {free.length > 0 && (
+              <GameGrid games={free} state="now" clock={clock} />
             )}
-            {data && isStale(data.updatedAt, now) && (
-              <p className="fg-notice" role="status">
-                This list hasn&apos;t updated since{" "}
-                {formatMoment(data.updatedAt, timeZone)}. Some games may have
-                ended.
-              </p>
-            )}
-            {filters.length > 1 && (
-              <div
-                className="fg-filters"
-                role="group"
-                aria-label="Show games from one store"
-              >
+            {!data && <p>{t.load_error}</p>}
+            {data && all.free.length === 0 && <p>{t.empty}</p>}
+            {all.free.length > 0 && free.length === 0 && (
+              <div className="fg-empty">
+                {shownCount === 0 && <p>{t.filter_empty}</p>}
                 <button
                   type="button"
-                  aria-pressed={store === null}
-                  onClick={() => setSelectedStore(null)}
+                  className="fg-secondary"
+                  onClick={clearFilters}
                 >
-                  All ({free.length})
+                  {t.clear_filters}
                 </button>
-                {filters.map((filter) => (
-                  <button
-                    key={filter.store}
-                    type="button"
-                    aria-pressed={store === filter.store}
-                    onClick={() => setSelectedStore(filter.store)}
-                  >
-                    {filter.store} ({filter.count})
-                  </button>
-                ))}
               </div>
-            )}
-            {shown.length > 0 ? (
-              <ul className="fg-grid">
-                {shown.map((game) => (
-                  <GameCard
-                    key={game.id}
-                    game={game}
-                    state="now"
-                    timeZone={timeZone}
-                  />
-                ))}
-              </ul>
-            ) : (
-              <p>
-                {data
-                  ? "No games are free right now. Check back after the next update."
-                  : "The list couldn't be loaded. Please try again later."}
-              </p>
             )}
           </section>
 
           {upcoming.length > 0 && (
             <section id="next">
-              <h2>Coming next</h2>
-              <ul className="fg-grid">
-                {upcoming.map((game) => (
-                  <GameCard
-                    key={game.id}
-                    game={game}
-                    state="next"
-                    timeZone={timeZone}
-                  />
-                ))}
-              </ul>
+              <h2>{t.nav_next}</h2>
+              <GameGrid games={upcoming} state="next" clock={clock} />
             </section>
           )}
 
           {giveaways.length > 0 && (
             <section id="giveaways">
-              <h2>Giveaways</h2>
-              <p>
-                Other sites give away keys for these games. You usually sign in
-                on that site to get one, and the keys can run out before the
-                last day.
-              </p>
-              <ul className="fg-grid">
-                {giveaways.map((game) => (
-                  <GameCard
-                    key={game.id}
-                    game={game}
-                    state="now"
-                    timeZone={timeZone}
-                  />
-                ))}
-              </ul>
+              <h2>{t.nav_giveaways}</h2>
+              <p>{t.giveaways_text}</p>
+              <GameGrid games={giveaways} state="now" clock={clock} />
             </section>
           )}
 
-          <section id="claimer">
-            <h2>Claim them automatically</h2>
-            <p>
-              Free Game Claimer is my free, open-source browser extension. It
-              checks Epic Games, Steam, GOG, IndieGala and Prime Gaming on a
-              schedule and claims their free games with the store accounts
-              you&apos;re already signed in to. It doesn&apos;t claim games from
-              itch.io, STOVE or giveaway sites.
-            </p>
-            <p className="fg-actions">
-              <a
-                className="fg-claim"
-                href={withUtm(FREE_GAME_CLAIMER.chromeUrl)}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                {text.EXTENSION.add_chrome}
-              </a>
-              <a
-                className="fg-claim"
-                href={withUtm(FREE_GAME_CLAIMER.firefoxUrl)}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                {text.EXTENSION.add_firefox}
-              </a>
-              <RouterLink to={FREE_GAME_CLAIMER.page}>How it works</RouterLink>
-            </p>
-          </section>
+          {dlc.length > 0 && (
+            <DlcSection
+              dlc={dlc}
+              hidden={controls.hidden}
+              onHiddenChange={(hidden) => changeControls({ hidden })}
+              clock={clock}
+            />
+          )}
+
+          {data && data.past.length > 0 && (
+            <section id="ended">
+              <h2>{t.past_title}</h2>
+              <OfferList
+                offers={data.past}
+                endText={(endsAt) =>
+                  t.ended.replace("{date}", formatDay(endsAt, language))
+                }
+              />
+            </section>
+          )}
+
+          <ClaimerSection medium={UTM_MEDIUM} />
 
           <section id="about-list">
-            <h2>About this list</h2>
-            <p>
-              Epic&apos;s free games come from Epic&apos;s own feed, and
-              Steam&apos;s and GOG&apos;s from their stores. Free games on other
-              stores and the giveaways come from{" "}
-              <a
-                href="https://www.gamerpower.com/"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                GamerPower
-              </a>
-              . A game is under Free now when you claim it on the store itself,
-              and under Giveaways when another site hands out its keys. Both
-              list only games you keep after you claim them.
-            </p>
-            <p>
-              The list updates twice a day, at about 04:15 and 16:15 UTC, so
-              Epic&apos;s new games show up within about an hour of the change.
-              Prime Gaming&apos;s games aren&apos;t in the list.
-            </p>
-            <p>
-              Before you confirm an order, check that its total is 0. A store
-              can change a price before the list updates.
-            </p>
+            <h2>{t.nav_about}</h2>
+            <p>{formatHtml(t.about1)}</p>
+            <p>{t.about2}</p>
+            <p>{t.about3}</p>
+            <p>{formatHtml(t.about_prices)}</p>
+            <p>{t.about_labels}</p>
+            <p>{formatHtml(t.about_feeds)}</p>
           </section>
 
           <Contact />
           <Footer />
-        </div>
+        </main>
       </div>
     </>
   );

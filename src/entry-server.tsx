@@ -5,7 +5,10 @@ import { StaticRouter } from "react-router-dom";
 import { Writable } from "node:stream";
 
 import AppRoutes from "./AppRoutes";
+import { visitLanguage } from "./helpers/preferences";
+import { loadTranslations } from "./helpers/translations";
 
+export { LOCALIZED_PATHS } from "./helpers/localizedPaths";
 export { NOT_FOUND_PATH, PRERENDER_PATHS } from "./seo/routes";
 
 export type RenderedPage = {
@@ -19,7 +22,8 @@ export type RenderedPage = {
  * Renders one URL to static HTML. Resolves after every lazy route has loaded, so the
  * markup is the finished page and not a Suspense fallback.
  */
-export function render(url: string): Promise<RenderedPage> {
+export async function render(url: string): Promise<RenderedPage> {
+  await loadTranslations(visitLanguage(url, ""));
   return new Promise((resolve, reject) => {
     const chunks: Buffer[] = [];
     const sink = new Writable({

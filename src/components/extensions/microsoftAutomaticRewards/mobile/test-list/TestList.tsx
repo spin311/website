@@ -41,13 +41,13 @@ function TestList() {
     <>
       <RouteMeta path="/microsoft-automatic-rewards/mobile/test-app" />
       <BackArrow />
-      <div className="website center">
+      <main className="website center">
         <div className="solo">
           <h1 className={"app-title"}>
             {text.MICROSOFT.test_title ?? "Microsoft Rewards"}
             <img
               src={`${import.meta.env.PUBLIC_URL ?? ""}/assets/images/microsoft.png`}
-              alt="app logo"
+              alt=""
               className="app-logo"
             />
           </h1>
@@ -57,7 +57,7 @@ function TestList() {
               <div className="qr-code-with-text">
                 <img
                   src={`${import.meta.env.PUBLIC_URL ?? ""}/assets/svgs/qr-code-app.svg`}
-                  alt="QR code"
+                  alt=""
                   className="qr-code"
                 />
                 <span>{text.WEBSITE.scan ?? "Scan QR code"}</span>
@@ -71,7 +71,7 @@ function TestList() {
               <img
                 className="website-phone-image"
                 src={`${import.meta.env.PUBLIC_URL ?? ""}/assets/images/mar-phone.png`}
-                alt="Search automatic rewards Phone App"
+                alt=""
               />
               <div>{text.MICROSOFT.download ?? "Download App"}</div>
             </LinkComponent>
@@ -79,7 +79,7 @@ function TestList() {
 
           <p>{text.MICROSOFT.test_description ?? "Download the app."}</p>
         </div>
-      </div>
+      </main>
     </>
   );
 }

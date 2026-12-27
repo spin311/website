@@ -12,10 +12,13 @@ import { MailResponse } from "../../../types/ComponentTypes";
 interface ContactProps {
   backArrow?: boolean;
   classes?: string;
+  /** "h1" where the form is the whole page. */
+  heading?: "h1" | "h2";
 }
 export default function Contact({
   backArrow = false,
   classes = "",
+  heading: Heading = "h2",
 }: ContactProps) {
   const { text } = useLanguage();
   const { createNotification } = useNotification();
@@ -71,7 +74,7 @@ export default function Contact({
         createNotification(text.CONTACT.success, "success");
       } else {
         createNotification(
-          `${text.CONTACT.error}\nError:${re.Message ?? "Error sending email. Please try again later."}`,
+          [text.CONTACT.error, re.Message].filter(Boolean).join("\n"),
           "error",
         );
       }
@@ -97,7 +100,7 @@ export default function Contact({
   return (
     <div className={`contact-form ${classes}`} id="contact">
       {backArrow && <BackArrow />}
-      <h2>{text.CONTACT.title}</h2>
+      <Heading>{text.CONTACT.title}</Heading>
       <p>{text.CONTACT.description}</p>
       <form onSubmit={(e) => void handleSubmit(e)} aria-busy={isSending}>
         <label htmlFor="subject">

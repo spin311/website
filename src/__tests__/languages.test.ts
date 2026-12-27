@@ -3,11 +3,10 @@ import { describe, expect, it } from "vitest";
 import {
   ALL_LANGUAGES,
   LANGUAGE_NAMES,
-  SITE_LANGUAGES,
+  browserLanguages,
   normalizeLanguage,
   numberLocale,
   resolveLanguage,
-  viewLanguages,
 } from "../helpers/languages";
 import { Language } from "../types/enums";
 
@@ -42,6 +41,11 @@ describe("normalizeLanguage", () => {
     ["fr-CA", Language.FRENCH],
     ["vi", Language.VIETNAMESE],
     ["vi-VN", Language.VIETNAMESE],
+    ["pl-PL", Language.POLISH],
+    ["it", Language.ITALIAN],
+    ["de-AT", Language.GERMAN],
+    ["ja-JP", Language.JAPANESE],
+    ["th", Language.THAI],
     ["sl", Language.SLOVENIAN],
     ["SL-si", Language.SLOVENIAN],
     ["en", Language.ENGLISH],
@@ -52,8 +56,8 @@ describe("normalizeLanguage", () => {
   });
 
   it.each([
-    "de",
-    "de-DE",
+    "nl",
+    "nl-NL",
     "eng",
     "english",
     "zh-Latn",
@@ -68,7 +72,7 @@ describe("normalizeLanguage", () => {
   });
 });
 
-describe("viewLanguages", () => {
+describe("browserLanguages", () => {
   it.each([
     ["/donate", ""],
     ["/donate", "?src=epic-free-games-claim-popup&lang=zh-CN"],
@@ -77,8 +81,8 @@ describe("viewLanguages", () => {
     ["/free-game-claimer", "?welcome=1"],
     ["/microsoft-automatic-rewards", "?welcome=1&lang=pt-BR"],
     ["/prolific-studies-notifier/", "?welcome=yes"],
-  ])("offers every language on %s%s", (pathname, search) => {
-    expect(viewLanguages(pathname, search)).toEqual(ALL_LANGUAGES);
+  ])("follows any browser language on %s%s", (pathname, search) => {
+    expect(browserLanguages(pathname, search)).toEqual(ALL_LANGUAGES);
   });
 
   it.each([
@@ -89,8 +93,11 @@ describe("viewLanguages", () => {
     ["/free-game-claimer", "?welcome="],
     ["/microsoft-automatic-rewards/mobile/privacy", "?welcome=1"],
     ["/page-that-does-not-exist", ""],
-  ])("offers only English and Slovenian on %s%s", (pathname, search) => {
-    expect(viewLanguages(pathname, search)).toEqual(SITE_LANGUAGES);
+  ])("follows only a Slovenian browser on %s%s", (pathname, search) => {
+    expect(browserLanguages(pathname, search)).toEqual([
+      Language.ENGLISH,
+      Language.SLOVENIAN,
+    ]);
   });
 
   it("lists the languages in menu order, each with its own name", () => {
@@ -103,6 +110,11 @@ describe("viewLanguages", () => {
       "Tiếng Việt",
       "简体中文",
       "繁體中文",
+      "Polski",
+      "Italiano",
+      "Deutsch",
+      "日本語",
+      "ไทย",
     ]);
   });
 });
@@ -122,6 +134,29 @@ describe("resolveLanguage", () => {
     ).toBe(Language.FRENCH);
   });
 
+  it("puts the URL's own language before everything", () => {
+    const inputs = {
+      saved: Language.SLOVENIAN,
+      urlHint: "fr",
+      browser: ["en-US"],
+    };
+    expect(
+      resolveLanguage({ pathname: "/pl/free-games", search: "", ...inputs }),
+    ).toBe(Language.POLISH);
+  });
+
+  it("doesn't switch an English URL to a language with its own URL", () => {
+    expect(
+      resolveLanguage({
+        pathname: "/free-games",
+        search: "",
+        saved: null,
+        urlHint: null,
+        browser: ["pl-PL"],
+      }),
+    ).toBe(Language.ENGLISH);
+  });
+
   it("puts the URL hint before the browser", () => {
     expect(
       resolveLanguage({
@@ -139,17 +174,31 @@ describe("resolveLanguage", () => {
         ...donate,
         saved: null,
         urlHint: null,
-        browser: ["de-DE", "vi-VN", "fr"],
+        browser: ["nl-NL", "vi-VN", "fr"],
       }),
     ).toBe(Language.VIETNAMESE);
   });
 
-  it("falls through candidates the view does not offer", () => {
+  it("follows a saved choice or the URL hint on every page", () => {
+    const inputs = { ...home, browser: ["sl-SI"] };
+    expect(
+      resolveLanguage({
+        ...inputs,
+        saved: Language.CHINESE_SIMPLIFIED,
+        urlHint: "fr",
+      }),
+    ).toBe(Language.CHINESE_SIMPLIFIED);
+    expect(resolveLanguage({ ...inputs, saved: null, urlHint: "fr" })).toBe(
+      Language.FRENCH,
+    );
+  });
+
+  it("skips browser languages the page doesn't switch to", () => {
     expect(
       resolveLanguage({
         ...home,
-        saved: Language.CHINESE_SIMPLIFIED,
-        urlHint: "fr",
+        saved: null,
+        urlHint: "xx",
         browser: ["de", "sl-SI"],
       }),
     ).toBe(Language.SLOVENIAN);
@@ -161,22 +210,11 @@ describe("resolveLanguage", () => {
         ...donate,
         saved: null,
         urlHint: "xx",
-        browser: ["de-DE"],
+        browser: ["nl-NL"],
       }),
     ).toBe(Language.ENGLISH);
     expect(
       resolveLanguage({ ...home, saved: null, urlHint: null, browser: [] }),
-    ).toBe(Language.ENGLISH);
-  });
-
-  it("gives a saved choice of Chinese English on the home page", () => {
-    expect(
-      resolveLanguage({
-        ...home,
-        saved: Language.CHINESE_SIMPLIFIED,
-        urlHint: null,
-        browser: ["en-US", "zh-CN"],
-      }),
     ).toBe(Language.ENGLISH);
   });
 
@@ -207,7 +245,7 @@ describe("resolveLanguage", () => {
   it("reads the welcome view's languages from the search", () => {
     const welcome = { pathname: "/free-game-claimer", search: "?welcome=1" };
     const full = { pathname: "/free-game-claimer", search: "" };
-    const inputs = { saved: null, urlHint: "es-419", browser: [] };
+    const inputs = { saved: null, urlHint: null, browser: ["es-419"] };
     expect(resolveLanguage({ ...welcome, ...inputs })).toBe(Language.SPANISH);
     expect(resolveLanguage({ ...full, ...inputs })).toBe(Language.ENGLISH);
   });

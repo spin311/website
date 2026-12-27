@@ -4,6 +4,7 @@ import {
   PROLIFIC_STUDIES_NOTIFIER,
   SEARCH_AUTOMATIC_REWARDS,
 } from "../components/extensions/extensionInfo";
+import { normalizePath, splitLanguagePath } from "./localizedPaths";
 
 /** Every language, in the order the language menu lists them. */
 export const ALL_LANGUAGES: readonly Language[] = [
@@ -15,12 +16,11 @@ export const ALL_LANGUAGES: readonly Language[] = [
   Language.VIETNAMESE,
   Language.CHINESE_SIMPLIFIED,
   Language.CHINESE_TRADITIONAL,
-];
-
-/** The languages the whole site is translated into. */
-export const SITE_LANGUAGES: readonly Language[] = [
-  Language.ENGLISH,
-  Language.SLOVENIAN,
+  Language.POLISH,
+  Language.ITALIAN,
+  Language.GERMAN,
+  Language.JAPANESE,
+  Language.THAI,
 ];
 
 /** Each language's name in that language, as the menu shows it. */
@@ -33,12 +33,17 @@ export const LANGUAGE_NAMES: Record<Language, string> = {
   [Language.VIETNAMESE]: "Tiếng Việt",
   [Language.CHINESE_SIMPLIFIED]: "简体中文",
   [Language.CHINESE_TRADITIONAL]: "繁體中文",
+  [Language.POLISH]: "Polski",
+  [Language.ITALIAN]: "Italiano",
+  [Language.GERMAN]: "Deutsch",
+  [Language.JAPANESE]: "日本語",
+  [Language.THAI]: "ไทย",
 };
 
-/** True for the languages only the extension views have. */
-export function isPartialLanguage(language: Language): boolean {
-  return !SITE_LANGUAGES.includes(language);
-}
+const MAIN_LANGUAGES: readonly Language[] = [
+  Language.ENGLISH,
+  Language.SLOVENIAN,
+];
 
 // The pages the extensions open: /donate, /uninstall, and an extension page's welcome view
 const EXTENSION_VIEW_PATHS = ["/donate", "/uninstall"];
@@ -48,13 +53,12 @@ const WELCOME_VIEW_PATHS = [
   PROLIFIC_STUDIES_NOTIFIER.page,
 ];
 
-/** The router matches paths ignoring case and a trailing slash, so this does too. */
-function normalizePath(pathname: string): string {
-  return pathname.toLowerCase().replace(/(.)\/$/, "$1");
-}
-
-/** The languages a view can be shown in: all of them on the extension views, else en and sl. */
-export function viewLanguages(
+/**
+ * The languages the browser's own settings can switch a URL without a language to: every
+ * one on the views the extensions open. Elsewhere only Slovenian, because each other
+ * language has its own URL and the English one stays English for search engines and links.
+ */
+export function browserLanguages(
   pathname: string,
   search: string,
 ): readonly Language[] {
@@ -66,7 +70,7 @@ export function viewLanguages(
   const isWelcome = Boolean(new URLSearchParams(search).get("welcome"));
   return isWelcome && WELCOME_VIEW_PATHS.includes(path)
     ? ALL_LANGUAGES
-    : SITE_LANGUAGES;
+    : MAIN_LANGUAGES;
 }
 
 // A Map, not an object: a tag like "constructor" must not find Object.prototype's members
@@ -77,6 +81,11 @@ const BY_PRIMARY_SUBTAG = new Map<string, Language>([
   ["fr", Language.FRENCH],
   ["pt", Language.PORTUGUESE_BRAZIL],
   ["vi", Language.VIETNAMESE],
+  ["pl", Language.POLISH],
+  ["it", Language.ITALIAN],
+  ["de", Language.GERMAN],
+  ["ja", Language.JAPANESE],
+  ["th", Language.THAI],
 ]);
 const TRADITIONAL_REGIONS = ["tw", "hk", "mo"];
 
@@ -134,8 +143,8 @@ export type LanguageInputs = {
 };
 
 /**
- * The language to show: the first candidate the view offers, in the order saved
- * choice, URL hint, browser languages; English when none fits.
+ * The language to show: the URL's own (/pl/...), else the saved choice, the URL hint, or
+ * the first browser language this URL can switch to; English when none fits.
  */
 export function resolveLanguage({
   pathname,
@@ -144,8 +153,16 @@ export function resolveLanguage({
   urlHint,
   browser,
 }: LanguageInputs): Language {
-  const offered = viewLanguages(pathname, search);
-  const match = [saved, urlHint, ...browser]
+  const { urlLanguage } = splitLanguagePath(pathname);
+  if (urlLanguage) {
+    return urlLanguage;
+  }
+  const asked = normalizeLanguage(saved) ?? normalizeLanguage(urlHint);
+  if (asked) {
+    return asked;
+  }
+  const offered = browserLanguages(pathname, search);
+  const match = browser
     .map(normalizeLanguage)
     .find(
       (language): language is Language =>

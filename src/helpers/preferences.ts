@@ -1,5 +1,6 @@
 import { isLanguage, Language } from "../types/enums";
-import { resolveLanguage } from "./languages";
+import { normalizeLanguage, resolveLanguage } from "./languages";
+import { localizedPath, splitLanguagePath } from "./localizedPaths";
 
 const LANGUAGE_CHOICE_KEY = "languageChoice";
 // Before languageChoice the provider wrote "en" here on every first visit, so only a
@@ -66,6 +67,30 @@ export function readBrowserLanguages(): readonly string[] {
   return language ? [language] : [];
 }
 
+/**
+ * Where a link with `?lang=` should open: the page's own URL in that language, or null to
+ * stay. The extensions link to the English URL and add `?lang=`, so they don't need to know
+ * the site's language URLs. A choice saved from the language menu goes first.
+ */
+export function localizedLanding(
+  pathname: string,
+  search: string,
+  hash: string,
+): string | null {
+  const params = new URLSearchParams(search);
+  const hint = normalizeLanguage(params.get("lang"));
+  if (!hint || splitLanguagePath(pathname).urlLanguage) {
+    return null;
+  }
+  const localized = localizedPath(pathname, readSavedLanguage() ?? hint);
+  if (localized === pathname) {
+    return null;
+  }
+  params.delete("lang");
+  const query = params.toString();
+  return `${localized}${query ? `?${query}` : ""}${hash}`;
+}
+
 /** The language a page load starts in, from what is saved, the URL and the browser. */
 export function visitLanguage(pathname: string, search: string): Language {
   return resolveLanguage({
@@ -90,7 +115,8 @@ export function readStoredDarkMode(): boolean {
 }
 
 /**
- * The prerendered HTML is the default visit: English, light theme, nothing saved.
+ * The prerendered HTML is the default visit: the URL's language (English without one),
+ * light theme, nothing saved.
  * Hydrating it for any other visitor would mismatch, so those visitors get a client
  * render instead.
  */
@@ -99,6 +125,7 @@ export function canHydratePrerenderedHtml(
   search: string,
 ): boolean {
   const params = new URLSearchParams(search);
+  const { urlLanguage, path } = splitLanguagePath(pathname);
   // /donate?thanks=… shows a card the prerendered page doesn't have
   if (params.get("thanks")) {
     return false;
@@ -108,14 +135,13 @@ export function canHydratePrerenderedHtml(
     return false;
   }
   if (
-    visitLanguage(pathname, search) !== Language.ENGLISH ||
+    visitLanguage(pathname, search) !== (urlLanguage ?? Language.ENGLISH) ||
     readStoredDarkMode()
   ) {
     return false;
   }
   // The mobile-searches form restores its last inputs from localStorage
   return !(
-    pathname.startsWith(WEBSITE_FORM_PATH) &&
-    readStorage(WEBSITE_FORM_KEY) !== null
+    path.startsWith(WEBSITE_FORM_PATH) && readStorage(WEBSITE_FORM_KEY) !== null
   );
 }

@@ -69,7 +69,7 @@ describe("loadTranslations", () => {
     expect(loadedTranslations(Language.SLOVENIAN)).toBeDefined();
   });
 
-  it("loads a partial language with every English key filled in", async () => {
+  it("loads another language with every English key filled in", async () => {
     expect(loadedTranslations(Language.FRENCH)).toBeUndefined();
     const text = await loadTranslations(Language.FRENCH);
     expect(loadedTranslations(Language.FRENCH)).toBe(text);

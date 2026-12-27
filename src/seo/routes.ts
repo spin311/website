@@ -5,6 +5,8 @@ import {
   SEARCH_AUTOMATIC_REWARDS,
   type ExtensionInfo,
 } from "../components/extensions/extensionInfo";
+import { localizedLanguages, localizedPath } from "../helpers/localizedPaths";
+import { Language } from "../types/enums";
 
 /**
  * Single source of every page's <head> data. The prerender (scripts/prerender.mjs, through
@@ -24,13 +26,27 @@ const WEBSITE_ID = `${SITE_URL}/#website`;
 /** Pages that crawlers should not index; also left out of the sitemap. */
 export const NOINDEX_PATHS = ["/uninstall"];
 
-type ShareImage = "home" | "free-game-claimer" | "prolific-studies-notifier";
+type ShareImage =
+  | "home"
+  | "free-game-claimer"
+  | "prolific-studies-notifier"
+  | "free-games";
+
+const SHARE_IMAGE_PATHS: Record<ShareImage, string> = {
+  home: "/assets/og/home.png",
+  "free-game-claimer": "/assets/og/free-game-claimer.png",
+  "prolific-studies-notifier": "/assets/og/prolific-studies-notifier.png",
+  // Made at every build from that day's games (scripts/free-games/shareImage.mjs)
+  "free-games": "/assets/free-games/share.jpg",
+};
 
 export type PageMeta = {
   path: string;
   title: string;
   description: string;
   canonical: string;
+  /** Every language version of the page, itself included; empty if it has only one. */
+  alternates: { hrefLang: string; href: string }[];
   noindex: boolean;
   image: { url: string; alt: string; width: number; height: number };
   jsonLd: object[];
@@ -38,21 +54,18 @@ export type PageMeta = {
 
 type RouteDefinition = {
   path: string;
-  /** Title and description; translations are passed so extension pages follow the language. */
+  /** Title and description; from the page's language. */
   meta: (text: Translations) => { title: string; description: string };
   image?: ShareImage;
   jsonLd?: (meta: { title: string; description: string }) => object[];
 };
 
-const HOME_DESCRIPTION =
-  "Full-stack software engineer in Ljubljana working with Java, Spring Boot, Kotlin, TypeScript and React. Builder of Digitalna Košarica and browser extensions with 90,000+ users.";
-
-const IMAGE_ALTS: Record<ShareImage, string> = {
-  home: "Svit Spindler, full-stack software engineer in Ljubljana",
-  "free-game-claimer":
-    "Free Game Claimer, a browser extension that claims free games from Epic, Steam, GOG, IndieGala and Prime Gaming",
-  "prolific-studies-notifier":
-    "Prolific Studies Notifier, a browser extension that alerts you to new Prolific studies",
+/** The translation group whose `image_alt` describes the image. */
+const IMAGE_ALT_GROUPS: Record<ShareImage, string> = {
+  home: "HOME",
+  "free-game-claimer": "CLAIMER",
+  "prolific-studies-notifier": "PROLIFIC",
+  "free-games": "FREE_GAMES",
 };
 
 const withoutQuery = (url: string) => url.split("?")[0];
@@ -133,9 +146,9 @@ function softwareApplication(extension: ExtensionInfo) {
 const ROUTES: RouteDefinition[] = [
   {
     path: "/",
-    meta: () => ({
-      title: "Svit Spindler, Full-Stack Software Engineer in Ljubljana",
-      description: HOME_DESCRIPTION,
+    meta: (text) => ({
+      title: text.HOME.meta_title,
+      description: text.HOME.meta_description,
     }),
     jsonLd: () => [
       { "@context": "https://schema.org", ...person },
@@ -144,10 +157,9 @@ const ROUTES: RouteDefinition[] = [
   },
   {
     path: "/contact",
-    meta: () => ({
-      title: "Contact Svit Spindler",
-      description:
-        "Send Svit Spindler a message about work, a project or one of the browser extensions.",
+    meta: (text) => ({
+      title: text.CONTACT.meta_title,
+      description: text.CONTACT.meta_description,
     }),
   },
   {
@@ -165,11 +177,19 @@ const ROUTES: RouteDefinition[] = [
     }),
   },
   {
-    path: "/uninstall",
+    path: "/sponsors",
+    // English in every language, like the page
     meta: () => ({
-      title: "Uninstall feedback | Svit Spindler",
+      title: "Sponsor my extensions | Svit Spindler",
       description:
-        "Tell Svit Spindler why you uninstalled one of his browser extensions.",
+        "What sponsors of Free Game Claimer, Search Automatic Rewards and Prolific Studies Notifier get, what it costs, how many people use the extensions and how to apply.",
+    }),
+  },
+  {
+    path: "/uninstall",
+    meta: (text) => ({
+      title: text.UNINSTALL.meta_title,
+      description: text.UNINSTALL.meta_description,
     }),
   },
   {
@@ -182,26 +202,23 @@ const ROUTES: RouteDefinition[] = [
   },
   {
     path: "/microsoft-automatic-rewards/mobile/privacy",
-    meta: () => ({
-      title: "Privacy policy of the Search Automatic Rewards app",
-      description:
-        "What data the Search Automatic Rewards mobile app by Svit Spindler collects and how it is used.",
+    meta: (text) => ({
+      title: text.APP_PRIVACY.meta_title,
+      description: text.APP_PRIVACY.meta_description,
     }),
   },
   {
     path: "/microsoft-automatic-rewards/mobile/website",
-    meta: () => ({
-      title: "Search Automatic Rewards on your phone's browser",
-      description:
-        "Website version of Search Automatic Rewards for mobile devices. It opens new Bing tabs to run your daily searches.",
+    meta: (text) => ({
+      title: text.WEBSITE.meta_title,
+      description: text.WEBSITE.meta_description,
     }),
   },
   {
     path: "/microsoft-automatic-rewards/mobile/test-app",
-    meta: () => ({
-      title: "Search Automatic Rewards mobile app",
-      description:
-        "Open the Search Automatic Rewards mobile app on your phone: scan the QR code or use the website version.",
+    meta: (text) => ({
+      title: text.MICROSOFT.test_meta_title,
+      description: text.MICROSOFT.test_meta_description,
     }),
   },
   {
@@ -224,12 +241,19 @@ const ROUTES: RouteDefinition[] = [
   },
   {
     path: "/free-games",
-    meta: () => ({
-      title: "Free Games Right Now: Epic, Steam, GOG and More",
-      description:
-        "Games you can keep for free today on Epic Games, Steam, GOG, itch.io and other stores, with end dates and links to claim them. Updated twice a day.",
+    meta: (text) => ({
+      title: text.FREE_GAMES.meta_title,
+      description: text.FREE_GAMES.meta_description,
     }),
-    image: "free-game-claimer",
+    image: "free-games",
+  },
+  {
+    path: "/free-games/epic",
+    meta: (text) => ({
+      title: text.FREE_GAMES_EPIC.meta_title,
+      description: text.FREE_GAMES_EPIC.meta_description,
+    }),
+    image: "free-games",
   },
 ];
 
@@ -239,7 +263,7 @@ const NOT_FOUND: RouteDefinition = {
   path: NOT_FOUND_PATH,
   meta: (text) => ({
     title: `404 ${text.GENERAL.not_found} | ${SITE_NAME}`,
-    description: "This page does not exist.",
+    description: text.GENERAL.not_found_text,
   }),
 };
 
@@ -250,10 +274,31 @@ function canonicalUrl(path: string): string {
   return path === "/" ? `${SITE_URL}/` : `${SITE_URL}${path}`;
 }
 
-/** Everything a page puts in <head>. `text` is the current language's translations. */
+function alternateUrls(path: string): PageMeta["alternates"] {
+  const languages = localizedLanguages(path);
+  if (languages.length === 0) {
+    return [];
+  }
+  const english = canonicalUrl(path);
+  return [
+    { hrefLang: "x-default", href: english },
+    { hrefLang: Language.ENGLISH, href: english },
+    ...languages.map((language) => ({
+      hrefLang: language,
+      href: canonicalUrl(localizedPath(path, language)),
+    })),
+  ];
+}
+
+/**
+ * Everything a page puts in <head>. `text` is the current language's translations, and
+ * `urlLanguage` the language in the page's URL: without one, the page is the English
+ * version to search engines, whatever language the visitor sees it in.
+ */
 export function getPageMeta(
   path: string,
   text: Translations = enText,
+  urlLanguage: Language = Language.ENGLISH,
 ): PageMeta {
   const route =
     ROUTES.find((candidate) => candidate.path === path) ?? NOT_FOUND;
@@ -262,11 +307,12 @@ export function getPageMeta(
   return {
     path: route.path,
     ...meta,
-    canonical: canonicalUrl(route.path),
+    canonical: canonicalUrl(localizedPath(route.path, urlLanguage)),
+    alternates: alternateUrls(route.path),
     noindex: route === NOT_FOUND || NOINDEX_PATHS.includes(route.path),
     image: {
-      url: `${SITE_URL}/assets/og/${image}.png`,
-      alt: IMAGE_ALTS[image],
+      url: `${SITE_URL}${SHARE_IMAGE_PATHS[image]}`,
+      alt: text[IMAGE_ALT_GROUPS[image]].image_alt,
       width: OG_IMAGE_WIDTH,
       height: OG_IMAGE_HEIGHT,
     },

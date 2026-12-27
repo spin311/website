@@ -51,6 +51,7 @@ export function parseSteam(html) {
       startsAt: null,
       endsAt: null,
       isEndDateOnly: false,
+      addedAt: null,
     });
   }
   return games;

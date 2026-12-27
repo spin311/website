@@ -5,15 +5,16 @@ import React from "react";
 
 type ImageTooltipProps = {
   src: string;
+  alt: string;
 };
-function ImageTooltip({ src }: ImageTooltipProps) {
+function ImageTooltip({ src, alt }: ImageTooltipProps) {
   return (
     <div className="tooltip">
       <FontAwesomeIcon icon={faInfoCircle} className="tooltip-icon" />
       <img
         className="tooltip-image"
         src={`${import.meta.env.PUBLIC_URL ?? ""}/assets/images/${src}`}
-        alt="tooltip steps"
+        alt={alt}
       />
     </div>
   );

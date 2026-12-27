@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
   canHydratePrerenderedHtml,
+  localizedLanding,
   readBrowserLanguages,
   readSavedLanguage,
   saveLanguageChoice,
@@ -51,7 +52,7 @@ describe("readSavedLanguage", () => {
 
   it("honours a legacy Slovenian value", () => {
     expect(read({ language: "sl" })).toBe(Language.SLOVENIAN);
-    expect(read({ languageChoice: "de", language: "sl" })).toBe(
+    expect(read({ languageChoice: "xx", language: "sl" })).toBe(
       Language.SLOVENIAN,
     );
   });
@@ -122,6 +123,68 @@ describe("visitLanguage", () => {
   });
 });
 
+describe("localizedLanding", () => {
+  it.each([
+    ["/free-games", "?lang=pl", "", "/pl/free-games"],
+    ["/free-games", "?lang=es-419", "", "/es/free-games"],
+    [
+      "/free-game-claimer",
+      "?lang=pt-BR",
+      "#setup",
+      "/pt-br/free-game-claimer#setup",
+    ],
+    [
+      "/free-game-claimer",
+      "?lang=de",
+      "#epic-sign-in",
+      "/de/free-game-claimer#epic-sign-in",
+    ],
+    [
+      "/free-game-claimer",
+      "?welcome=1&lang=ja",
+      "#setup",
+      "/ja/free-game-claimer?welcome=1#setup",
+    ],
+    [
+      "/free-game-claimer",
+      "?lang=sl",
+      "#whats-new",
+      "/sl/free-game-claimer#whats-new",
+    ],
+    [
+      "/free-game-claimer",
+      "?lang=pl",
+      "#whats-new",
+      "/pl/free-game-claimer#whats-new",
+    ],
+    ["/donate", "?src=x&lang=sl", "", "/sl/donate?src=x"],
+    ["/donate", "?lang=zh-HK", "", "/zh-tw/donate"],
+    ["/contact", "?lang=pl", "", "/pl/contact"],
+    ["/", "?lang=de", "", "/de"],
+  ])("opens %s%s%s at %s", (pathname, search, hash, expected) => {
+    expect(localizedLanding(pathname, search, hash)).toBe(expected);
+  });
+
+  it.each([
+    ["/free-games", "", ""],
+    ["/free-games", "?lang=en-US", ""],
+    ["/free-games", "?lang=xx", ""],
+    ["/uninstall", "?lang=es", ""],
+    ["/pl/free-games", "?lang=de", ""],
+  ])("stays on %s%s%s", (pathname, search, hash) => {
+    expect(localizedLanding(pathname, search, hash)).toBeNull();
+  });
+
+  it("puts the language picked in the menu before the link's", () => {
+    stubBrowser({ languageChoice: "en" }, ["pl-PL"]);
+    expect(localizedLanding("/free-games", "?lang=pl", "")).toBeNull();
+    stubBrowser({ languageChoice: "de" }, ["pl-PL"]);
+    expect(localizedLanding("/free-games", "?lang=pl", "")).toBe(
+      "/de/free-games",
+    );
+  });
+});
+
 describe("canHydratePrerenderedHtml", () => {
   it("hydrates the default visit", () => {
     expect(canHydratePrerenderedHtml("/", "")).toBe(true);
@@ -131,14 +194,20 @@ describe("canHydratePrerenderedHtml", () => {
     ).toBe(true);
   });
 
-  it("hydrates when the hint is a language the view does not offer", () => {
-    expect(canHydratePrerenderedHtml("/", "?lang=zh-CN")).toBe(true);
+  it("hydrates when the hint is a language the site does not have", () => {
+    expect(canHydratePrerenderedHtml("/", "?lang=nl")).toBe(true);
   });
 
   it("does not hydrate a visit in another language", () => {
     expect(canHydratePrerenderedHtml("/", "?lang=sl")).toBe(false);
     expect(canHydratePrerenderedHtml("/donate", "?lang=zh-CN")).toBe(false);
     expect(canHydratePrerenderedHtml("/uninstall", "?lang=es-419")).toBe(false);
+  });
+
+  it("hydrates a page in its URL's language, whatever the browser's", () => {
+    stubBrowser({ languageChoice: "sl" }, ["en-US"]);
+    expect(canHydratePrerenderedHtml("/pl/free-games", "")).toBe(true);
+    expect(canHydratePrerenderedHtml("/sl", "")).toBe(true);
   });
 
   it("does not hydrate for a Slovenian browser", () => {
@@ -168,6 +237,10 @@ describe("canHydratePrerenderedHtml", () => {
     expect(canHydratePrerenderedHtml("/free-game-claimer", "?welcome=1")).toBe(
       false,
     );
+    stubBrowser({ websiteFormInputs: "{}" }, ["en-US"]);
+    const form = "/microsoft-automatic-rewards/mobile/website";
+    expect(canHydratePrerenderedHtml(form, "")).toBe(false);
+    expect(canHydratePrerenderedHtml(`/de${form}`, "")).toBe(false);
     stubBrowser({ darkMode: "true" }, ["en-US"]);
     expect(canHydratePrerenderedHtml("/", "")).toBe(false);
   });

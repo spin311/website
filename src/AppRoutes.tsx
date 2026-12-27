@@ -1,5 +1,5 @@
 import React, { ComponentType, lazy, Suspense } from "react";
-import { Route, Routes } from "react-router-dom";
+import { Route, Routes, useLocation } from "react-router-dom";
 
 import App from "./App";
 import { ThemeProvider } from "./context/ThemeContext";
@@ -7,6 +7,7 @@ import { LanguageProvider } from "./context/LanguageContext";
 import { NotificationProvider } from "./context/NotificationContext";
 import SidebarButtons from "./components/sidebar-buttons/SidebarButtons";
 import ScrollToTop from "./components/scroll-to-top/ScrollToTop";
+import { splitLanguagePath } from "./helpers/localizedPaths";
 
 type PageModule = { default: ComponentType };
 type Page = ComponentType & { preload: () => Promise<unknown> };
@@ -82,10 +83,19 @@ const FreeGames = lazyPage(
   () => import("./components/free-games/FreeGamesPage"),
 );
 
+const EpicFreeGames = lazyPage(
+  () => import("./components/free-games/EpicFreeGamesPage"),
+);
+
+const SponsorsPage = lazyPage(
+  () => import("./components/sponsors/SponsorsPage"),
+);
+
 const PAGES_BY_PATH: Record<string, Page> = {
   "/contact": ContactMe,
   "/privacy": PrivacyPolicy,
   "/donate": DonatePage,
+  "/sponsors": SponsorsPage,
   "/uninstall": Uninstall,
   "/microsoft-automatic-rewards": MicrosoftAutomaticRewards,
   "/microsoft-automatic-rewards/mobile/privacy": Privacy,
@@ -94,19 +104,24 @@ const PAGES_BY_PATH: Record<string, Page> = {
   "/prolific-studies-notifier": ProlificStudiesNotifier,
   "/free-game-claimer": FreeGameClaimer,
   "/free-games": FreeGames,
+  "/free-games/epic": EpicFreeGames,
 };
 
 /** Downloads the chunk of the page that `pathname` shows (the not-found page if none). */
 export function preloadRoute(pathname: string): Promise<unknown> {
-  return (PAGES_BY_PATH[pathname] ?? NotFound).preload();
+  const { path } = splitLanguagePath(pathname);
+  return (PAGES_BY_PATH[path] ?? NotFound).preload();
 }
 
 /**
  * The whole app below the router. The browser (src/index.tsx) wraps it in a
  * BrowserRouter and the prerender (src/entry-server.tsx) in a StaticRouter, so both
- * render the same tree. Keep every route's path in src/seo/routes.ts as well.
+ * render the same tree. Keep every route's path in src/seo/routes.ts as well. A page's
+ * URLs per language (/pl/free-games) match its route without the language.
  */
 function AppRoutes() {
+  const location = useLocation();
+  const { path } = splitLanguagePath(location.pathname);
   return (
     <ThemeProvider>
       <LanguageProvider>
@@ -114,11 +129,12 @@ function AppRoutes() {
           <ScrollToTop />
           <SidebarButtons />
           <Suspense fallback={null}>
-            <Routes>
+            <Routes location={{ ...location, pathname: path }}>
               <Route path="/" element={<App />} />
               <Route path="/contact" element={<ContactMe />} />
               <Route path="/privacy" element={<PrivacyPolicy />} />
               <Route path="/donate" element={<DonatePage />} />
+              <Route path="/sponsors" element={<SponsorsPage />} />
               <Route path="/uninstall" element={<Uninstall />} />
               <Route
                 path="/microsoft-automatic-rewards"
@@ -142,6 +158,7 @@ function AppRoutes() {
               />
               <Route path="/free-game-claimer" element={<FreeGameClaimer />} />
               <Route path="/free-games" element={<FreeGames />} />
+              <Route path="/free-games/epic" element={<EpicFreeGames />} />
 
               <Route path="*" element={<NotFound />} />
             </Routes>

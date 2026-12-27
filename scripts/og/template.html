@@ -39,6 +39,11 @@
   .shot { width: 470px; height: 630px; flex: none; position: relative; overflow: hidden; }
   .shot img { position: absolute; display: block; max-width: none; }
 
+  /* free games: only the heading, above the area for the games' pictures */
+  .free-games-base { background: #161819; color: #fff; display: block; padding: 44px 48px; }
+  .free-games-base h1 { font-weight: 600; font-size: 72px; line-height: 1.1; letter-spacing: -1px; }
+  .free-games-base .lead { font-size: 30px; margin-top: 12px; color: #b8b8c0; }
+
   [hidden] { display: none !important; }
 </style>
 </head>
@@ -74,6 +79,11 @@
     <p class="tags">Free · Notify-only · Chrome and Firefox</p>
   </div>
   <div class="shot"><img src="../../public/assets/images/prolific-studies@2x.webp" alt="" style="width:440px;left:12px;top:48px;border-radius:14px 14px 0 0"></div>
+</div>
+
+<div class="card free-games-base" id="free-games-base" hidden>
+  <h1>Free games right now</h1>
+  <p class="lead">Keep them for free: Epic, Steam, GOG, itch.io and more</p>
 </div>
 
 <script>

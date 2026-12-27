@@ -6,19 +6,15 @@ import React, {
   useEffect,
   useState,
 } from "react";
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import parse from "html-react-parser";
 
 import enText from "../assets/translations/en.json";
 import { ReactNodeProps } from "../types/PropTypes";
 import { Language } from "../types/enums";
 import type { Translations } from "../seo/routes";
-import {
-  ALL_LANGUAGES,
-  SITE_LANGUAGES,
-  resolveLanguage,
-  viewLanguages,
-} from "../helpers/languages";
+import { ALL_LANGUAGES, resolveLanguage } from "../helpers/languages";
+import { localizedPath, splitLanguagePath } from "../helpers/localizedPaths";
 import {
   readBrowserLanguages,
   readSavedLanguage,
@@ -29,14 +25,12 @@ import { loadTranslations, loadedTranslations } from "../helpers/translations";
 type LanguageContextType = {
   /** The language the page is shown in. */
   language: Language;
+  /** The language in the page's URL (/pl/...), null without one. */
+  urlLanguage: Language | null;
   /** The menu's value: the language asked for, which can still be loading. */
   selectedLanguage: Language;
-  /** The languages the current view can be shown in, in menu order. */
-  languages: readonly Language[];
   /** A choice from the language menu: loads the language, then shows and saves it. */
   chooseLanguage: (newLanguage: Language) => void;
-  /** The English/Slovenian flag button. */
-  toggleLanguage: () => void;
   text: Translations;
   formatTextWithLineBreaks: (text: string) => ReactNode[];
   formatHtml: (html: string) => ReactNode | string;
@@ -44,10 +38,9 @@ type LanguageContextType = {
 
 const LanguageContext = createContext<LanguageContextType>({
   language: Language.ENGLISH,
+  urlLanguage: null,
   selectedLanguage: Language.ENGLISH,
-  languages: SITE_LANGUAGES,
   chooseLanguage: () => {},
-  toggleLanguage: () => {},
   text: {},
   formatTextWithLineBreaks: () => [],
   formatHtml: () => "",
@@ -64,25 +57,31 @@ function readyTranslations(): Partial<Record<Language, Translations>> {
 }
 
 /**
- * `?lang=` is a hint for the whole visit: the extensions add it to the link they open,
- * and it still applies after the visitor follows a link without it. It is never saved.
+ * A URL's language (/pl/...) or `?lang=` is a hint for the whole visit: the extensions add
+ * `?lang=` to the link they open, and it still applies after the visitor follows a link
+ * without it. It is never saved.
  */
-function useVisitHint(search: string): string | null {
+function useVisitHint(
+  search: string,
+  urlLanguage: Language | null,
+): string | null {
   // An empty `?lang=` is no hint, so it can't wipe the visit's earlier one
-  const urlLanguage = new URLSearchParams(search).get("lang") || null;
-  const [visitHint, setVisitHint] = useState(urlLanguage);
-  if (urlLanguage !== null && urlLanguage !== visitHint) {
-    setVisitHint(urlLanguage);
+  const hint = urlLanguage ?? (new URLSearchParams(search).get("lang") || null);
+  const [visitHint, setVisitHint] = useState(hint);
+  if (hint !== null && hint !== visitHint) {
+    setVisitHint(hint);
   }
-  return urlLanguage ?? visitHint;
+  return hint ?? visitHint;
 }
 
 export function LanguageProvider({ children }: ReactNodeProps) {
-  const { pathname, search } = useLocation();
+  const { pathname, search, hash } = useLocation();
+  const navigate = useNavigate();
+  const { urlLanguage, path } = splitLanguagePath(pathname);
   // Storage and the browser are read only in the browser; the server renders English
   const [saved, setSaved] = useState(() => readSavedLanguage());
   const [browser] = useState(readBrowserLanguages);
-  const urlHint = useVisitHint(search);
+  const urlHint = useVisitHint(search, urlLanguage);
   const [texts, setTexts] = useState(readyTranslations);
   // The language whose file failed to load, so it isn't requested again in a loop
   const [failed, setFailed] = useState<Language | null>(null);
@@ -105,9 +104,8 @@ export function LanguageProvider({ children }: ReactNodeProps) {
     [],
   );
 
-  // Reached by a link from a page that doesn't offer the language (the first page's
-  // language is loaded before the first render)
-  // Also the retry after a failed load: choosing a language again clears `failed`.
+  // After a choice from the menu (the first page's language is loaded before the first
+  // render). Also the retry after a failed load: choosing a language again clears `failed`.
   useEffect(() => {
     if (wantedText || failed === wanted) {
       return;
@@ -128,17 +126,22 @@ export function LanguageProvider({ children }: ReactNodeProps) {
 
   // Applies at once: the page switches when the language's file is in (the effect
   // above loads it), and the latest choice always wins because only `wanted` renders.
-  const chooseLanguage = useCallback((newLanguage: Language) => {
-    saveLanguageChoice(newLanguage);
-    setSaved(newLanguage);
-    setFailed(null);
-  }, []);
-
-  const toggleLanguage = () => {
-    chooseLanguage(
-      language === Language.ENGLISH ? Language.SLOVENIAN : Language.ENGLISH,
-    );
-  };
+  const chooseLanguage = useCallback(
+    (newLanguage: Language) => {
+      saveLanguageChoice(newLanguage);
+      setSaved(newLanguage);
+      setFailed(null);
+      // A page with a URL per language moves to the chosen one's
+      const newPath = localizedPath(path, newLanguage);
+      if (newPath !== pathname) {
+        // The page may have changed the query without the router (free games filters)
+        void navigate(`${newPath}${window.location.search}${hash}`, {
+          replace: true,
+        });
+      }
+    },
+    [navigate, path, pathname, hash],
+  );
 
   const formatTextWithLineBreaks = (text: string) => {
     return text.split("\n").map((line, index) => (
@@ -157,10 +160,9 @@ export function LanguageProvider({ children }: ReactNodeProps) {
     <LanguageContext.Provider
       value={{
         language,
+        urlLanguage,
         selectedLanguage,
-        languages: viewLanguages(pathname, search),
         chooseLanguage,
-        toggleLanguage,
         text,
         formatTextWithLineBreaks,
         formatHtml,

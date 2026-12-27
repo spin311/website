@@ -13,6 +13,8 @@
 }
 
 .privacy h1 {
+    overflow-wrap: break-word;
+    hyphens: auto;
   margin: 0 0 0.25rem;
 }
 
