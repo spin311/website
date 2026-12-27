@@ -56,6 +56,26 @@ describe("comparePage", () => {
     ).toEqual([]);
   });
 
+  it("ignores a missing encoding only where the file itself settles it", () => {
+    const withoutHeader = (type: string, body: string) => [
+      page({ body, headers: { "content-type": `${type}; charset=UTF-8` } }),
+      page({ body, headers: { "content-type": type } }),
+    ];
+    const compare = (type: string, body = "") => {
+      const [before, after] = withoutHeader(type, body);
+      return comparePage(before, after);
+    };
+    expect(
+      compare(
+        "text/html",
+        HTML.replace("<head>", '<head><meta charset="utf-8"/>'),
+      ),
+    ).toEqual([]);
+    expect(compare("text/javascript")).toEqual([]);
+    expect(compare("text/html", HTML)).toHaveLength(1);
+    expect(compare("text/plain")).toHaveLength(1);
+  });
+
   it("ignores the type and caching of a redirect, which has no content", () => {
     const location = { location: "https://github.com/spin311" };
     const bare = new Response(null, { status: 301, headers: location });

@@ -21,6 +21,7 @@ import {
   steamAppIdIn,
   steamItemsUrl,
   steamSearchUrl,
+  worthOrSteamPrice,
 } from "./details.mjs";
 import { dlcItem, dlcKey, isStaleOffer, mergeDlc, STEAM_DLC_URL } from "./dlc.mjs";
 import { EPIC_FEED_URL, parseEpic } from "./epic.mjs";
@@ -197,11 +198,13 @@ async function addDetails(games, pages, appIds, published, unread) {
   return games.map((game) => {
     const app = steam.get(appIds.get(game.id));
     const page = pages.get(game.id);
-    const read = combineDetails(page, app && isSameGame(game, page, app) ? app.details : undefined);
+    const sameApp = app && isSameGame(game, page, app) ? app : undefined;
+    const read = combineDetails(page, sameApp?.details);
     const details = unread.has(game.id) ? fillFromPublished(read, known.get(game.id)) : read;
     const freeUntil = steamAppIdIn(game.url) ? app?.freeUntil : null;
     return {
       ...game,
+      worth: worthOrSteamPrice(game, sameApp),
       ...(details ? { details } : {}),
       ...(freeUntil ? { endsAt: freeUntil, isEndDateOnly: false } : {}),
     };

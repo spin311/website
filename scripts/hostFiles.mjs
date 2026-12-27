@@ -16,6 +16,10 @@ const CLOUDFLARE_HEADERS = `/*
 /free-games.xml
   Content-Type: application/rss+xml; charset=UTF-8
   Access-Control-Allow-Origin: *
+/llms.txt
+  Content-Type: text/plain; charset=UTF-8
+/robots.txt
+  Content-Type: text/plain; charset=UTF-8
 `;
 
 /** /zh-CN/contact to /zh-cn/contact: Netlify ignores capitals in an address, Cloudflare doesn't. */

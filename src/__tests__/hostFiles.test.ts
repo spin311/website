@@ -46,4 +46,13 @@ describe("hostFiles", () => {
       /^\/free-games\.xml\n(?: {2}! Content-Type\n)? {2}Content-Type: application\/rss\+xml; charset=UTF-8\n {2}Access-Control-Allow-Origin: \*$/m,
     );
   });
+
+  it("names the encoding of text files, which Cloudflare leaves out", () => {
+    const headers = hostFiles(false, [])._headers;
+    for (const file of ["llms", "robots"]) {
+      expect(headers).toContain(
+        `/${file}.txt\n  Content-Type: text/plain; charset=UTF-8\n`,
+      );
+    }
+  });
 });
