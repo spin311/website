@@ -2,12 +2,17 @@
 // `vite build --ssr` (server bundle, dist-ssr/). See "build" in package.json.
 //
 //   /           -> build/index.html
-//   /foo        -> build/foo/index.html   (netlify.toml rewrites /foo to it, status 200)
-//   /pl/foo     -> build/pl/foo/index.html (build/_redirects, written here, does the same)
-//   not found   -> build/404.html         (netlify.toml's catch-all, status 404)
+//   /foo        -> build/foo/index.html
+//   /pl/foo     -> build/pl/foo/index.html
+//   not found   -> build/404.html
+//
+// Netlify needs a rule for each page (netlify.toml and build/_redirects). Cloudflare finds the
+// files by itself (html_handling and not_found_handling in wrangler.jsonc).
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+
+import { hostFiles } from "./hostFiles.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const buildDir = path.join(root, "build");
@@ -53,7 +58,9 @@ for (const { path: urlPath, language } of pages) {
   console.log(`prerendered ${urlPath} -> ${path.relative(root, file)}`);
 }
 
-// Netlify reads _redirects before netlify.toml, whose last rule is the 404. "!" forces the
-// rewrite, as `force = true` does there.
-const rewrites = LOCALIZED_PATHS.map(({ path: page }) => `${page} ${page}/index.html 200!`);
-await writeFile(path.join(buildDir, "_redirects"), `${rewrites.join("\n")}\n`);
+const localizedPaths = LOCALIZED_PATHS.map(({ path: page }) => page);
+for (const [name, content] of Object.entries(
+  hostFiles(process.env.NETLIFY === "true", localizedPaths),
+)) {
+  await writeFile(path.join(buildDir, name), content);
+}
