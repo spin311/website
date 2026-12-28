@@ -11,12 +11,12 @@ func TestContactFromShowsTheVisitorOnTheConfiguredAddress(t *testing.T) {
 	cases := map[string]struct {
 		configured, visitor, want string
 	}{
-		"visitor's name":           {"site@example.com", "José Añador", "José Añador via contact form <site@example.com>"},
+		"visitor's name":           {"site@example.com", "José Añador", "Form - José Añador <site@example.com>"},
 		"no name":                  {"site@example.com", "", "Website contact form <site@example.com>"},
 		"only symbols":             {"site@example.com", "<>,;", "Website contact form <site@example.com>"},
-		"configured with a name":   {"Site <site@example.com>", "Ana", "Ana via contact form <site@example.com>"},
-		"address inside the name":  {"site@example.com", "PayPal <pay@paypal.com>", "PayPal pay paypal com via contact form <site@example.com>"},
-		"quotes, commas and parts": {"site@example.com", `"Ann", (Bob)`, "Ann Bob via contact form <site@example.com>"},
+		"configured with a name":   {"Site <site@example.com>", "Ana", "Form - Ana <site@example.com>"},
+		"address inside the name":  {"site@example.com", "PayPal <pay@paypal.com>", "Form - PayPal pay paypal com <site@example.com>"},
+		"quotes, commas and parts": {"site@example.com", `"Ann", (Bob)`, "Form - Ann Bob <site@example.com>"},
 	}
 	for name, tc := range cases {
 		t.Run(name, func(t *testing.T) {
@@ -33,7 +33,7 @@ func TestContactFromShowsTheVisitorOnTheConfiguredAddress(t *testing.T) {
 
 func TestContactFromShortensLongNames(t *testing.T) {
 	got := contactFrom("site@example.com", strings.Repeat("ž", 200))
-	want := strings.Repeat("ž", maxDisplayNameRune) + " via contact form <site@example.com>"
+	want := "Form - " + strings.Repeat("ž", maxDisplayNameRune) + " <site@example.com>"
 	if got != want {
 		t.Errorf("contactFrom = %q, want %q", got, want)
 	}
@@ -46,7 +46,8 @@ func TestContactReplyToAcceptsOnlyOnePlainAddress(t *testing.T) {
 		}
 	}
 	for _, contact := range []string{"", "discord: ana", "a@b", "a@b.com, c@d.com", "a@b.com;", "Ana <a@b.com>",
-		"a..b@example.com", ".a@example.com", "a@-example.com", "ž@example.com", "a b@example.com"} {
+		"a..b@example.com", ".a@example.com", "a@-example.com", "ž@example.com", "a b@example.com",
+		strings.Repeat("a", 65) + "@example.com", "a@" + strings.Repeat("b", 64) + ".com"} {
 		if got := contactReplyTo(contact); got != "" {
 			t.Errorf("contactReplyTo(%q) = %q, want none", contact, got)
 		}
