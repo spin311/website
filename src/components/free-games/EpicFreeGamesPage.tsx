@@ -19,13 +19,13 @@ import JsonLd from "../../seo/JsonLd";
 import RouteMeta from "../../seo/RouteMeta";
 import { freeGamesList } from "../../seo/structuredData";
 import { Section } from "../../types/ComponentTypes";
-import Contact from "../footer/contact/Contact";
 import Footer from "../footer/Footer";
 import Header from "../header/Header";
 import LocalLink from "../local-link/LocalLink";
 import SidebarMenu from "../sidebar-menu/SidebarMenu";
 import { claimerHeaderLinks } from "./claimerLinks";
 import ClaimerSection from "./ClaimerSection";
+import ContactSection from "./ContactSection";
 import { epicSections } from "./epicGames";
 import { FREE_GAMES_DATA } from "./freeGamesData";
 import GameGrid from "./GameGrid";
@@ -142,7 +142,7 @@ function EpicFreeGamesPage() {
             <p>{t.about3}</p>
           </section>
 
-          <Contact />
+          <ContactSection subject={epic.title} />
           <Footer />
         </main>
       </div>

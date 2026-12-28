@@ -437,6 +437,8 @@
     "ended": "Zakończono: {date}",
     "about_prices": "Zwykła cena pochodzi z samego sklepu albo z <a href='https://www.cheapshark.com/' target='_blank' rel='noopener noreferrer'>CheapShark</a>. Jeśli nie jest znana, nie jest pokazywana.",
     "about_feeds": "Ta sama lista jest dostępna jako <a href='/free-games.json'>JSON</a> i <a href='/free-games.xml'>RSS</a>.",
+    "contact_text": "Brakuje gry albo link nie działa?",
+    "contact_link": "Napisz do mnie",
     "no_end_date": "Nie podano daty końcowej",
     "search_label": "Szukaj gier",
     "store_label": "Sklep",

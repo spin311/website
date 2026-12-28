@@ -437,6 +437,8 @@
     "ended": "已於 {date} 結束",
     "about_prices": "原價來自商店本身或 <a href='https://www.cheapshark.com/' target='_blank' rel='noopener noreferrer'>CheapShark</a>。沒有原價資訊的遊戲不會顯示價格。",
     "about_feeds": "這份清單也提供 <a href='/free-games.json'>JSON</a> 和 <a href='/free-games.xml'>RSS</a> 格式。",
+    "contact_text": "有遊戲沒列出來，或是連結打不開？",
+    "contact_link": "寫信給我",
     "no_end_date": "未提供結束日期",
     "search_label": "搜尋遊戲",
     "store_label": "商店",

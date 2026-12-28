@@ -9,21 +9,19 @@ import "./Footer.css";
 function Footer() {
   const { text } = useLanguage();
   return (
-    <footer>
-      <p className="footer">
-        {" "}
-        <span>{text.GENERAL.made_with} </span>
-        <a
-          href="https://github.com/spin311/website"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="ghLink"
-        >
-          {text.GENERAL.gh_code} <FontAwesomeIcon icon={faGithub} />
-        </a>
+    <footer className="footer">
+      <a
+        href="https://github.com/spin311/website"
+        target="_blank"
+        rel="noopener noreferrer"
+        title={text.GENERAL.gh_code}
+      >
+        {text.GENERAL.made_with} <FontAwesomeIcon icon={faGithub} />
+      </a>
+      <div className="footer-links">
         <LocalLink to="/privacy">{text.GENERAL.privacy}</LocalLink>
         <LocalLink to="/sponsors">{text.GENERAL.sponsorship}</LocalLink>
-      </p>
+      </div>
     </footer>
   );
 }
