@@ -22,6 +22,7 @@ const (
 type OutboundMessage struct {
 	From    string
 	To      string
+	ReplyTo string // left out when empty
 	Subject string
 	Text    string
 }
@@ -54,6 +55,7 @@ func NewResendClient(apiKey string) *ResendClient {
 type resendRequest struct {
 	From    string   `json:"from"`
 	To      []string `json:"to"`
+	ReplyTo string   `json:"reply_to,omitempty"`
 	Subject string   `json:"subject"`
 	Text    string   `json:"text"`
 }
@@ -63,6 +65,7 @@ func (c *ResendClient) Send(ctx context.Context, msg OutboundMessage) error {
 	payload, err := json.Marshal(resendRequest{
 		From:    msg.From,
 		To:      []string{msg.To},
+		ReplyTo: msg.ReplyTo,
 		Subject: msg.Subject,
 		Text:    msg.Text,
 	})
