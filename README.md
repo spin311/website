@@ -72,7 +72,7 @@ Once the development server is running, you can view the portfolio in your brows
 
 ## Hosting
 
-The live site runs on Netlify (`netlify.toml`). The same build also runs on Cloudflare Workers (`wrangler.jsonc`), which doesn't serve the domain yet. `scripts/hostFiles.mjs` writes the rules each host needs: Netlify's when `NETLIFY=true`, which Netlify sets itself, and Cloudflare's otherwise.
+The live site runs on Cloudflare Workers (`wrangler.jsonc`). Netlify (`netlify.toml`) still builds the same site as a way back. `scripts/hostFiles.mjs` writes the rules each host needs: Netlify's when `NETLIFY=true`, which Netlify sets itself, and Cloudflare's otherwise.
 
 - `npm run build && npx wrangler dev` serves the site as Cloudflare does.
 - `npm run compare-hosts -- <old origin> <new origin>` checks that two hosts answer every address the same way.
