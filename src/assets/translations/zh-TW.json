@@ -307,7 +307,7 @@
     "q10": "電腦關機時它會領取嗎？",
     "a10": "不會。它在瀏覽器執行時領取。要在電腦關機時領取，瀏覽器必須在一台一直開著的機器上以一般視窗執行，因為 Epic 會封鎖無頭瀏覽器。<a href='https://github.com/vogler/free-games-claimer' target='_blank' rel='noopener noreferrer'>vogler/free-games-claimer</a> 是一款為伺服器設計的命令列工具。",
     "q11": "為什麼 Epic 一直把我登出？",
-    "a11": "除非你在登入時勾選「記住我」，否則 Epic 的登入狀態只維持約 8 小時。之後擴充功能會發現你已登出，在你重新登入前無法領取 Epic 的遊戲。使用 Epic 電子郵件和密碼登入時，Epic 會提供「記住我」選項：請在輸入密碼前勾選。如果瀏覽器在關閉時刪除 Cookie（因為隱私權設定、清理軟體或私密視窗），Epic 也會把你登出，所以請允許 epicgames.com 保留 Cookie。登入後，在彈出式視窗中按「立即領取」，即可領取漏掉的遊戲。",
+    "a11": "除非你在登入時勾選「記住我」，否則 Epic 的登入狀態只維持約 8 小時。之後擴充功能會發現你已登出，在你重新登入前無法領取 Epic 的遊戲。使用 Epic 電子郵件和密碼登入時，Epic 會提供「記住我」選項：請在輸入密碼前勾選。如果瀏覽器在關閉時刪除 Cookie（因為隱私權設定、清理軟體或私密視窗），Epic 也會把你登出，所以請允許 epicgames.com 保留 Cookie。即使如此，有些登入在關閉瀏覽器後仍會失效。這種情況下，請在擴充功能設定的 Epic Games 下開啟「自動登入」：當 Epic 把你登出時，擴充功能會開啟 Epic 的登入頁面，並選擇 Epic 記住的帳號。它從不輸入密碼。如果 Epic 要求輸入密碼或驗證碼，請自行登入。登入後，在彈出式視窗中按「立即領取」，即可領取漏掉的遊戲。",
     "welcome_support_text": "你的捐款能讓它在商店改版後繼續運作。",
     "image_alt": "Free Game Claimer，領取 Epic、Steam、GOG、IndieGala 和 Prime Gaming 免費遊戲的瀏覽器擴充功能"
   },
