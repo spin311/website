@@ -3,12 +3,14 @@ package models
 // NewsletterConfig holds the settings of the weekly free games email.
 type NewsletterConfig struct {
 	// APIKey is a Resend key with full access: a sending key can't add contacts.
-	APIKey     string
-	SegmentID  string
-	From       string
-	ReplyTo    string
-	Secret     string
-	ConfirmURL string
+	APIKey    string
+	SegmentID string
+	// ProjectsTopicID is the Resend topic of the emails about new projects.
+	ProjectsTopicID string
+	From            string
+	ReplyTo         string
+	Secret          string
+	ConfirmURL      string
 }
 
 // minSecretLength keeps a short, guessable secret from signing confirmation links.
@@ -23,6 +25,9 @@ func (c NewsletterConfig) Missing() []string {
 	}
 	if c.SegmentID == "" {
 		missing = append(missing, "NEWSLETTER_SEGMENT_ID")
+	}
+	if c.ProjectsTopicID == "" {
+		missing = append(missing, "NEWSLETTER_PROJECTS_TOPIC_ID")
 	}
 	if c.From == "" {
 		missing = append(missing, "NEWSLETTER_FROM")

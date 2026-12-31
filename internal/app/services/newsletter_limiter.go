@@ -1,6 +1,7 @@
 package services
 
 import (
+	"maps"
 	"net/netip"
 	"strings"
 	"sync"
@@ -22,46 +23,57 @@ const (
 	NewsletterAllowed NewsletterLimit = iota
 	// NewsletterRepeated means this address was mailed a moment ago or often enough today.
 	NewsletterRepeated
-	// NewsletterBlocked means the sender or the whole day is over its limit.
+	// NewsletterBlocked means the sender or the whole day is over its limit, or the
+	// address changed its choice too often today.
 	NewsletterBlocked
 )
 
 // NewsletterLimiter stops the public form from being used to flood someone's
 // inbox or to use up the day's emails. Its counts live in memory for one UTC
-// day, so a restart resets them and no address is written anywhere.
+// day, and a confirmed address for as long as its link works. A restart resets
+// them and no address is written anywhere.
 type NewsletterLimiter struct {
 	mu      sync.Mutex
 	day     string
 	total   int
 	emails  map[string]int
 	clients map[string]int
-	last    map[string]time.Time
-	// confirmed holds the addresses confirmed today, so a replayed link stops here
-	confirmed map[string]bool
+	last    map[string]mailedSignUp
+	// confirmed holds the expiry of each address's newest confirmed link. A
+	// replayed or older link stops here, also after midnight.
+	confirmed map[string]time.Time
+}
+
+type mailedSignUp struct {
+	at       time.Time
+	projects bool
 }
 
 func NewNewsletterLimiter() *NewsletterLimiter {
-	return &NewsletterLimiter{}
+	return &NewsletterLimiter{confirmed: map[string]time.Time{}}
 }
 
 // Check counts the sign-up when it is allowed. An empty client is not limited
 // on its own.
-func (l *NewsletterLimiter) Check(email, client string, now time.Time) NewsletterLimit {
+func (l *NewsletterLimiter) Check(choice NewsletterChoice, client string, now time.Time) NewsletterLimit {
 	l.mu.Lock()
 	defer l.mu.Unlock()
 	l.startDay(now)
-	email, client = inboxKey(email), clientKey(client)
+	email, client := inboxKey(choice.Email), clientKey(client)
 
 	last, mailed := l.last[email]
-	if l.emails[email] >= newsletterEmailLimit || (mailed && now.Sub(last) < newsletterEmailSpacing) {
+	isSameChoice := mailed && last.projects == choice.Projects
+	isMailedOut := l.emails[email] >= newsletterEmailLimit
+	if isSameChoice && (isMailedOut || now.Sub(last.at) < newsletterEmailSpacing) {
 		return NewsletterRepeated
 	}
-	if l.total >= newsletterDailyLimit || (client != "" && l.clients[client] >= newsletterClientLimit) {
+	// A new choice that can't be mailed today must not look accepted
+	if isMailedOut || l.total >= newsletterDailyLimit || (client != "" && l.clients[client] >= newsletterClientLimit) {
 		return NewsletterBlocked
 	}
 	l.total++
 	l.emails[email]++
-	l.last[email] = now
+	l.last[email] = mailedSignUp{at: now, projects: choice.Projects}
 	if client != "" {
 		l.clients[client]++
 	}
@@ -80,19 +92,20 @@ func (l *NewsletterLimiter) Undo(email string) {
 	delete(l.last, email)
 }
 
-// IsConfirmed reports whether the address was already confirmed today.
-func (l *NewsletterLimiter) IsConfirmed(email string, now time.Time) bool {
+// IsConfirmed reports whether this link, or a newer one for the address, was
+// already confirmed.
+func (l *NewsletterLimiter) IsConfirmed(email string, expires, now time.Time) bool {
 	l.mu.Lock()
 	defer l.mu.Unlock()
 	l.startDay(now)
-	return l.confirmed[email]
+	newest, ok := l.confirmed[email]
+	return ok && !expires.After(newest)
 }
 
-func (l *NewsletterLimiter) MarkConfirmed(email string, now time.Time) {
+func (l *NewsletterLimiter) MarkConfirmed(email string, expires time.Time) {
 	l.mu.Lock()
 	defer l.mu.Unlock()
-	l.startDay(now)
-	l.confirmed[email] = true
+	l.confirmed[email] = expires
 }
 
 func (l *NewsletterLimiter) startDay(now time.Time) {
@@ -104,8 +117,9 @@ func (l *NewsletterLimiter) startDay(now time.Time) {
 	l.total = 0
 	l.emails = map[string]int{}
 	l.clients = map[string]int{}
-	l.last = map[string]time.Time{}
-	l.confirmed = map[string]bool{}
+	l.last = map[string]mailedSignUp{}
+	// An expired link is refused anyway
+	maps.DeleteFunc(l.confirmed, func(_ string, expires time.Time) bool { return expires.Before(now) })
 }
 
 // inboxKey is the same for every spelling that reaches one inbox: a+x@b.c is

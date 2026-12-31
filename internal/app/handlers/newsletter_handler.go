@@ -13,8 +13,9 @@ import (
 
 // NewsletterSignUpBody is the body of POST /newsletter.
 type NewsletterSignUpBody struct {
-	Email   string `json:"email"`
-	Website string `json:"website"` // honeypot field
+	Email    string `json:"email"`
+	Projects bool   `json:"projects"` // also wants news about new projects
+	Website  string `json:"website"`  // honeypot field
 }
 
 // NewsletterConfirmBody is the body of POST /newsletter/confirm.
@@ -27,7 +28,7 @@ type NewsletterConfirmBody struct {
 // @Description Mails a confirmation link. Nothing is stored until the link is confirmed. The Message of an error is a code: invalid_email, try_later or unavailable.
 // @Tags newsletter
 // @Accept json
-// @Param signup body NewsletterSignUpBody true "Address"
+// @Param signup body NewsletterSignUpBody true "Address and choice"
 // @Success 202
 // @Failure 400 {object} models.HttpError
 // @Failure 429 {object} models.HttpError
@@ -47,7 +48,7 @@ func NewsletterSignUp(service *services.NewsletterService) http.HandlerFunc {
 		}
 		// Only a bot fills the hidden field; it gets the normal answer
 		if strings.TrimSpace(body.Website) == "" {
-			httpErr := service.SignUp(request.Context(), body.Email, request.Header.Get("X-Real-IP"), time.Now())
+			httpErr := service.SignUp(request.Context(), services.NewsletterChoice{Email: body.Email, Projects: body.Projects}, request.Header.Get("X-Real-IP"), time.Now())
 			if !models.IsHttpErrorEmpty(httpErr) {
 				helpers.WriteHttpErrorResponse(writer, httpErr)
 				return
@@ -96,6 +97,6 @@ func NewsletterFromEnv() *services.NewsletterService {
 		log.Printf("Email list is off, missing: %v", missing)
 		return nil
 	}
-	client := services.NewNewsletterClient(cfg.APIKey, cfg.SegmentID)
+	client := services.NewNewsletterClient(cfg.APIKey, cfg.SegmentID, cfg.ProjectsTopicID)
 	return services.NewNewsletterService(client, services.NewNewsletterLimiter(), cfg)
 }

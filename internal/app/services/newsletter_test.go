@@ -2,11 +2,11 @@ package services
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -16,6 +16,8 @@ import (
 const testSecret = "test-secret-test-secret-test-secret"
 
 var testNow = time.Date(2026, 12, 25, 12, 0, 0, 0, time.UTC)
+
+func weekly(email string) NewsletterChoice { return NewsletterChoice{Email: email} }
 
 func TestCleanEmail(t *testing.T) {
 	for value, want := range map[string]string{
@@ -34,22 +36,23 @@ func TestCleanEmail(t *testing.T) {
 }
 
 func TestConfirmToken(t *testing.T) {
-	token := NewConfirmToken(testSecret, "player@example.com", testNow)
-	if email, err := ReadConfirmToken(testSecret, token, testNow.Add(ConfirmWindow)); err != nil || email != "player@example.com" {
-		t.Fatalf("valid token = %q, %v", email, err)
+	want := NewsletterChoice{Email: "player@example.com", Projects: true}
+	token := NewConfirmToken(testSecret, want, testNow)
+	if got, expires, err := ReadConfirmToken(testSecret, token, testNow.Add(ConfirmWindow)); err != nil || got != want || !expires.Equal(testNow.Add(ConfirmWindow)) {
+		t.Fatalf("valid token = %+v until %v, %v", got, expires, err)
 	}
-	if _, err := ReadConfirmToken(testSecret, token, testNow.Add(ConfirmWindow+time.Second)); !errors.Is(err, ErrExpiredToken) {
+	if _, _, err := ReadConfirmToken(testSecret, token, testNow.Add(ConfirmWindow+time.Second)); !errors.Is(err, ErrExpiredToken) {
 		t.Errorf("old token: %v", err)
 	}
-	other := NewConfirmToken(testSecret, "other@example.com", testNow)
+	other := NewConfirmToken(testSecret, weekly("other@example.com"), testNow)
 	mixed := strings.Split(other, ".")[0] + "." + strings.SplitN(token, ".", 2)[1]
 	for name, bad := range map[string]string{
 		"another address": mixed,
-		"another secret":  NewConfirmToken(testSecret+"x", "player@example.com", testNow),
+		"another secret":  NewConfirmToken(testSecret+"x", weekly("player@example.com"), testNow),
 		"empty":           "",
 		"no signature":    strings.Join(strings.Split(token, ".")[:2], "."),
 	} {
-		if _, err := ReadConfirmToken(testSecret, bad, testNow); !errors.Is(err, ErrInvalidToken) {
+		if _, _, err := ReadConfirmToken(testSecret, bad, testNow); !errors.Is(err, ErrInvalidToken) {
 			t.Errorf("%s: %v", name, err)
 		}
 	}
@@ -67,7 +70,7 @@ func TestNewsletterLimiter(t *testing.T) {
 			{time.Hour, NewsletterRepeated}, {24 * time.Hour, NewsletterAllowed},
 		}
 		for _, step := range steps {
-			if got := limiter.Check("a@b.com", "", testNow.Add(step.after)); got != step.want {
+			if got := limiter.Check(weekly("a@b.com"), "", testNow.Add(step.after)); got != step.want {
 				t.Errorf("after %v = %v, want %v", step.after, got, step.want)
 			}
 		}
@@ -75,26 +78,26 @@ func TestNewsletterLimiter(t *testing.T) {
 	t.Run("one client", func(t *testing.T) {
 		limiter := NewNewsletterLimiter()
 		for i := range newsletterClientLimit {
-			if got := limiter.Check(string(rune('a'+i))+"@b.com", "192.0.2.1", testNow); got != NewsletterAllowed {
+			if got := limiter.Check(weekly(string(rune('a'+i))+"@b.com"), "192.0.2.1", testNow); got != NewsletterAllowed {
 				t.Fatalf("sign-up %d = %v", i, got)
 			}
 		}
-		if got := limiter.Check("z@b.com", "192.0.2.1", testNow); got != NewsletterBlocked {
+		if got := limiter.Check(weekly("z@b.com"), "192.0.2.1", testNow); got != NewsletterBlocked {
 			t.Errorf("over the client's limit = %v", got)
 		}
-		if got := limiter.Check("z@b.com", "192.0.2.2", testNow); got != NewsletterAllowed {
+		if got := limiter.Check(weekly("z@b.com"), "192.0.2.2", testNow); got != NewsletterAllowed {
 			t.Errorf("another client = %v", got)
 		}
 	})
 	t.Run("the whole day", func(t *testing.T) {
 		limiter := NewNewsletterLimiter()
 		for i := range newsletterDailyLimit {
-			limiter.Check(string(rune('0'+i))+"@b.com", "", testNow)
+			limiter.Check(weekly(string(rune('0'+i))+"@b.com"), "", testNow)
 		}
-		if got := limiter.Check("late@b.com", "", testNow); got != NewsletterBlocked {
+		if got := limiter.Check(weekly("late@b.com"), "", testNow); got != NewsletterBlocked {
 			t.Errorf("over the day's limit = %v", got)
 		}
-		if got := limiter.Check("late@b.com", "", testNow.Add(24*time.Hour)); got != NewsletterAllowed {
+		if got := limiter.Check(weekly("late@b.com"), "", testNow.Add(24*time.Hour)); got != NewsletterAllowed {
 			t.Errorf("next day = %v", got)
 		}
 	})
@@ -102,7 +105,7 @@ func TestNewsletterLimiter(t *testing.T) {
 
 type fakeList struct {
 	sent       []newsletterEmail
-	subscribed []string
+	subscribed []NewsletterChoice
 	err        error
 }
 
@@ -111,8 +114,8 @@ func (f *fakeList) SendConfirmation(_ context.Context, email newsletterEmail) er
 	return f.err
 }
 
-func (f *fakeList) Subscribe(_ context.Context, email string) error {
-	f.subscribed = append(f.subscribed, email)
+func (f *fakeList) Subscribe(_ context.Context, choice NewsletterChoice) error {
+	f.subscribed = append(f.subscribed, choice)
 	return f.err
 }
 
@@ -125,7 +128,7 @@ func newTestService(list *fakeList) *NewsletterService {
 func TestNewsletterSignUpThenConfirm(t *testing.T) {
 	list := &fakeList{}
 	service := newTestService(list)
-	if err := service.SignUp(context.Background(), "Player@Example.com", "", testNow); !models.IsHttpErrorEmpty(err) {
+	if err := service.SignUp(context.Background(), weekly("Player@Example.com"), "", testNow); !models.IsHttpErrorEmpty(err) {
 		t.Fatal(err)
 	}
 	if len(list.sent) != 1 || list.sent[0].To[0] != "player@example.com" || len(list.subscribed) != 0 {
@@ -139,7 +142,7 @@ func TestNewsletterSignUpThenConfirm(t *testing.T) {
 	if err := service.Confirm(context.Background(), token, testNow); !models.IsHttpErrorEmpty(err) {
 		t.Fatal(err)
 	}
-	if len(list.subscribed) != 1 || list.subscribed[0] != "player@example.com" {
+	if len(list.subscribed) != 1 || list.subscribed[0] != weekly("player@example.com") {
 		t.Errorf("subscribed %v", list.subscribed)
 	}
 }
@@ -149,7 +152,7 @@ func TestNewsletterAnswers(t *testing.T) {
 		list := &fakeList{}
 		service := newTestService(list)
 		for range 2 {
-			if err := service.SignUp(context.Background(), "a@b.com", "", testNow); !models.IsHttpErrorEmpty(err) {
+			if err := service.SignUp(context.Background(), weekly("a@b.com"), "", testNow); !models.IsHttpErrorEmpty(err) {
 				t.Fatal(err)
 			}
 		}
@@ -166,7 +169,7 @@ func TestNewsletterAnswers(t *testing.T) {
 		{"Resend is down", errors.New("timeout"), models.NewHttpError(NewsletterUnavailable, 502)},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
-			if got := newTestService(&fakeList{err: tt.err}).SignUp(context.Background(), "a@b.com", "", testNow); got != tt.want {
+			if got := newTestService(&fakeList{err: tt.err}).SignUp(context.Background(), weekly("a@b.com"), "", testNow); got != tt.want {
 				t.Errorf("got %v, want %v", got, tt.want)
 			}
 		})
@@ -178,46 +181,113 @@ func TestNewsletterAnswers(t *testing.T) {
 }
 
 func TestNewsletterClientSubscribe(t *testing.T) {
+	const optIn, optOut = `[{"id":"topic","subscription":"opt_in"}]`, `[{"id":"topic","subscription":"opt_out"}]`
 	for _, tt := range []struct {
-		name        string
-		patchStatus int
-		want        []string
+		name     string
+		isKnown  bool
+		projects bool
+		want     []string
 	}{
-		{"new address", 404, []string{"PATCH /contacts/a+b@c.com", "POST /contacts"}},
-		{"known address", 200, []string{"PATCH /contacts/a+b@c.com", "POST /contacts/a+b@c.com/segments/seg"}},
+		{"new address", false, false, []string{
+			"PATCH /contacts/a+b@c.com/topics " + optOut,
+			`POST /contacts {"email":"a+b@c.com","segments":[{"id":"seg"}],"topics":` + optOut + `,"unsubscribed":false}`,
+		}},
+		{"new address that wants project news", false, true, []string{
+			"PATCH /contacts/a+b@c.com/topics " + optIn,
+			`POST /contacts {"email":"a+b@c.com","segments":[{"id":"seg"}],"topics":` + optIn + `,"unsubscribed":false}`,
+		}},
+		{"known address loses the topic before it is turned back on", true, false, []string{
+			"PATCH /contacts/a+b@c.com/topics " + optOut,
+			`PATCH /contacts/a+b@c.com {"unsubscribed":false}`,
+			"POST /contacts/a+b@c.com/segments/seg ",
+		}},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
 			var calls []string
 			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-				calls = append(calls, r.Method+" "+r.URL.Path)
+				body, _ := io.ReadAll(r.Body)
+				calls = append(calls, r.Method+" "+r.URL.Path+" "+string(body))
 				if r.Header.Get("Authorization") != "Bearer test-key" {
 					t.Error("missing key")
 				}
-				if r.Method == http.MethodPatch {
-					w.WriteHeader(tt.patchStatus)
-					return
-				}
-				if r.URL.Path == "/contacts" {
-					body, _ := io.ReadAll(r.Body)
-					var contact struct {
-						Email    string
-						Segments []struct{ ID string }
-					}
-					if err := json.Unmarshal(body, &contact); err != nil || contact.Email != "a+b@c.com" || contact.Segments[0].ID != "seg" {
-						t.Errorf("contact %s", body)
-					}
+				if r.Method == http.MethodPatch && !tt.isKnown {
+					w.WriteHeader(http.StatusNotFound)
 				}
 			}))
 			defer server.Close()
-			client := NewNewsletterClient("test-key", "seg")
+			client := NewNewsletterClient("test-key", "seg", "topic")
 			client.baseURL = server.URL
-			if err := client.Subscribe(context.Background(), "a+b@c.com"); err != nil {
+			if err := client.Subscribe(context.Background(), NewsletterChoice{Email: "a+b@c.com", Projects: tt.projects}); err != nil {
 				t.Fatal(err)
 			}
-			if strings.Join(calls, ", ") != strings.Join(tt.want, ", ") {
-				t.Errorf("calls %v, want %v", calls, tt.want)
+			if got, want := strings.Join(calls, "\n"), strings.Join(tt.want, "\n"); got != want {
+				t.Errorf("calls\n%s\nwant\n%s", got, want)
 			}
 		})
+	}
+}
+
+func TestNewsletterLimiterRefusesTheFourthChoice(t *testing.T) {
+	limiter := NewNewsletterLimiter()
+	for i := range newsletterEmailLimit {
+		choice := NewsletterChoice{Email: "a@b.com", Projects: i%2 == 0}
+		if got := limiter.Check(choice, "", testNow); got != NewsletterAllowed {
+			t.Fatalf("choice %d = %v", i, got)
+		}
+	}
+	if got := limiter.Check(NewsletterChoice{Email: "a@b.com", Projects: true}, "", testNow); got != NewsletterRepeated {
+		t.Errorf("the mailed choice again = %v", got)
+	}
+	if got := limiter.Check(weekly("a@b.com"), "", testNow); got != NewsletterBlocked {
+		t.Errorf("another choice = %v, it must not look accepted", got)
+	}
+}
+
+func TestNewsletterClientStopsWhenTheTopicFails(t *testing.T) {
+	calls := 0
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		calls++
+		w.WriteHeader(http.StatusInternalServerError)
+	}))
+	defer server.Close()
+	client := NewNewsletterClient("test-key", "seg", "topic")
+	client.baseURL = server.URL
+	if err := client.Subscribe(context.Background(), weekly("a@b.com")); err == nil || calls != 1 {
+		t.Errorf("err %v after %d calls: the address must not be turned on", err, calls)
+	}
+}
+
+func TestNewsletterChangedChoice(t *testing.T) {
+	list := &fakeList{}
+	service := newTestService(list)
+	both := NewsletterChoice{Email: "a@b.com", Projects: true}
+	signUp := func(choice NewsletterChoice, now time.Time) string {
+		t.Helper()
+		sent := len(list.sent)
+		if err := service.SignUp(context.Background(), choice, "", now); !models.IsHttpErrorEmpty(err) || len(list.sent) != sent+1 {
+			t.Fatalf("%+v: %v, %d emails", choice, err, len(list.sent))
+		}
+		_, rest, _ := strings.Cut(list.sent[sent].Text, "#")
+		token, _, _ := strings.Cut(rest, "\n")
+		return token
+	}
+	confirm := func(token string, now time.Time) {
+		t.Helper()
+		if err := service.Confirm(context.Background(), token, now); !models.IsHttpErrorEmpty(err) {
+			t.Fatal(err)
+		}
+	}
+
+	first := signUp(weekly("a@b.com"), testNow)
+	second := signUp(both, testNow.Add(time.Minute))
+	if strings.Contains(list.sent[0].Text, "new project") || !strings.Contains(list.sent[1].Text, "new project") {
+		t.Error("the email must name project news only when it was asked for")
+	}
+	confirm(first, testNow.Add(2*time.Minute))
+	confirm(second, testNow.Add(3*time.Minute))
+	confirm(first, testNow.Add(24*time.Hour))
+	if want := []NewsletterChoice{weekly("a@b.com"), both}; !slices.Equal(list.subscribed, want) {
+		t.Errorf("subscribed %+v, want %+v: the newest sign-up wins, also the next day", list.subscribed, want)
 	}
 }
 
@@ -226,11 +296,11 @@ func TestNewsletterErrorsNeverNameTheAddress(t *testing.T) {
 		w.WriteHeader(500)
 		_, _ = w.Write([]byte("player@example.com is broken"))
 	}))
-	client := NewNewsletterClient("test-key", "seg")
+	client := NewNewsletterClient("test-key", "seg", "topic")
 	client.baseURL = server.URL
-	refused := client.Subscribe(context.Background(), "player@example.com")
+	refused := client.Subscribe(context.Background(), weekly("player@example.com"))
 	server.Close()
-	unreachable := client.Subscribe(context.Background(), "player@example.com")
+	unreachable := client.Subscribe(context.Background(), weekly("player@example.com"))
 	for _, err := range []error{refused, unreachable} {
 		if err == nil || strings.Contains(err.Error(), "player") {
 			t.Errorf("error %v", err)
@@ -240,13 +310,13 @@ func TestNewsletterErrorsNeverNameTheAddress(t *testing.T) {
 
 func TestNewsletterLimiterSeesThroughSpellings(t *testing.T) {
 	limiter := NewNewsletterLimiter()
-	limiter.Check("victim.name@gmail.com", "", testNow)
+	limiter.Check(weekly("victim.name@gmail.com"), "", testNow)
 	for _, email := range []string{"victim.name+1@gmail.com", "v.ictimname@gmail.com", "victimname@googlemail.com"} {
-		if got := limiter.Check(email, "", testNow); got != NewsletterRepeated {
+		if got := limiter.Check(weekly(email), "", testNow); got != NewsletterRepeated {
 			t.Errorf("%s = %v", email, got)
 		}
 	}
-	if got := limiter.Check("victim.name@example.com", "", testNow); got != NewsletterAllowed {
+	if got := limiter.Check(weekly("victim.name@example.com"), "", testNow); got != NewsletterAllowed {
 		t.Errorf("another provider = %v", got)
 	}
 	if clientKey("2001:db8:1:2::1") != clientKey("2001:db8:1:2:ffff::9") || clientKey("2001:db8:1:2::1") == clientKey("2001:db8:1:3::1") {
@@ -260,13 +330,13 @@ func TestNewsletterLimiterSeesThroughSpellings(t *testing.T) {
 func TestNewsletterRetriesAndReplays(t *testing.T) {
 	list := &fakeList{err: errors.New("timeout")}
 	service := newTestService(list)
-	service.SignUp(context.Background(), "a@b.com", "", testNow)
+	service.SignUp(context.Background(), weekly("a@b.com"), "", testNow)
 	list.err = nil
-	if err := service.SignUp(context.Background(), "a@b.com", "", testNow); !models.IsHttpErrorEmpty(err) || len(list.sent) != 2 {
+	if err := service.SignUp(context.Background(), weekly("a@b.com"), "", testNow); !models.IsHttpErrorEmpty(err) || len(list.sent) != 2 {
 		t.Errorf("a retry after a failed send must send again: %v, %d sends", err, len(list.sent))
 	}
 
-	token := NewConfirmToken(testSecret, "a@b.com", testNow)
+	token := NewConfirmToken(testSecret, weekly("a@b.com"), testNow)
 	list.err = errors.New("timeout")
 	if err := service.Confirm(context.Background(), token, testNow); models.IsHttpErrorEmpty(err) {
 		t.Error("a failed confirmation must say so")

@@ -79,12 +79,13 @@ func GetNewsletterConfig() models.NewsletterConfig {
 		confirmURL = newsletterConfirmURL
 	}
 	return models.NewsletterConfig{
-		APIKey:     os.Getenv("NEWSLETTER_RESEND_KEY"),
-		SegmentID:  os.Getenv("NEWSLETTER_SEGMENT_ID"),
-		From:       os.Getenv("NEWSLETTER_FROM"),
-		ReplyTo:    os.Getenv("NEWSLETTER_REPLY_TO"),
-		Secret:     os.Getenv("NEWSLETTER_SECRET"),
-		ConfirmURL: confirmURL,
+		APIKey:          os.Getenv("NEWSLETTER_RESEND_KEY"),
+		SegmentID:       os.Getenv("NEWSLETTER_SEGMENT_ID"),
+		ProjectsTopicID: os.Getenv("NEWSLETTER_PROJECTS_TOPIC_ID"),
+		From:            os.Getenv("NEWSLETTER_FROM"),
+		ReplyTo:         os.Getenv("NEWSLETTER_REPLY_TO"),
+		Secret:          os.Getenv("NEWSLETTER_SECRET"),
+		ConfirmURL:      confirmURL,
 	}
 }
 

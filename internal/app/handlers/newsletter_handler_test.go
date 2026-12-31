@@ -42,7 +42,7 @@ func TestNewsletterHandlers(t *testing.T) {
 }
 
 func TestNewsletterFromEnvIsOffWithoutSettings(t *testing.T) {
-	for _, name := range []string{"NEWSLETTER_RESEND_KEY", "NEWSLETTER_SEGMENT_ID", "NEWSLETTER_FROM", "NEWSLETTER_REPLY_TO", "NEWSLETTER_SECRET"} {
+	for _, name := range []string{"NEWSLETTER_RESEND_KEY", "NEWSLETTER_SEGMENT_ID", "NEWSLETTER_PROJECTS_TOPIC_ID", "NEWSLETTER_FROM", "NEWSLETTER_REPLY_TO", "NEWSLETTER_SECRET"} {
 		t.Setenv(name, "")
 	}
 	if NewsletterFromEnv() != nil {

@@ -4,6 +4,7 @@ import (
 	"crypto/hmac"
 	"crypto/sha256"
 	"encoding/base64"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"net/mail"
@@ -42,35 +43,41 @@ func CleanEmail(value string) (string, bool) {
 	return value, true
 }
 
-// NewConfirmToken signs the address and its expiry, so an address that nobody
+// NewConfirmToken signs the address, its choice and an expiry, so an address that nobody
 // confirmed never has to be stored.
-func NewConfirmToken(secret, email string, now time.Time) string {
-	payload := fmt.Sprintf("%s.%d", base64.RawURLEncoding.EncodeToString([]byte(email)), now.Add(ConfirmWindow).Unix())
+func NewConfirmToken(secret string, choice NewsletterChoice, now time.Time) string {
+	encoded, _ := json.Marshal(choice) // a string and a bool can't fail
+	payload := fmt.Sprintf("%s.%d", base64.RawURLEncoding.EncodeToString(encoded), now.Add(ConfirmWindow).Unix())
 	return payload + "." + signNewsletter(secret, payload)
 }
 
-// ReadConfirmToken returns the address of a token this server signed.
-func ReadConfirmToken(secret, token string, now time.Time) (string, error) {
+// ReadConfirmToken returns the choice in a token this server signed, and when
+// the token expires.
+func ReadConfirmToken(secret, token string, now time.Time) (NewsletterChoice, time.Time, error) {
 	parts := strings.Split(token, ".")
 	if len(parts) != 3 {
-		return "", ErrInvalidToken
+		return NewsletterChoice{}, time.Time{}, ErrInvalidToken
 	}
 	payload := parts[0] + "." + parts[1]
 	if !hmac.Equal([]byte(signNewsletter(secret, payload)), []byte(parts[2])) {
-		return "", ErrInvalidToken
+		return NewsletterChoice{}, time.Time{}, ErrInvalidToken
 	}
-	email, err := base64.RawURLEncoding.DecodeString(parts[0])
+	encoded, err := base64.RawURLEncoding.DecodeString(parts[0])
 	if err != nil {
-		return "", ErrInvalidToken
+		return NewsletterChoice{}, time.Time{}, ErrInvalidToken
 	}
 	expires, err := strconv.ParseInt(parts[1], 10, 64)
 	if err != nil {
-		return "", ErrInvalidToken
+		return NewsletterChoice{}, time.Time{}, ErrInvalidToken
 	}
 	if now.Unix() > expires {
-		return "", ErrExpiredToken
+		return NewsletterChoice{}, time.Time{}, ErrExpiredToken
 	}
-	return string(email), nil
+	var choice NewsletterChoice
+	if err := json.Unmarshal(encoded, &choice); err != nil {
+		return NewsletterChoice{}, time.Time{}, ErrInvalidToken
+	}
+	return choice, time.Unix(expires, 0), nil
 }
 
 func signNewsletter(secret, payload string) string {
