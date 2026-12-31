@@ -55,8 +55,8 @@ func TestSendDeliversMessageWithConfiguredAddresses(t *testing.T) {
 	if sender.callCount != 1 {
 		t.Fatalf("expected exactly 1 send, got %d", sender.callCount)
 	}
-	if sender.lastMessage.From != "site@example.com" {
-		t.Errorf("From = %q, want site@example.com", sender.lastMessage.From)
+	if sender.lastMessage.From != "Form - John Doe <site@example.com>" {
+		t.Errorf("From = %q, want the visitor on site@example.com", sender.lastMessage.From)
 	}
 	if sender.lastMessage.To != "owner@example.com" {
 		t.Errorf("To = %q, want owner@example.com", sender.lastMessage.To)

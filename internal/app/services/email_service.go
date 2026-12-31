@@ -54,7 +54,8 @@ func (s *EmailService) Send(ctx context.Context, email models.Email) models.Http
 	}
 
 	msg := OutboundMessage{
-		From:    s.from,
+		From:    contactFrom(s.from, sender),
+		ReplyTo: contactReplyTo(contact),
 		To:      s.recipient,
 		Subject: subject,
 		Text:    buildBody(sender, contact, email.Body),

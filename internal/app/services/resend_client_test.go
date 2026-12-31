@@ -15,6 +15,7 @@ func testMessage() OutboundMessage {
 	return OutboundMessage{
 		From:    "site@example.com",
 		To:      "owner@example.com",
+		ReplyTo: "john@example.com",
 		Subject: "Question about program",
 		Text:    "From: John Doe\n\nHello, World!",
 	}
@@ -62,6 +63,9 @@ func TestSendPostsExpectedRequestToResend(t *testing.T) {
 	}
 	if len(gotBody.To) != 1 || gotBody.To[0] != "owner@example.com" {
 		t.Errorf("to = %v, want [owner@example.com]", gotBody.To)
+	}
+	if gotBody.ReplyTo != "john@example.com" {
+		t.Errorf("reply_to = %q, want john@example.com", gotBody.ReplyTo)
 	}
 	if gotBody.From != "site@example.com" || gotBody.Subject != "Question about program" {
 		t.Errorf("unexpected from/subject: %+v", gotBody)
