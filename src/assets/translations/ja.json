@@ -1,5 +1,6 @@
 {
   "GENERAL": {
+    "close": "閉じる",
     "back": "戻る",
     "language": "言語",
     "toggle_darkMode": "ダークモードに切り替え",

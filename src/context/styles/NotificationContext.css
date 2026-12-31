@@ -1,9 +1,13 @@
+/* At the bottom, away from the language menu and theme button in the top right corner. */
 .notification-container {
     position: fixed;
-    top: 0;
-    right: 0;
-    z-index: 2;
+    right: 1rem;
+    bottom: 1rem;
+    /* Above the open language list (3) */
+    z-index: 4;
     display: flex;
     flex-direction: column;
-    align-items: flex-end;
+    gap: 0.6rem;
+    width: min(26rem, calc(100vw - 2rem));
+    pointer-events: none;
 }

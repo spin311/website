@@ -1,5 +1,6 @@
 {
   "GENERAL": {
+    "close": "關閉",
     "back": "返回",
     "language": "語言",
     "toggle_darkMode": "切換為深色模式",
