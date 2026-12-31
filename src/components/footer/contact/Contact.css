@@ -59,3 +59,19 @@
 .contact-form button:not(:disabled):hover {
     background: var(--active-secondary-color);
 }
+
+.contact-page .contact-form {
+    box-sizing: border-box;
+    width: 40%;
+}
+
+@media screen and (max-width: 767px) {
+    /* Room for the back arrow and the language menu */
+    .center.contact-page {
+        padding-top: 4rem;
+    }
+
+    .contact-page .contact-form {
+        width: 100%;
+    }
+}

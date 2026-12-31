@@ -51,6 +51,7 @@ function FreeGameClaimer() {
           internal: true,
         },
       ]}
+      hasPhoneInstall
       welcome={{
         group: GROUP,
         stepKeys: ["step2", "step3", "step4"],

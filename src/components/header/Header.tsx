@@ -11,6 +11,8 @@ type HeaderProps = {
   };
   /** Lines shown under the name, e.g. role, stack and a one-line proof. */
   tagline?: ReactNode;
+  /** Shown above the links, e.g. how to install from a phone. */
+  install?: ReactNode;
   links: Link[];
   image: {
     src: string;
@@ -19,12 +21,13 @@ type HeaderProps = {
   };
 };
 
-function Header({ title, tagline, links, image }: HeaderProps) {
+function Header({ title, tagline, install, links, image }: HeaderProps) {
   return (
     <div id="home">
       <header className="App-header">
         <h1 className={`${title.class} name`}>{title.text}</h1>
         {tagline && <div className="header-tagline">{tagline}</div>}
+        {install}
         <HeaderLinks links={links} />
         <img
           src={image.src}

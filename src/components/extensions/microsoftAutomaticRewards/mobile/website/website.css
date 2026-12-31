@@ -176,22 +176,10 @@
     transition: color 0.3s;
 }
 
-.words {
-    color: var(--primary-color);
-}
-
-.toggle-switch input:checked + .slider .words {
-    color: var(--primary-color);
-}
-
-.toggle-switch input:checked + .slider .letters {
-    color: var(--primary-color);
-}
-
-/* Ensure text stays visible when switch is toggled */
+/* The chosen side is on the accent colour. */
 .toggle-switch input:not(:checked) + .slider .words,
 .toggle-switch input:checked + .slider .letters {
-    color: var(--primary-color);
+    color: white;
 }
 
 .gray-text {

@@ -6,6 +6,7 @@ const SOURCES = [
   "discord",
   "discord-bot",
   "freegameclaimer-app",
+  "phone",
 ];
 const STORE_HOSTS = ["chromewebstore.google.com", "addons.mozilla.org"];
 

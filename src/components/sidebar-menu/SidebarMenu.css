@@ -57,7 +57,10 @@
         padding: 0.3em 0.3em 0.3em 0;
         margin: 0.3em 0.3em 0.5em 0;
     }
-    /* Icon-only on phones, but the label stays readable for screen readers and agents */
+}
+
+@media screen and (max-width: 1023px) {
+    /* Icon-only on phones and tablets, where the text would reach into the page, but the label stays readable for screen readers and agents */
     .sidebar-text {
         position: absolute;
         width: 1px;

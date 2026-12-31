@@ -85,7 +85,8 @@ body {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  height: 100vh;
+  box-sizing: border-box;
+  min-height: 100vh;
   max-width: 800px;
   margin: 0 auto;
   padding: 20px;
@@ -99,9 +100,6 @@ body {
   border-radius: 6px;
 }
 
-.w-40 {
-    width: 40%;
-}
 
 /* Metric-matched stand-ins for the web fonts, used until the real ones arrive. They take
    the same width and line height as Poppins 400 and Kay Pho Du 700, so the swap does not

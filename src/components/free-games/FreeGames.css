@@ -509,6 +509,22 @@
 
 /* On a phone each game is a row with its picture at the side, so more games fit the screen. */
 @media screen and (max-width: 600px) {
+    .fg-search {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    /* Below 16px an iPhone zooms the page in when the field is tapped */
+    .fg-search input,
+    .fg-search select,
+    .fg-menu-panel > input {
+        height: 2.5rem;
+        font-size: 1rem;
+    }
+
+    .fg-menu > button {
+        height: 2.5rem;
+    }
+
     .free-games-page .App-header {
         margin-bottom: 1rem;
     }
