@@ -12,6 +12,7 @@ import {
   visitLanguage,
 } from "./helpers/preferences";
 import { loadedTranslations, loadTranslations } from "./helpers/translations";
+import { passOnVisitSource } from "./helpers/visitSource";
 
 // A deploy replaces the hashed route chunks, so a tab opened before it can ask for
 // files that no longer exist. Reload to pick up the new index.html, at most once per
@@ -47,6 +48,8 @@ const app = (
     </BrowserRouter>
   </React.StrictMode>
 );
+
+passOnVisitSource(window.location.search);
 
 // Netlify serves every page prerendered (scripts/prerender.mjs). That HTML shows the
 // default visit (English, light theme), so only visitors who match it can hydrate it;
