@@ -40,13 +40,16 @@ describe("Discord's API", () => {
 
   it("reports the status and Discord's reason, never the token", async () => {
     const { discord } = discordAnswering(
-      Response.json({ message: "Missing Access" }, { status: 403 }),
+      Response.json(
+        { message: "Missing Access", code: 50001 },
+        { status: 403 },
+      ),
     );
 
     const error: unknown = await discord.publish("7").catch((e: unknown) => e);
 
     expect(error).toBeInstanceOf(DiscordError);
-    expect(error).toMatchObject({ status: 403 });
+    expect(error).toMatchObject({ status: 403, code: 50001 });
     expect(String(error)).toContain("Missing Access");
     expect(String(error)).not.toContain("test-key");
   });

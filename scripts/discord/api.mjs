@@ -2,11 +2,12 @@ const API = "https://discord.com/api/v10";
 const TIMEOUT_MS = 15_000;
 
 export class DiscordError extends Error {
-  /** @param {number} status @param {string} reason */
-  constructor(status, reason) {
+  /** @param {number} status @param {string} reason @param {number} [code] Discord's own error code. */
+  constructor(status, reason, code) {
     super(`Discord answered ${status}: ${reason}`);
     this.name = "DiscordError";
     this.status = status;
+    this.code = code;
   }
 }
 
@@ -29,7 +30,7 @@ export function createDiscord({ token, channelId, fetch = (...args) => globalThi
     });
     if (!response.ok) {
       const answer = await response.json().catch(() => null);
-      throw new DiscordError(response.status, answer?.message ?? "no reason given");
+      throw new DiscordError(response.status, answer?.message ?? "no reason given", answer?.code);
     }
     return response.json();
   }

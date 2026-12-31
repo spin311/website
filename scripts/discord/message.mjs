@@ -4,9 +4,12 @@ const CHROME_URL = `https://chromewebstore.google.com/detail/free-game-claimer-f
 const FIREFOX_URL = `https://addons.mozilla.org/firefox/addon/free-game-claime-steam-epic/?${SOURCE}`;
 const MAX_TITLE = 256;
 
-/** Discord reads *, _ and the like in a title as formatting. @param {string} title */
+/** Discord reads *, _ and the like as formatting, and [text](address) as a link. @param {string} text */
+const plainText = (text) => text.replace(/[\\*_~`|[\]]/g, "\\$&");
+
+/** @param {string} title */
 function plainTitle(title) {
-  const escaped = title.replace(/[\\*_~`|[\]]/g, "\\$&");
+  const escaped = plainText(title);
   if (escaped.length <= MAX_TITLE) return escaped;
   return `${escaped.slice(0, MAX_TITLE - 1).replace(/\\+$/, "")}…`;
 }
@@ -35,7 +38,7 @@ function endText(game) {
  * @param {string | null} imageName File name of the picture uploaded with it.
  */
 export function buildMessage(game, imageName) {
-  const devices = game.devices ? ` (${game.devices})` : "";
+  const devices = game.devices ? ` (${plainText(game.devices)})` : "";
   const price = game.normalPrice ? ` (normally ${game.normalPrice})` : "";
   const isFromGamerPower = game.id.startsWith("gp-");
   return {

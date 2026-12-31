@@ -8,6 +8,9 @@ const KEEP_SECONDS = 60 * 24 * 60 * 60;
 const REFRESH_MS = 24 * 60 * 60 * 1000;
 const BAD_REQUEST = 400;
 const NOT_FOUND = 404;
+const ALREADY_PUBLISHED = 40033;
+// Cloudflare's KV refuses a second write to the same key within a second
+const BETWEEN_WRITES_MS = 1100;
 
 /**
  * What is remembered about a game. No message id means it was already free at the first run.
@@ -30,10 +33,19 @@ const NOT_FOUND = 404;
  *   },
  *   readImage: (url: string) => Promise<Blob>,
  *   now: number,
+ *   sleep?: (ms: number) => Promise<unknown>,
  * }} options
  * @returns {Promise<{ posted: number, published: number }>}
  */
-export async function postNewGames({ list, store, channelId, discord, readImage, now }) {
+export async function postNewGames({
+  list,
+  store,
+  channelId,
+  discord,
+  readImage,
+  now,
+  sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+}) {
   const games = postableGames(list, now);
   const startedKey = `${channelId}:started`;
   /** @param {string} key @param {Omit<Entry, "seenAt">} entry */
@@ -43,6 +55,11 @@ export async function postNewGames({ list, store, channelId, discord, readImage,
     });
 
   if (!(await store.get(startedKey))) {
+    // A source that failed now would bring its old games as new ones later
+    if (list.failedSources?.length) {
+      console.log(`discord: first run waits for ${list.failedSources.join(", ")}`);
+      return { posted: 0, published: 0 };
+    }
     for (const game of games) {
       await remember(`${channelId}:${gameKey(game)}`, { messageId: null, isPublished: true });
     }
@@ -59,6 +76,8 @@ export async function postNewGames({ list, store, channelId, discord, readImage,
   const result = { posted: 0, published: 0 };
   const errors = [];
   let handled = 0;
+  // Posting without being able to remember it would repeat the post every hour
+  let isWritable = false;
   for (const game of games) {
     const key = `${channelId}:${gameKey(game)}`;
     const saved = await store.get(key);
@@ -73,9 +92,14 @@ export async function postNewGames({ list, store, channelId, discord, readImage,
     try {
       let messageId = entry?.messageId;
       if (!messageId) {
+        if (!isWritable) {
+          await store.put(`${channelId}:lastPost`, new Date(now).toISOString());
+          isWritable = true;
+        }
         messageId = await send(game);
         await remember(key, { messageId, isPublished: false });
         result.posted += 1;
+        await sleep(BETWEEN_WRITES_MS);
       }
       if (await publishIfThere(discord, messageId)) result.published += 1;
       await remember(key, { messageId, isPublished: true });
@@ -89,13 +113,16 @@ export async function postNewGames({ list, store, channelId, discord, readImage,
   return result;
 }
 
-/** False when a moderator deleted the message. */
+/** False when there is nothing left to publish: a moderator deleted the message or published it. */
 async function publishIfThere(discord, messageId) {
   try {
     await discord.publish(messageId);
     return true;
   } catch (error) {
-    if (error instanceof DiscordError && error.status === NOT_FOUND) return false;
+    const isSettled =
+      error instanceof DiscordError &&
+      (error.status === NOT_FOUND || error.code === ALREADY_PUBLISHED);
+    if (isSettled) return false;
     throw error;
   }
 }

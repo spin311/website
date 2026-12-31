@@ -9,11 +9,21 @@ const DAY = 24 * 60 * 60 * 1000;
 const OLD = publicGame({ title: "Old" });
 const NEW = publicGame({ title: "New" });
 
-/** A channel with a store that remembers, as Cloudflare's KV does. */
+/** A channel with a store like Cloudflare's KV: it refuses a second write to a key within a second. */
 function channel(channelId = "42", entries = new Map<string, string>()) {
+  let clock = 0;
+  const writtenAt = new Map<string, number>();
+  const sleep = vi.fn((ms: number) => {
+    clock += ms;
+    return Promise.resolve();
+  });
   const store = {
     get: vi.fn((key: string) => Promise.resolve(entries.get(key) ?? null)),
     put: vi.fn((key: string, value: string) => {
+      if (clock - (writtenAt.get(key) ?? -Infinity) < 1000) {
+        return Promise.reject(new Error("KV PUT failed: 429"));
+      }
+      writtenAt.set(key, clock);
       entries.set(key, value);
       return Promise.resolve();
     }),
@@ -28,15 +38,22 @@ function channel(channelId = "42", entries = new Map<string, string>()) {
     ),
   };
   const readImage = vi.fn(() => Promise.resolve(new Blob(["x"])));
-  const run = (games: PublicGame[], now = NOW) =>
-    postNewGames({
-      list: publicList(games),
+  const run = (
+    games: PublicGame[],
+    now = NOW,
+    failedSources: string[] = [],
+  ) => {
+    clock += 60 * 60 * 1000;
+    return postNewGames({
+      list: { ...publicList(games), failedSources },
       store,
       channelId,
       discord,
       readImage,
       now,
+      sleep,
     });
+  };
   return { run, store, discord, readImage, entries };
 }
 
@@ -72,6 +89,39 @@ describe("posting new games", () => {
 
     expect(discord.send).toHaveBeenCalledTimes(1);
     expect(discord.publish).toHaveBeenCalledTimes(2);
+  });
+
+  it("counts a message that was already published as done", async () => {
+    const { run, discord } = channel();
+    await run([]);
+    discord.publish.mockRejectedValueOnce(
+      new DiscordError(400, "already crossposted", 40033),
+    );
+
+    await run([NEW]);
+    await run([NEW]);
+
+    expect(discord.publish).toHaveBeenCalledTimes(1);
+  });
+
+  it("sends nothing when it can't remember what it sent", async () => {
+    const { run, store, discord } = channel();
+    await run([]);
+    store.put.mockRejectedValue(new Error("KV PUT failed: daily limit"));
+
+    await expect(run([NEW])).rejects.toThrow("daily limit");
+
+    expect(discord.send).not.toHaveBeenCalled();
+  });
+
+  it("waits with the first run until every source could be read", async () => {
+    const { run, discord } = channel();
+
+    await run([OLD], NOW, ["GamerPower"]);
+    await run([OLD, NEW]);
+    await run([OLD, NEW]);
+
+    expect(discord.send).not.toHaveBeenCalled();
   });
 
   it("gives up on a message a moderator deleted", async () => {

@@ -58,6 +58,12 @@ describe("the Discord post", () => {
     expect(lines()).not.toContain(last);
   });
 
+  it("doesn't let the list's device text add a link", () => {
+    expect(lines({ devices: "[Claim](https://bad.example)" })[0]).toContain(
+      "(\\[Claim\\](https://bad.example))",
+    );
+  });
+
   it("shows a title as written and within Discord's limit", () => {
     const title = (text: string) =>
       buildMessage(publicGame({ title: text }), null).embeds[0].title;
