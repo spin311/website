@@ -1,7 +1,6 @@
 const CHANNEL = 7;
 const STRING = 3;
 const TEXT_CHANNEL = 0;
-const ANNOUNCEMENT_CHANNEL = 5;
 
 export const MANAGE_WEBHOOKS = 1n << 29n;
 export const VIEW_CHANNEL = 1n << 10n;
@@ -15,7 +14,8 @@ const channelOption = (description) => ({
   name: "channel",
   description,
   required: true,
-  channel_types: [TEXT_CHANNEL, ANNOUNCEMENT_CHANNEL],
+  // An announcement channel can't follow another one
+  channel_types: [TEXT_CHANNEL],
 });
 
 const STORE_CHOICES = ["Epic Games", "Steam", "GOG", "itch.io", "IndieGala"];

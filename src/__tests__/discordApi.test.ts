@@ -1,6 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { createDiscord, DiscordError } from "../../scripts/discord/api.mjs";
+import {
+  createCall,
+  createDiscord,
+  DiscordError,
+} from "../../scripts/discord/api.mjs";
 
 const MESSAGE = { allowed_mentions: { parse: [] }, embeds: [] };
 
@@ -36,6 +40,21 @@ describe("Discord's API", () => {
       "https://discord.com/api/v10/channels/42/messages/7/crosspost",
     );
     expect(fetch.mock.calls[0][1]?.method).toBe("POST");
+  });
+
+  it("sends other calls as JSON and accepts an empty answer", async () => {
+    const fetch = vi
+      .fn<typeof globalThis.fetch>()
+      .mockResolvedValue(new Response(null, { status: 204 }));
+    const call = createCall({ token: "test-key", fetch });
+
+    await expect(call("PUT", "/x", { a: 1 })).resolves.toBeNull();
+
+    const options = fetch.mock.calls[0][1];
+    expect(new Headers(options?.headers).get("content-type")).toBe(
+      "application/json",
+    );
+    expect(options?.body).toBe('{"a":1}');
   });
 
   it("reports the status and Discord's reason, never the token", async () => {

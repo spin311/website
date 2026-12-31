@@ -168,6 +168,7 @@ describe("the Worker's Discord addresses", () => {
         DISCORD_APP_ID: "9",
         DISCORD_BOT_TOKEN: "test-key",
         DISCORD_CHANNEL_ID: "42",
+        DISCORD_PUBLIC_KEY: "ab",
       },
     );
 
@@ -175,5 +176,17 @@ describe("the Worker's Discord addresses", () => {
     expect(fetch.mock.calls[0][0]).toBe(
       "https://discord.com/api/v10/applications/9/commands",
     );
+  });
+
+  it("registers no commands that couldn't be answered", async () => {
+    const fetch = vi.fn<typeof globalThis.fetch>();
+    vi.stubGlobal("fetch", fetch);
+
+    await worker.scheduled(
+      { cron: "20 * * * *" },
+      { DISCORD_APP_ID: "9", DISCORD_BOT_TOKEN: "test-key" },
+    );
+
+    expect(fetch).not.toHaveBeenCalled();
   });
 });

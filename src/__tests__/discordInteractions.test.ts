@@ -24,6 +24,7 @@ async function command(
     permissions = MANAGE,
     appPermissions = MANAGE,
     failWith = null as Error | null,
+    earlyAnswers = 0,
     readList = () => Promise.resolve<unknown>(publicList([publicGame()])),
   } = {},
 ) {
@@ -41,7 +42,12 @@ async function command(
       },
     },
   };
+  let early = earlyAnswers;
   const call = vi.fn<Call>((method) => {
+    if (method === "PATCH" && early > 0) {
+      early -= 1;
+      return Promise.reject(new DiscordError(404, "Unknown Webhook", 10015));
+    }
     if (method === "GET") {
       return Promise.resolve(webhooks);
     }
@@ -60,14 +66,18 @@ async function command(
     readList,
     waitUntil: (promise) => work.push(promise),
     now: NOW,
+    sleep: () => Promise.resolve(),
   });
   await Promise.all(work);
-  const answer = call.mock.calls.find(([method]) => method === "PATCH");
+  const answers = call.mock.calls.filter(([method]) => method === "PATCH");
+  const answer = answers.at(-1);
   return {
     first: (await response.json()) as {
       type: number;
-      data: { flags?: number };
+      data: { flags?: number; content?: string };
     },
+    calls: call.mock.calls.length,
+    answers: answers.length,
     changes: call.mock.calls
       .filter(([method]) => method === "POST" || method === "DELETE")
       .map((made) => made.filter((part) => part !== undefined)),
@@ -175,14 +185,28 @@ describe("/free-games-follow", () => {
       appPermissions: VIEW_ONLY,
     });
 
-    expect(person.changes).toEqual([]);
-    expect(person.answer).toContain("You need the Manage Webhooks");
-    expect(bot.changes).toEqual([]);
-    expect(bot.answer).toContain("I need the View Channel");
+    // Answered at once: a later answer could overtake the "thinking" reply
+    expect(person.calls).toBe(0);
+    expect(person.first).toMatchObject({ type: 4, data: { flags: 64 } });
+    expect(person.first.data.content).toContain("You need the Manage Webhooks");
+    expect(bot.calls).toBe(0);
+    expect(bot.first.data.content).toContain("I need the View Channel");
+  });
+
+  it("answers again when Discord wasn't ready, but not forever", async () => {
+    vi.spyOn(console, "error").mockImplementationOnce(() => undefined);
+    const late = await command("free-games-follow", { earlyAnswers: 1 });
+    const never = await command("free-games-follow", { earlyAnswers: 9 });
+
+    expect(late.answers).toBe(2);
+    expect(late.answer).toContain("Done.");
+    expect(never.answers).toBe(3);
   });
 
   it("explains a full channel, and any other trouble in general words", async () => {
-    vi.spyOn(console, "error").mockImplementationOnce(() => undefined);
+    vi.spyOn(console, "error")
+      .mockImplementationOnce(() => undefined)
+      .mockImplementationOnce(() => undefined);
     const full = await command("free-games-follow", {
       failWith: new DiscordError(400, "Maximum reached", 30007),
     });
@@ -190,6 +214,11 @@ describe("/free-games-follow", () => {
       failWith: new DiscordError(500, "Internal detail"),
     });
 
+    const refused = await command("free-games-follow", {
+      failWith: new DiscordError(403, "Missing Permissions", 50013),
+    });
+
+    expect(refused.answer).toContain("Manage Webhooks");
     expect(full.answer).toContain("most webhooks");
     expect(other.answer).toContain("Something went wrong");
     expect(other.answer).not.toContain("Internal detail");
@@ -219,7 +248,7 @@ describe("/free-games-stop", () => {
       permissions: VIEW_ONLY,
     });
 
-    expect(none.answer).toContain("doesn't get free games");
-    expect(refused.changes).toEqual([]);
+    expect(none.answer).toContain("under Integrations");
+    expect(refused.calls).toBe(0);
   });
 });

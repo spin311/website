@@ -12,8 +12,8 @@ const TOO_MANY_WEBHOOKS = 30007;
 /** @param {string} permissions @param {bigint} needed */
 const has = (permissions, needed) => (BigInt(permissions) & needed) === needed;
 
-/** What is missing before the bot may change this channel, or null. @param {PickedChannel} channel */
-function missingRights(channel) {
+/** What is missing before followChannel and stopChannel may run, or null. @param {PickedChannel} channel */
+export function missingRights(channel) {
   // The command's own check looks at the server, not at this one channel
   if (!has(channel.permissions, MANAGE_WEBHOOKS)) {
     return `You need the Manage Webhooks permission in <#${channel.id}>.`;
@@ -42,8 +42,6 @@ async function follows(call, channel, sourceId) {
  * @returns {Promise<string>} The answer to show.
  */
 export async function followChannel({ call, channel, sourceId }) {
-  const missing = missingRights(channel);
-  if (missing) return missing;
   if ((await follows(call, channel, sourceId)).length) {
     return `<#${channel.id}> already gets new free games.`;
   }
@@ -60,10 +58,11 @@ export async function followChannel({ call, channel, sourceId }) {
 
 /** Stops what followChannel or Discord's own Follow button started. @param {Parameters<typeof followChannel>[0]} options */
 export async function stopChannel({ call, channel, sourceId }) {
-  const missing = missingRights(channel);
-  if (missing) return missing;
   const found = await follows(call, channel, sourceId);
-  if (!found.length) return `<#${channel.id}> doesn't get free games from me.`;
+  if (!found.length) {
+    // Discord hides the source when the person who pressed Follow has left our server
+    return `I found no free games in <#${channel.id}>. If they still arrive, remove them in the channel's settings, under Integrations.`;
+  }
   for (const webhook of found) await call("DELETE", `/webhooks/${webhook.id}`);
   return `Done. Free games are no longer posted in <#${channel.id}>.`;
 }

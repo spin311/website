@@ -10,6 +10,8 @@ import { JSON_PATH, SITE_URL } from "../scripts/free-games/feeds.mjs";
 
 // Matches wrangler.jsonc
 const DISCORD_CRON = "20 * * * *";
+// Cloudflare stops work 30 seconds after the answer, and a command makes a few calls in a row
+const BOT_TIMEOUT_MS = 5000;
 
 /** One of this Worker's own files: until the domain points here, the live site is another host's. */
 async function ownFile(env, path) {
@@ -48,9 +50,18 @@ async function postToDiscord(env) {
   console.log(`discord: posted ${result.posted}, published ${result.published}`);
 }
 
+/** Without all four, commands would show up in servers and never answer. */
+const isBotSetUp = (env) =>
+  Boolean(
+    env.DISCORD_PUBLIC_KEY &&
+      env.DISCORD_APP_ID &&
+      env.DISCORD_CHANNEL_ID &&
+      env.DISCORD_BOT_TOKEN,
+  );
+
 async function registerBotCommands(env) {
+  if (!isBotSetUp(env)) return;
   const { DISCORD_BOT_TOKEN: token, DISCORD_APP_ID: appId } = env;
-  if (!token || !appId) return;
   const isNew = await registerCommands({
     call: createCall({ token }),
     store: env.DISCORD_POSTED,
@@ -84,20 +95,12 @@ function answerBot(request, env, ctx) {
     publicKey: env.DISCORD_PUBLIC_KEY,
     appId: env.DISCORD_APP_ID,
     sourceId: env.DISCORD_CHANNEL_ID,
-    call: createCall({ token: env.DISCORD_BOT_TOKEN }),
+    call: createCall({ token: env.DISCORD_BOT_TOKEN, timeoutMs: BOT_TIMEOUT_MS }),
     readList: () => publishedList(env),
     waitUntil: (work) => ctx.waitUntil(work),
     now: Date.now(),
   });
 }
-
-const isBotSetUp = (env) =>
-  Boolean(
-    env.DISCORD_PUBLIC_KEY &&
-      env.DISCORD_APP_ID &&
-      env.DISCORD_CHANNEL_ID &&
-      env.DISCORD_BOT_TOKEN,
-  );
 
 export default {
   /**

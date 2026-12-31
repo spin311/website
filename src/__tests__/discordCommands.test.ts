@@ -45,6 +45,21 @@ describe("registering the commands", () => {
     }
   });
 
+  it("asks for a channel, or offers the stores", () => {
+    const [list, follow, stop] = COMMANDS.map(({ options }) => options[0]);
+
+    for (const option of [follow, stop]) {
+      expect(option).toMatchObject({
+        type: 7,
+        name: "channel",
+        required: true,
+        channel_types: [0],
+      });
+    }
+    expect(list).toMatchObject({ type: 3, name: "store" });
+    expect(list).not.toHaveProperty("required");
+  });
+
   it("keeps following and stopping for people who manage webhooks", () => {
     const limited = COMMANDS.filter((c) => "default_member_permissions" in c);
 

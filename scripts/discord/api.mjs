@@ -13,9 +13,13 @@ export class DiscordError extends Error {
 
 /**
  * Calls Discord as the bot. Gives back the answer, or null when it has no body.
- * @param {{ token: string, fetch?: typeof globalThis.fetch }} options
+ * @param {{ token: string, fetch?: typeof globalThis.fetch, timeoutMs?: number }} options
  */
-export function createCall({ token, fetch = (...args) => globalThis.fetch(...args) }) {
+export function createCall({
+  token,
+  fetch = (...args) => globalThis.fetch(...args),
+  timeoutMs = TIMEOUT_MS,
+}) {
   /** @param {string} method @param {string} path @param {FormData | object} [body] */
   return async (method, path, body) => {
     const isForm = body instanceof FormData;
@@ -28,7 +32,7 @@ export function createCall({ token, fetch = (...args) => globalThis.fetch(...arg
         ...(body && !isForm ? { "content-type": "application/json" } : {}),
       },
       body: body && !isForm ? JSON.stringify(body) : body,
-      signal: AbortSignal.timeout(TIMEOUT_MS),
+      signal: AbortSignal.timeout(timeoutMs),
     });
     if (!response.ok) {
       const answer = await response.json().catch(() => null);

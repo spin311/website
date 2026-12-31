@@ -1,4 +1,5 @@
-import { followChannel, stopChannel } from "./followChannel.mjs";
+import { DiscordError } from "./api.mjs";
+import { followChannel, missingRights, stopChannel } from "./followChannel.mjs";
 import { listReply } from "./listReply.mjs";
 
 const PING = 1;
@@ -8,6 +9,15 @@ const REPLY = 4;
 const REPLY_LATER = 5;
 const ONLY_FOR_THEM = 64;
 const TROUBLE = "Something went wrong. Please try again in a few minutes.";
+/** Discord's error codes that waiting doesn't fix. */
+const REASONS = {
+  50001: "I can't see that channel. Give me the View Channel permission there, then try again.",
+  50013: "I need the Manage Webhooks permission in that channel. Add it, then try again.",
+  60003: "This server asks for two-factor login, and Discord refused me because of it.",
+};
+const NOT_FOUND = 404;
+const ANSWER_TRIES = 3;
+const BETWEEN_TRIES_MS = 1000;
 
 const CHANNEL_COMMANDS = { "free-games-follow": followChannel, "free-games-stop": stopChannel };
 
@@ -46,6 +56,7 @@ const quietReply = (content) => ({ type: REPLY, data: { content, flags: ONLY_FOR
  *   readList: () => Promise<any>,
  *   waitUntil: (work: Promise<unknown>) => void,
  *   now: number,
+ *   sleep?: (ms: number) => Promise<unknown>,
  * }} options
  * @returns {Promise<Response>}
  */
@@ -61,7 +72,33 @@ export async function answerInteraction(options) {
   return Response.json(await answerCommand(interaction, options));
 }
 
-async function answerCommand(interaction, { appId, sourceId, call, readList, waitUntil, now }) {
+/** Fills in the answer Discord is showing as "thinking". */
+async function sendAnswer({ call, path, content, sleep }) {
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      await call("PATCH", path, { content, allowed_mentions: { parse: [] } });
+      return;
+    } catch (error) {
+      // Our first reply may still be on its way to Discord
+      const isEarly = error instanceof DiscordError && error.status === NOT_FOUND;
+      if (!isEarly || attempt === ANSWER_TRIES) throw error;
+      await sleep(BETWEEN_TRIES_MS);
+    }
+  }
+}
+
+async function answerCommand(
+  interaction,
+  {
+    appId,
+    sourceId,
+    call,
+    readList,
+    waitUntil,
+    now,
+    sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+  },
+) {
   const { name, options = [], resolved } = interaction.data;
   const option = (wanted) => options.find((given) => given.name === wanted)?.value ?? null;
 
@@ -77,17 +114,21 @@ async function answerCommand(interaction, { appId, sourceId, call, readList, wai
   const run = CHANNEL_COMMANDS[name];
   const channel = resolved?.channels?.[option("channel")];
   if (!run || !channel) return quietReply(TROUBLE);
+  const missing = missingRights(channel);
+  if (missing) return quietReply(missing);
 
   // Discord wants an answer within 3 seconds, and this makes up to three calls first
   const work = run({ call, channel, sourceId })
     .catch((error) => {
       console.error(`discord: /${name} failed: ${error.message}`);
-      return TROUBLE;
+      return REASONS[error.code] ?? TROUBLE;
     })
     .then((content) =>
-      call("PATCH", `/webhooks/${appId}/${interaction.token}/messages/@original`, {
+      sendAnswer({
+        call,
+        path: `/webhooks/${appId}/${interaction.token}/messages/@original`,
         content,
-        allowed_mentions: { parse: [] },
+        sleep,
       }),
     )
     .catch((error) => console.error(`discord: no answer to /${name}: ${error.message}`));
