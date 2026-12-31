@@ -47,6 +47,25 @@ describe("hostFiles", () => {
     );
   });
 
+  it("sends the basic security headers with every page", () => {
+    const everyPage = hostFiles(false, [])._headers.split("\n/")[0];
+    expect(everyPage).toContain("  X-Content-Type-Options: nosniff");
+    expect(everyPage).toContain(
+      "  Referrer-Policy: strict-origin-when-cross-origin",
+    );
+    expect(everyPage).toContain("  Content-Security-Policy: ");
+    expect(everyPage).toContain("frame-ancestors 'self'");
+  });
+
+  it("lets browsers keep pictures for a day", () => {
+    const headers = hostFiles(false, [])._headers;
+    for (const folder of ["flags", "images", "svgs"]) {
+      expect(headers).toContain(
+        `/assets/${folder}/*\n  Cache-Control: public, max-age=86400\n`,
+      );
+    }
+  });
+
   it("names the encoding of text files, which Cloudflare leaves out", () => {
     const headers = hostFiles(false, [])._headers;
     for (const file of ["llms", "robots"]) {

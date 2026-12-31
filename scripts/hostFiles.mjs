@@ -9,8 +9,18 @@ const CLOUDFLARE_REDIRECTS = `/assets/files/Gobar.apk ${APP_RELEASE}/Gobar.apk 3
 
 const CLOUDFLARE_HEADERS = `/*
   Strict-Transport-Security: max-age=31536000
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Content-Security-Policy: base-uri 'self'; frame-ancestors 'self'
 /static/*
   Cache-Control: public, max-age=31536000, immutable
+/assets/flags/*
+  Cache-Control: public, max-age=86400
+/assets/images/*
+  Cache-Control: public, max-age=86400
+/assets/svgs/*
+  Cache-Control: public, max-age=86400
 /free-games.json
   Access-Control-Allow-Origin: *
 /free-games.xml
