@@ -12,8 +12,11 @@
     "html_handling": "drop-trailing-slash",
     "not_found_handling": "404-page"
   },
-  // Five past the hour: Epic changes its games on the hour.
-  "triggers": { "crons": ["5 * * * *"] },
+  // Five past the hour: Epic changes its games on the hour. Twenty past: the new list is live, and
+  // its new games go to Discord (worker/index.mjs tells the two apart by this text).
+  "triggers": { "crons": ["5 * * * *", "20 * * * *"] },
+  // Which games were posted to Discord. Without an id, the deploy creates the namespace itself.
+  "kv_namespaces": [{ "binding": "DISCORD_POSTED" }],
   // Preview builds of other branches fail without this block, even when it's empty
   "previews": {},
   "observability": { "enabled": true }
