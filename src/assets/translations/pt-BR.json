@@ -1,5 +1,6 @@
 {
   "GENERAL": {
+    "close": "Fechar",
     "back": "Voltar",
     "language": "Idioma",
     "toggle_darkMode": "Mudar para o modo escuro",

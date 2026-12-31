@@ -1,85 +1,86 @@
 .notification {
-    position: relative;
-    margin-top: 10px;
-    padding: 16px 20px 20px 50px;
-    border-radius: 6px;
-    color: #fff;
-    font-size: 0.95em;
-    font-weight: 500;
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
-    animation: slideIn 0.3s ease-out;
-    overflow: hidden;
-}
-
-.success {
-    background-color: #2e7d32;
-}
-
-.error {
-    background-color: #c62828;
-}
-
-.warning {
-    background-color: #ef6c00;
-}
-
-.x-button {
-    position: absolute;
-    top: 10px;
-    right: 14px;
-    cursor: pointer;
-    font-size: 1.2em;
-    color: rgba(255, 255, 255, 0.7);
-    transition: color 0.2s ease;
-}
-
-.x-button:hover {
-    color: #fff;
-}
-
-.content {
+    --notification-color: var(--active-color);
     display: flex;
-    align-items: center;
-    gap: 12px;
-}
-
-.icon {
-    font-size: 1.5em;
-    line-height: 1;
-}
-
-.progress-bar {
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    height: 4px;
+    align-items: flex-start;
+    gap: 0.75rem;
+    box-sizing: border-box;
     width: 100%;
-    background-color: rgba(255, 255, 255, 0.15);
-    overflow: hidden;
+    padding: 0.9rem 1rem;
+    border: 1px solid rgba(128, 128, 128, 0.3);
+    border-left: 4px solid var(--notification-color);
+    border-radius: 6px;
+    background: var(--background-card-color);
+    box-shadow: 0 8px 24px rgb(0 0 0 / 22%);
+    color: var(--primary-color);
+    font-family: var(--font-text);
+    font-size: 1rem;
+    line-height: 1.5;
+    pointer-events: auto;
+    animation: notification-in 0.2s ease-out;
 }
 
-.progress {
-    height: 100%;
-    background-color: rgba(255, 255, 255, 0.7);
-    animation: progress 10s linear forwards;
+.notification-success {
+    --notification-color: #2e7d32;
 }
 
-@keyframes progress {
+.notification-error {
+    --notification-color: #c62828;
+}
+
+.dark-mode .notification-success {
+    --notification-color: #66bb6a;
+}
+
+.dark-mode .notification-error {
+    --notification-color: #ef7070;
+}
+
+.notification-icon {
+    flex: none;
+    height: 1.25rem;
+    margin-top: 0.125rem;
+    color: var(--notification-color);
+}
+
+.notification-text {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    overflow-wrap: anywhere;
+    white-space: pre-line;
+}
+
+.notification-close {
+    flex: none;
+    width: 2rem;
+    height: 2rem;
+    margin: -0.25rem -0.5rem 0 0;
+    padding: 0;
+    border: 0;
+    border-radius: 4px;
+    background: none;
+    color: var(--secondary-color);
+    font-size: 1.1rem;
+    cursor: pointer;
+}
+
+.notification-close:hover {
+    color: var(--active-color);
+}
+
+.notification-close:focus-visible {
+    outline: 2px solid var(--active-color);
+}
+
+@keyframes notification-in {
     from {
-        width: 100%;
-    }
-    to {
-        width: 0;
-    }
-}
-
-@keyframes slideIn {
-    from {
-        transform: translateX(30px);
+        transform: translateY(1rem);
         opacity: 0;
     }
-    to {
-        transform: translateX(0);
-        opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .notification {
+        animation: none;
     }
 }

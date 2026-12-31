@@ -1,5 +1,6 @@
 {
   "GENERAL": {
+    "close": "Close",
     "back": "Back",
     "language": "Language",
     "toggle_darkMode": "Change to dark mode",

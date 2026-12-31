@@ -1,6 +1,14 @@
 import React, { useEffect } from "react";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import {
+  faCircleCheck,
+  faCircleExclamation,
+  faCircleInfo,
+  faXmark,
+} from "@fortawesome/free-solid-svg-icons";
 
 import "./Notification.css";
+import { useLanguage } from "../../context/LanguageContext";
 import { NotificationMessage } from "../../types/ComponentTypes";
 
 type NotificationProps = {
@@ -8,38 +16,35 @@ type NotificationProps = {
   onClose: (id: string) => void;
 };
 
+const CLOSE_TIMEOUT = 10000;
+
+const ICONS = {
+  success: faCircleCheck,
+  error: faCircleExclamation,
+  info: faCircleInfo,
+};
+
 function Notification({ notificationMessage, onClose }: NotificationProps) {
+  const { text } = useLanguage();
   const { message, type, id } = notificationMessage;
-  const CLOSE_TIMEOUT = 10000;
+
   useEffect(() => {
-    setTimeout(() => {
-      onClose(id);
-    }, CLOSE_TIMEOUT);
+    const timer = setTimeout(() => onClose(id), CLOSE_TIMEOUT);
+    return () => clearTimeout(timer);
   }, [id, onClose]);
 
-  const formatMessage = (message: string) => {
-    return message.split("\n").map((item, index) => (
-      <span key={index}>
-        {item}
-        <br />
-      </span>
-    ));
-  };
-
   return (
-    <div className={`notification ${type}`}>
-      <span className="x-button" onClick={() => onClose(id)}>
-        X
-      </span>
-      <div className="content">
-        <span
-          className={`icon ${type === "success" ? "fa fa-check-circle" : type === "error" ? "fa fa-times-circle" : ""}`}
-        ></span>
-        <p>{formatMessage(message)}</p>
-      </div>
-      <div className="progress-bar">
-        <div className="progress"></div>
-      </div>
+    <div className={`notification notification-${type}`}>
+      <FontAwesomeIcon className="notification-icon" icon={ICONS[type]} />
+      <p className="notification-text">{message}</p>
+      <button
+        type="button"
+        className="notification-close"
+        onClick={() => onClose(id)}
+        aria-label={text.GENERAL.close}
+      >
+        <FontAwesomeIcon icon={faXmark} />
+      </button>
     </div>
   );
 }

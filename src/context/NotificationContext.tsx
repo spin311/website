@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState } from "react";
+import React, { createContext, useCallback, useContext, useState } from "react";
 
 import Notification from "../components/notification/Notification";
 import "./styles/NotificationContext.css";
@@ -23,11 +23,12 @@ export function NotificationProvider({ children }: ReactNodeProps) {
     setNotifications((prev) => [notification, ...prev]);
   };
 
-  const removeNotification = (id: string) => {
+  // Stable, so a second message doesn't restart the first one's timer
+  const removeNotification = useCallback((id: string) => {
     setNotifications((prev) =>
       prev.filter((notification) => notification.id !== id),
     );
-  };
+  }, []);
 
   const createNotification = (
     message: string,
@@ -39,7 +40,7 @@ export function NotificationProvider({ children }: ReactNodeProps) {
 
   return (
     <NotificationContext.Provider value={{ createNotification }}>
-      <div className="notification-container">
+      <div className="notification-container" role="status">
         {notifications.map((notification: NotificationMessage) => (
           <Notification
             key={notification.id}
