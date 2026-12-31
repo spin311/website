@@ -1,11 +1,24 @@
-const SOURCE = "utm_source=discord";
-const LIST_LINK = `[svitspindler.com/free-games](https://svitspindler.com/free-games?${SOURCE})`;
-const CHROME_URL = `https://chromewebstore.google.com/detail/free-game-claimer-for-ste/mndghaafpgiinfecbbbcppppiblmjepk?${SOURCE}`;
-const FIREFOX_URL = `https://addons.mozilla.org/firefox/addon/free-game-claime-steam-epic/?${SOURCE}`;
+const CHROME_URL =
+  "https://chromewebstore.google.com/detail/free-game-claimer-for-ste/mndghaafpgiinfecbbbcppppiblmjepk";
+const FIREFOX_URL = "https://addons.mozilla.org/firefox/addon/free-game-claime-steam-epic/";
 const MAX_TITLE = 256;
 
+// GamerPower's terms ask for a link to its site
+export const GAMERPOWER_LINE = "Found through [GamerPower](https://www.gamerpower.com)";
+
+/** @param {{ id: string }} game */
+export const isFromGamerPower = (game) => game.id.startsWith("gp-");
+
+/** @param {string} source Where the click came from, for the store and site statistics. */
+export const listLine = (source) =>
+  `All free games right now: [svitspindler.com/free-games](https://svitspindler.com/free-games?utm_source=${source})`;
+
+/** @param {string} source */
+export const extensionLine = (source) =>
+  `Free Game Claimer claims free games for you: [Chrome](${CHROME_URL}?utm_source=${source}) · [Firefox](${FIREFOX_URL}?utm_source=${source})`;
+
 /** Discord reads *, _ and the like as formatting, and [text](address) as a link. @param {string} text */
-const plainText = (text) => text.replace(/[\\*_~`|[\]]/g, "\\$&");
+export const plainText = (text) => text.replace(/[\\*_~`|[\]]/g, "\\$&");
 
 /** @param {string} title */
 function plainTitle(title) {
@@ -15,10 +28,10 @@ function plainTitle(title) {
 }
 
 /** A bracket in an address would end the Markdown link early. @param {string} url */
-const linkUrl = (url) => url.replace(/\(/g, "%28").replace(/\)/g, "%29");
+export const linkUrl = (url) => url.replace(/\(/g, "%28").replace(/\)/g, "%29");
 
 /** @param {import("./pickGames.mjs").PublicGame} game */
-function endText(game) {
+export function endText(game) {
   if (!game.endsAt) return "";
   if (game.isEndDateOnly) {
     const day = new Date(game.endsAt).toLocaleDateString("en-GB", {
@@ -40,7 +53,6 @@ function endText(game) {
 export function buildMessage(game, imageName) {
   const devices = game.devices ? ` (${plainText(game.devices)})` : "";
   const price = game.normalPrice ? ` (normally ${game.normalPrice})` : "";
-  const isFromGamerPower = game.id.startsWith("gp-");
   return {
     allowed_mentions: { parse: [] },
     embeds: [
@@ -51,11 +63,10 @@ export function buildMessage(game, imageName) {
           `Free on ${game.store}${devices}${endText(game)}${price}`,
           "",
           `[Claim it on ${game.store}](${linkUrl(game.url)})`,
-          `All free games right now: ${LIST_LINK}`,
+          listLine("discord"),
           "",
-          `Free Game Claimer claims free games for you: [Chrome](${CHROME_URL}) · [Firefox](${FIREFOX_URL})`,
-          // GamerPower's terms ask for a link to its site
-          ...(isFromGamerPower ? ["Found through [GamerPower](https://www.gamerpower.com)"] : []),
+          extensionLine("discord"),
+          ...(isFromGamerPower(game) ? [GAMERPOWER_LINE] : []),
         ].join("\n"),
         ...(imageName ? { image: { url: `attachment://${imageName}` } } : {}),
       },

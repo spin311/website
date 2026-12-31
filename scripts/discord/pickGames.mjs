@@ -1,6 +1,7 @@
 import { titleKey } from "../free-games/model.mjs";
 
-const STORES = ["Epic Games", "Steam", "GOG"];
+/** The stores whose games are posted. */
+export const STORES = ["Epic Games", "Steam", "GOG"];
 // Epic's placeholder before it reveals the game
 const PLACEHOLDER = /^mystery game\b/i;
 
@@ -28,27 +29,35 @@ export function gameKey(game) {
 }
 
 /**
- * The games to post, the one listed first at the top.
+ * The games anyone can claim now in a store, in the list's own order.
  * @param {any} list /free-games.json
  * @param {number} now
  * @returns {PublicGame[]}
  */
-export function postableGames(list, now) {
+export function freeNow(list, now) {
   const updatedAt = Date.parse(list?.updatedAt);
   if (Number.isNaN(updatedAt) || !Array.isArray(list.games)) {
     throw new Error("The free games list isn't in the expected shape");
   }
+  return list.games.filter(
+    (game) =>
+      game.type === "store" &&
+      game.isMature !== true &&
+      !PLACEHOLDER.test(game.title) &&
+      // A list read before the start can still have the placeholder's details
+      (!game.startsAt || Date.parse(game.startsAt) <= updatedAt) &&
+      (!game.endsAt || Date.parse(game.endsAt) > now),
+  );
+}
+
+/**
+ * The games to post, the one listed first at the top.
+ * @param {any} list /free-games.json
+ * @param {number} now
+ */
+export function postableGames(list, now) {
   const addedAt = (game) => Date.parse(game.addedAt ?? "") || 0;
-  return list.games
-    .filter(
-      (game) =>
-        STORES.includes(game.store) &&
-        game.type === "store" &&
-        game.isMature !== true &&
-        !PLACEHOLDER.test(game.title) &&
-        // A list read before the start can still have the placeholder's details
-        (!game.startsAt || Date.parse(game.startsAt) <= updatedAt) &&
-        (!game.endsAt || Date.parse(game.endsAt) > now),
-    )
+  return freeNow(list, now)
+    .filter((game) => STORES.includes(game.store))
     .sort((a, b) => addedAt(a) - addedAt(b));
 }

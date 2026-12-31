@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import worker from "../../worker/index.mjs";
 import { NOW, publicGame, publicList } from "./fixtures/discord/publicGame";
+import { discordSigner } from "./fixtures/discord/signed";
 
 afterEach(() => {
   vi.useRealTimers();
@@ -85,6 +86,94 @@ describe("the Worker's hourly jobs", () => {
     );
     expect(entries.get("42:Epic Games:anothercrabstreasure")).toContain(
       '"isPublished":true',
+    );
+  });
+});
+
+describe("the Worker's Discord addresses", () => {
+  const visit = (path: string, env: object, options?: RequestInit) => {
+    const ASSETS = {
+      fetch: vi.fn(() =>
+        Promise.resolve(new Response("not found", { status: 404 })),
+      ),
+    };
+    return worker.fetch(
+      new Request(`https://svitspindler.com${path}`, options),
+      { ASSETS, ...env },
+      { waitUntil: vi.fn() },
+    );
+  };
+
+  it("leads to the invite and to adding the bot", async () => {
+    const env = {
+      DISCORD_INVITE_URL: "https://discord.gg/example",
+      DISCORD_APP_ID: "9",
+    };
+
+    const invite = await visit("/discord", env);
+    const bot = await visit("/discord/bot", env);
+
+    expect(invite.status).toBe(302);
+    expect(invite.headers.get("location")).toBe("https://discord.gg/example");
+    expect(bot.headers.get("location")).toBe(
+      "https://discord.com/oauth2/authorize?client_id=9&scope=bot+applications.commands&permissions=536871936",
+    );
+  });
+
+  it("shows the 404 page until they are set up", async () => {
+    const interaction = { method: "POST", body: "{}" };
+
+    expect((await visit("/discord", {})).status).toBe(404);
+    expect((await visit("/discord/bot", {})).status).toBe(404);
+    expect((await visit("/discord/interactions", {}, interaction)).status).toBe(
+      404,
+    );
+    expect((await visit("/nowhere", {})).status).toBe(404);
+  });
+
+  it("answers Discord, and nobody else", async () => {
+    const { publicKey, signed } = await discordSigner();
+    const env = {
+      DISCORD_APP_ID: "9",
+      DISCORD_BOT_TOKEN: "test-key",
+      DISCORD_CHANNEL_ID: "42",
+      DISCORD_PUBLIC_KEY: publicKey,
+    };
+    const ping = await signed({ type: 1 });
+
+    const real = await worker.fetch(ping, env, { waitUntil: vi.fn() });
+    const fake = await visit("/discord/interactions", env, {
+      method: "POST",
+      body: '{"type":1}',
+    });
+
+    expect(await real.json()).toEqual({ type: 1 });
+    expect(fake.status).toBe(401);
+  });
+
+  it("registers the commands even when posting fails", async () => {
+    const fetch = vi.fn<typeof globalThis.fetch>(() =>
+      Promise.resolve(Response.json([])),
+    );
+    vi.stubGlobal("fetch", fetch);
+
+    const run = worker.scheduled(
+      { cron: "20 * * * *" },
+      {
+        ASSETS: { fetch: () => Promise.reject(new Error("list unreadable")) },
+        DISCORD_POSTED: {
+          get: () => Promise.resolve(null),
+          put: () => Promise.resolve(),
+        },
+        DISCORD_APP_ID: "9",
+        DISCORD_BOT_TOKEN: "test-key",
+        DISCORD_CHANNEL_ID: "42",
+      },
+    );
+
+    await expect(run).rejects.toThrow("list unreadable");
+    expect(fetch.mock.calls[0][0]).toBe(
+      "https://discord.com/api/v10/applications/9/commands",
     );
   });
 });

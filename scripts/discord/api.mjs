@@ -12,28 +12,39 @@ export class DiscordError extends Error {
 }
 
 /**
- * The two calls a post needs, for one announcement channel.
- * @param {{ token: string, channelId: string, fetch?: typeof globalThis.fetch }} options
+ * Calls Discord as the bot. Gives back the answer, or null when it has no body.
+ * @param {{ token: string, fetch?: typeof globalThis.fetch }} options
  */
-export function createDiscord({ token, channelId, fetch = (...args) => globalThis.fetch(...args) }) {
-  /** @param {string} path @param {FormData} [body] */
-  async function post(path, body) {
-    const response = await fetch(`${API}/channels/${channelId}/messages${path}`, {
-      method: "POST",
+export function createCall({ token, fetch = (...args) => globalThis.fetch(...args) }) {
+  /** @param {string} method @param {string} path @param {FormData | object} [body] */
+  return async (method, path, body) => {
+    const isForm = body instanceof FormData;
+    const response = await fetch(`${API}${path}`, {
+      method,
       headers: {
         authorization: `Bot ${token}`,
         // The form Discord asks bots to use
         "user-agent": "DiscordBot (https://svitspindler.com, 1.0)",
+        ...(body && !isForm ? { "content-type": "application/json" } : {}),
       },
-      body,
+      body: body && !isForm ? JSON.stringify(body) : body,
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
     if (!response.ok) {
       const answer = await response.json().catch(() => null);
       throw new DiscordError(response.status, answer?.message ?? "no reason given", answer?.code);
     }
-    return response.json();
-  }
+    return response.status === 204 ? null : response.json();
+  };
+}
+
+/**
+ * The two calls a post needs, for one announcement channel.
+ * @param {{ token: string, channelId: string, fetch?: typeof globalThis.fetch }} options
+ */
+export function createDiscord({ token, channelId, fetch }) {
+  const call = createCall({ token, fetch });
+  const messages = `/channels/${channelId}/messages`;
 
   return {
     /**
@@ -45,12 +56,12 @@ export function createDiscord({ token, channelId, fetch = (...args) => globalThi
       const body = new FormData();
       body.set("payload_json", JSON.stringify(message));
       if (image) body.set("files[0]", image.blob, image.name);
-      return (await post("", body)).id;
+      return (await call("POST", messages, body)).id;
     },
 
     /** Sends the message on to the servers that follow the channel. @param {string} messageId */
     async publish(messageId) {
-      await post(`/${messageId}/crosspost`);
+      await call("POST", `${messages}/${messageId}/crosspost`);
     },
   };
 }
