@@ -128,7 +128,8 @@ describe("the weekly email's text", () => {
 
 describe("a run of the weekly email", () => {
   const options = {
-    listUrl: "https://site.example/free-games.json",
+    readList: async () =>
+      (await fetch("https://site.example/free-games.json")).json() as unknown,
     apiKey: "test-key",
     segmentId: "seg",
     from: "Free games <games@news.example>",

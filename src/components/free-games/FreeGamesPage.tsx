@@ -90,7 +90,7 @@ function FreeGamesPage() {
     ...(dlc.length > 0
       ? [{ id: "extras", icon: faPlus, text: t.nav_extras }]
       : []),
-    { id: "email", icon: faEnvelope, text: text.EMAIL_LIST.title },
+    { id: "email", icon: faEnvelope, text: text.EMAIL_LIST.nav },
     { id: "claimer", icon: faPuzzlePiece, text: t.nav_claimer },
     { id: "about-list", icon: faCircleInfo, text: t.nav_about },
     { id: "contact", icon: faAddressBook, text: text.CONTACT.contact },

@@ -25,8 +25,22 @@ describe("the answer to a sign-up", () => {
 
   const answer = (response: () => Promise<Response>) => {
     vi.stubGlobal("fetch", response);
-    return signUp("a@b.com", "");
+    return signUp("a@b.com", false, "");
   };
+
+  it("sends the choice about new projects as it was made", async () => {
+    const bodies: unknown[] = [];
+    vi.stubGlobal("fetch", (_url: string, init: RequestInit) => {
+      bodies.push(JSON.parse(init.body as string));
+      return Promise.resolve(new Response(null, { status: 202 }));
+    });
+    await signUp("a@b.com", true, "");
+    await signUp("a@b.com", false, "");
+    expect(bodies).toEqual([
+      { email: "a@b.com", projects: true, website: "" },
+      { email: "a@b.com", projects: false, website: "" },
+    ]);
+  });
 
   it("is null when it worked and else names the problem", async () => {
     expect(

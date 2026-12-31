@@ -15,7 +15,7 @@ const apiHost = () => import.meta.env.VITE_API_HOST ?? "";
 /** Null when it worked. The API names the problem in `Message`; anything else counts as unavailable. */
 async function post(
   path: string,
-  body: Record<string, string>,
+  body: Record<string, string | boolean>,
 ): Promise<EmailListError | null> {
   try {
     const response = await fetch(`${apiHost()}${path}`, {
@@ -36,9 +36,12 @@ async function post(
   }
 }
 
-/** Asks for a confirmation email. `website` is the hidden field only bots fill. */
-export const signUp = (email: string, website: string) =>
-  post("/newsletter", { email, website });
+/**
+ * Asks for a confirmation email. `projects` also asks for news about new projects, and
+ * `website` is the hidden field only bots fill.
+ */
+export const signUp = (email: string, projects: boolean, website: string) =>
+  post("/newsletter", { email, projects, website });
 
 export const confirmSignUp = (token: string) =>
   post("/newsletter/confirm", { token });

@@ -13,7 +13,8 @@
     "not_found_handling": "404-page"
   },
   // Five past the hour: Epic changes its games on the hour.
-  "triggers": { "crons": ["5 * * * *"] },
+  // Thursday evening: the weekly email (WEEKLY_EMAIL_CRON in worker/index.mjs).
+  "triggers": { "crons": ["5 * * * *", "20 17-20 * * THU"] },
   // Preview builds of other branches fail without this block, even when it's empty
   "previews": {},
   "observability": { "enabled": true }

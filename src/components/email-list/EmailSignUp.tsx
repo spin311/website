@@ -11,6 +11,7 @@ function EmailSignUp() {
   const t = text.EMAIL_LIST;
   const inputId = useId();
   const [email, setEmail] = useState("");
+  const [projects, setProjects] = useState(false);
   const [website, setWebsite] = useState("");
   const [state, setState] = useState<
     "ready" | "sending" | "sent" | EmailListError
@@ -19,7 +20,7 @@ function EmailSignUp() {
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setState("sending");
-    setState((await signUp(email, website)) ?? "sent");
+    setState((await signUp(email, projects, website)) ?? "sent");
   };
 
   const hasError = state === "invalid_email";
@@ -46,6 +47,19 @@ function EmailSignUp() {
           {t.button}
         </button>
       </div>
+      <label className="email-list-choice">
+        <input
+          type="checkbox"
+          name="projects"
+          checked={projects}
+          onChange={(event) => {
+            setProjects(event.target.checked);
+            // The last answer was about the other choice
+            setState("ready");
+          }}
+        />
+        <span>{t.projects}</span>
+      </label>
       <input
         className="email-list-website"
         type="text"

@@ -1,5 +1,5 @@
 // The weekly free games email, made from the published /free-games.json.
-// netlify/functions/weekly-free-games-email.mjs sends it.
+// worker/index.mjs sends it.
 import { SITE_URL } from "./feeds.mjs";
 
 const HOUR_MS = 3_600_000;

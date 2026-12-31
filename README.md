@@ -65,6 +65,7 @@ Once the development server is running, you can view the portfolio in your brows
 -**Projects**: Fetches and displays GitHub projects and their stats using the GitHub API.
 - **Languages**: Every page is in 13 languages, each at its own URL, e.g. `/pl/contact` (`src/seo/localizedPages.json`). `/uninstall` and `/free-games/email` have one URL and follow `?lang=` or the browser. The texts are in `src/assets/translations`. `npm run check-translations` fails when a language misses a key, so a new English text needs all of them.
 - **Free games list**: `scripts/free-games/fetch.mjs` reads the stores before every build. An hourly job asks for a build when the list is out of date: `netlify/functions/rebuild-free-games.mjs` on Netlify (build hook in the `FREE_GAMES_BUILD_HOOK` environment variable) and `worker/index.mjs` on Cloudflare (deploy hook in the `DEPLOY_HOOK_URL` secret).
+- **Weekly email**: the sign-up form asks the API (`websiteAPI-branch`) for a confirmation mail, and the list is kept in Resend. On Thursday evening `worker/index.mjs` makes the email from the published list and leaves it as a draft, unless the `NEWSLETTER_MODE` secret is `send`. It only runs on Cloudflare. It needs the `NEWSLETTER_RESEND_KEY`, `NEWSLETTER_SEGMENT_ID`, `NEWSLETTER_FROM` and `NEWSLETTER_REPLY_TO` secrets on the Worker.
 - **Dark Mode**: Toggle between light and dark themes.
 - **Project Sorting**: Sort projects by stars, name, or date.
 - **Responsive Design**: Optimized for both desktop and mobile devices.

@@ -16,10 +16,10 @@ async function fetchJson(url, options = {}) {
 }
 
 /**
- * @param {{ listUrl: string, apiKey?: string, segmentId?: string, from?: string, replyTo?: string, isSending: boolean, now: number }} options
+ * @param {{ readList: () => Promise<any>, apiKey?: string, segmentId?: string, from?: string, replyTo?: string, isSending: boolean, now: number }} options
  * @returns {Promise<string>} What happened, for the function's log.
  */
-export async function runWeeklyEmail({ listUrl, apiKey, segmentId, from, replyTo, isSending, now }) {
+export async function runWeeklyEmail({ readList, apiKey, segmentId, from, replyTo, isSending, now }) {
   if (!apiKey || !segmentId || !from) return "off, its environment variables aren't set";
 
   const headers = { authorization: `Bearer ${apiKey}`, "content-type": "application/json" };
@@ -27,7 +27,7 @@ export async function runWeeklyEmail({ listUrl, apiKey, segmentId, from, replyTo
   const { data: broadcasts } = await fetchJson(`${RESEND_URL}?limit=100`, { headers });
   if (broadcasts.some((broadcast) => broadcast.name === name)) return `${name} already exists`;
 
-  const list = await fetchJson(listUrl);
+  const list = await readList();
   if (now - Date.parse(list.updatedAt) > FRESH_MS) {
     throw new Error(`the list is from ${list.updatedAt}, so no email was made`);
   }
