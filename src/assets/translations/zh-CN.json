@@ -307,7 +307,7 @@
     "q10": "电脑关机时它会领取吗？",
     "a10": "不会。它在浏览器运行时领取。要在电脑关机时领取，浏览器必须在一台一直开着的机器上以普通窗口运行，因为 Epic 会拦截无头浏览器。<a href='https://github.com/vogler/free-games-claimer' target='_blank' rel='noopener noreferrer'>vogler/free-games-claimer</a> 是一款为服务器设计的命令行工具。",
     "q11": "为什么 Epic 总是让我退出登录？",
-    "a11": "除非你在登录时勾选“记住我”，否则 Epic 的登录状态只维持约 8 小时。之后扩展会发现你已退出登录，在你重新登录前无法领取 Epic 的游戏。使用 Epic 邮箱和密码登录时，Epic 会提供“记住我”选项：请在输入密码前勾选。如果浏览器在关闭时删除 Cookie（由于隐私设置、清理软件或隐私窗口），Epic 也会让你退出登录，所以请允许 epicgames.com 保留 Cookie。登录后，在弹出窗口中点击“立即领取”，即可领取漏掉的游戏。",
+    "a11": "除非你在登录时勾选“记住我”，否则 Epic 的登录状态只维持约 8 小时。之后扩展会发现你已退出登录，在你重新登录前无法领取 Epic 的游戏。使用 Epic 邮箱和密码登录时，Epic 会提供“记住我”选项：请在输入密码前勾选。如果浏览器在关闭时删除 Cookie（由于隐私设置、清理软件或隐私窗口），Epic 也会让你退出登录，所以请允许 epicgames.com 保留 Cookie。即便如此，有些登录在关闭浏览器后仍会失效。这种情况下，请在扩展设置的 Epic Games 下开启“自动登录”：当 Epic 让你退出登录时，扩展会打开 Epic 的登录页面，并选择 Epic 记住的账号。它从不输入密码。如果 Epic 要求输入密码或验证码，请自行登录。登录后，在弹出窗口中点击“立即领取”，即可领取漏掉的游戏。",
     "welcome_support_text": "你的捐赠能让它在商店变动后继续可用。",
     "image_alt": "Free Game Claimer，领取 Epic、Steam、GOG、IndieGala 和 Prime Gaming 免费游戏的浏览器扩展"
   },
