@@ -6,8 +6,8 @@ function ContactMe() {
   return (
     <>
       <RouteMeta path="/contact" />
-      <main className={"center"}>
-        <Contact classes={"w-40"} backArrow={true} heading="h1" />
+      <main className="center contact-page">
+        <Contact backArrow heading="h1" />
       </main>
     </>
   );

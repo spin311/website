@@ -14,6 +14,7 @@ import { parseWithInternalLinks } from "../../../helpers/parseInternalLinks";
 import RouteMeta from "../../../seo/RouteMeta";
 
 import { useLanguage } from "../../../context/LanguageContext";
+import usePhone from "../../../hooks/usePhone";
 import { Link, Section } from "../../../types/ComponentTypes";
 import SidebarMenu from "../../sidebar-menu/SidebarMenu";
 import Header from "../../header/Header";
@@ -21,6 +22,7 @@ import Contact from "../../footer/contact/Contact";
 import Footer from "../../footer/Footer";
 import Donate from "../donate/Donate";
 import { ExtensionInfo, extensionDonateSource } from "../extensionInfo";
+import PhoneInstall from "./PhoneInstall";
 import WelcomeView, { WelcomeConfig } from "./WelcomeView";
 
 type ExtensionPageProps = {
@@ -33,6 +35,8 @@ type ExtensionPageProps = {
   welcome: WelcomeConfig;
   /** Header links after the store and GitHub links. */
   extraLinks?: Link[];
+  /** On a phone, offer to send the page to a computer in place of the store links. */
+  hasPhoneInstall?: boolean;
   children: ReactNode;
 };
 
@@ -47,6 +51,7 @@ function ExtensionPage({
   sections,
   welcome,
   extraLinks = [],
+  hasPhoneInstall = false,
   children,
 }: ExtensionPageProps) {
   const { text } = useLanguage();
@@ -65,7 +70,9 @@ function ExtensionPage({
     ...(hasOwnDonate ? [] : [donateSection(text.GENERAL.donate)]),
     { id: "contact", icon: faAddressBook, text: text.CONTACT.contact },
   ];
-  const links: Link[] = [
+  const phone = usePhone();
+  const installPhone = hasPhoneInstall ? phone : null;
+  const storeLinks: Link[] = [
     {
       href: extension.chromeUrl,
       text: text.EXTENSION.add_chrome,
@@ -80,6 +87,9 @@ function ExtensionPage({
       link: true,
       internal: false,
     },
+  ];
+  const links: Link[] = [
+    ...(installPhone ? [] : storeLinks),
     {
       href: extension.githubUrl,
       text: "GitHub",
@@ -112,6 +122,11 @@ function ExtensionPage({
               <p className="header-byline">
                 {parseWithInternalLinks(text.HEADER.byline)}
               </p>
+            }
+            install={
+              installPhone && (
+                <PhoneInstall extension={extension} phone={installPhone} />
+              )
             }
             links={links}
             image={icon}

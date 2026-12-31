@@ -8,11 +8,12 @@
 }
 
 @media screen and (max-width: 768px) {
+    /* Scrolls away with the page, so it never covers the text */
     .left-arrow {
-        top: 2%;
+        position: absolute;
+        top: 1rem;
         width: 50px;
         height: 30px;
-
     }
 }
 

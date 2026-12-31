@@ -141,6 +141,11 @@
         height: 1.5rem;
         width: 1.5rem;
     }
+    /* A finger-sized area around the small icon, which stays where it was */
+    #darkmode-btn {
+        margin: -0.5rem -0.35rem;
+        padding: 0.5rem 0.35rem;
+    }
     .language-select {
         font-size: 0.8rem;
     }

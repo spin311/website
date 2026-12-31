@@ -1,0 +1,52 @@
+.phone-install {
+    max-width: 24rem;
+    margin: 0 auto 2rem;
+    font-size: 1rem;
+    line-height: 1.5;
+}
+
+.phone-install p {
+    margin: 0 0 1rem;
+}
+
+.phone-install-send {
+    display: block;
+    width: 100%;
+    min-height: 48px;
+    margin-bottom: 1rem;
+    padding: 0.6rem 1rem;
+    border: 0;
+    border-radius: 6px;
+    background: #4b12b8;
+    color: #fff;
+    font-family: var(--font-text);
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.phone-install-send:focus-visible {
+    outline: 3px solid currentColor;
+    outline-offset: 2px;
+}
+
+/* Always in the page, so that screen readers announce the text when it comes. */
+.phone-install .phone-install-status:empty {
+    margin: 0;
+}
+
+.phone-install a {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+.phone-install-address {
+    display: block;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+    user-select: all;
+}
+
+#claimer .phone-install {
+    margin: 0;
+}

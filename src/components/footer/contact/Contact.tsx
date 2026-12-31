@@ -134,6 +134,8 @@ export default function Contact({
           type="text"
           id="contactInput"
           name="contact"
+          inputMode="email"
+          autoComplete="email"
           value={inputs.contact}
           placeholder={text.CONTACT.contact_placeholder}
           onChange={handleChange}
