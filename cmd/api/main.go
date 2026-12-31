@@ -30,12 +30,14 @@ func main() {
 	}
 	emailService := services.NewEmailService(services.NewResendClient(emailConfig.APIKey), emailConfig)
 
+	extensionCache := services.NewExtensionCache(services.SiteExtensionIDs, services.FetchExtension)
+
 	r.Use(middleware.LoggingMiddleware)
 	r.Use(middleware.CORS)
 
 	r.HandleFunc("/starredRepos", handlers.GetStarredRepos).Methods(http.MethodGet)
 	r.HandleFunc("/sendEmail", handlers.SendEmail(userRateLimiter, emailService)).Methods(http.MethodPost, http.MethodOptions)
-	r.HandleFunc("/extension", handlers.GetExtension).Methods(http.MethodGet)
+	r.HandleFunc("/extension", handlers.GetExtension(extensionCache)).Methods(http.MethodGet)
 	uninstallLimiter := services.NewRateLimiter(60, time.Second)
 	r.HandleFunc("/uninstall", handlers.UninstallCreateFromDB(uninstallLimiter)).Methods(http.MethodPost, http.MethodOptions)
 	uninstallOpenLimiter := services.NewRateLimiter(60, time.Second)
