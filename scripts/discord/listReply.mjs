@@ -11,7 +11,8 @@ const storeRank = (game) => (STORES.includes(game.store) ? STORES.indexOf(game.s
 /** @param {import("./pickGames.mjs").PublicGame} game */
 function gameLine(game) {
   const price = game.normalPrice ? `, normally ${game.normalPrice}` : "";
-  return `[${plainText(game.title)}](${linkUrl(game.url)}) on ${game.store}${endText(game)}${price}`;
+  const devices = game.devices ? ` (${plainText(game.devices)})` : "";
+  return `[${plainText(game.title)}](${linkUrl(game.url)}) on ${game.store}${devices}${endText(game)}${price}`;
 }
 
 /**

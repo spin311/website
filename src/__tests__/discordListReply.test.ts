@@ -40,6 +40,12 @@ describe("the answer to /free-games", () => {
     expect(description).not.toContain("GamerPower");
   });
 
+  it("says which devices a game is for", () => {
+    const { description } = embed([publicGame({ devices: "Android, iOS" })]);
+
+    expect(description).toContain("on Epic Games (Android, iOS) until");
+  });
+
   it("shows one store, and says so when it has nothing", () => {
     const games = [publicGame({ title: "Epic" })];
 
