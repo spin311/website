@@ -46,6 +46,10 @@ func main() {
 	r.HandleFunc("/uninstall/export", handlers.UninstallExportFromEnv()).Methods(http.MethodGet)
 	r.HandleFunc("/uninstall/opens/export", handlers.UninstallOpensExportFromEnv()).Methods(http.MethodGet)
 
+	newsletter := handlers.NewsletterFromEnv()
+	r.HandleFunc("/newsletter", handlers.NewsletterSignUp(newsletter)).Methods(http.MethodPost, http.MethodOptions)
+	r.HandleFunc("/newsletter/confirm", handlers.NewsletterConfirm(newsletter)).Methods(http.MethodPost, http.MethodOptions)
+
 	// Swagger UI
 	r.PathPrefix("/swagger/").Handler(httpSwagger.WrapHandler)
 	serverPort := config.GetPort()
