@@ -1,0 +1,71 @@
+.email-list label {
+    display: block;
+    margin-bottom: 0.4rem;
+    font-weight: 600;
+}
+
+.email-list-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.5rem;
+    max-width: 32rem;
+}
+
+.email-list input[type="email"] {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 2.75rem;
+    padding: 0 0.75rem;
+    border: 1px solid var(--text-secondary-color);
+    border-radius: 4px;
+    background: var(--input-color);
+    color: var(--primary-color);
+    font: inherit;
+    font-size: 1rem;
+}
+
+.email-list button {
+    min-height: 2.75rem;
+    padding: 0.4rem 1.25rem;
+    border: 0;
+    border-radius: 4px;
+    background: var(--active-color);
+    color: white;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.email-list button:disabled {
+    background: var(--disabled-color);
+    cursor: progress;
+}
+
+.email-list input[type="email"]:focus-visible,
+.email-list button:focus-visible {
+    outline: 2px solid var(--active-color);
+    outline-offset: 2px;
+}
+
+.email-list-website {
+    display: none;
+}
+
+/* Keeps its line when empty, so the page doesn't move when the answer comes. */
+.email-list-message {
+    min-height: 1.5em;
+    margin: 0.5rem 0 0;
+    font-weight: 600;
+}
+
+.email-list-note {
+    margin: 0.25rem 0 0;
+    color: var(--text-secondary-color);
+    font-size: 0.85rem;
+}
+
+@media screen and (max-width: 480px) {
+    .email-list-row {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

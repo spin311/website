@@ -45,8 +45,9 @@ const MAIN_LANGUAGES: readonly Language[] = [
   Language.SLOVENIAN,
 ];
 
-// The pages the extensions open: /donate, /uninstall, and an extension page's welcome view
-const EXTENSION_VIEW_PATHS = ["/donate", "/uninstall"];
+// Pages opened from a link that is the same in every language: by the extensions (/donate,
+// /uninstall and an extension page's welcome view) and by the sign-up confirmation email
+const SHARED_LINK_PATHS = ["/donate", "/uninstall", "/free-games/email"];
 const WELCOME_VIEW_PATHS = [
   FREE_GAME_CLAIMER.page,
   SEARCH_AUTOMATIC_REWARDS.page,
@@ -55,7 +56,7 @@ const WELCOME_VIEW_PATHS = [
 
 /**
  * The languages the browser's own settings can switch a URL without a language to: every
- * one on the views the extensions open. Elsewhere only Slovenian, because each other
+ * one on the pages opened from a shared link. Elsewhere only Slovenian, because each other
  * language has its own URL and the English one stays English for search engines and links.
  */
 export function browserLanguages(
@@ -63,7 +64,7 @@ export function browserLanguages(
   search: string,
 ): readonly Language[] {
   const path = normalizePath(pathname);
-  if (EXTENSION_VIEW_PATHS.includes(path)) {
+  if (SHARED_LINK_PATHS.includes(path)) {
     return ALL_LANGUAGES;
   }
   // Any non-empty value counts, as in ExtensionPage

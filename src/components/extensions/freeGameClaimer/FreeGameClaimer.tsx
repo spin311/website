@@ -18,6 +18,7 @@ import FaqList from "../shared/FaqList";
 import Screenshot from "../shared/Screenshot";
 import TranslatedList, { numberedKeys } from "../shared/TranslatedList";
 import LocalLink from "../../local-link/LocalLink";
+import EmailSignUp from "../../email-list/EmailSignUp";
 
 const GROUP = "CLAIMER";
 const POPUP_SIZES = "(max-width: 767px) 80vw, 340px";
@@ -55,6 +56,13 @@ function FreeGameClaimer() {
         group: GROUP,
         stepKeys: ["step2", "step3", "step4"],
         repo: "epic-free-games-claim",
+        afterSteps: (
+          <section id="email">
+            <h2>{text.EMAIL_LIST.title}</h2>
+            <p>{text.EMAIL_LIST.lead}</p>
+            <EmailSignUp />
+          </section>
+        ),
       }}
     >
       <section id="about">
