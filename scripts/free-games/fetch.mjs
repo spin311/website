@@ -3,7 +3,8 @@
 //
 // Writes src/generated/free-games.json, the pictures into public/assets/free-games/ and the
 // feeds public/free-games.json and .xml (all gitignored). Epic's games are why most people open the page, so the build fails without them
-// and Netlify keeps the last good deploy. Another source that can't be read is named on the page.
+// and the host keeps the last good deploy. Another source that can't be read is named on the page,
+// with its games kept from the last list.
 import { mkdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -33,6 +34,7 @@ import { downloadImage } from "./images.mjs";
 import { resolveGiveawayLink } from "./links.mjs";
 import { mergeGames } from "./merge.mjs";
 import { dealsUrl, normalPrice, publishedPrice, steamAppId } from "./prices.mjs";
+import { publishedFrom } from "./published.mjs";
 import { shareImage } from "./shareImage.mjs";
 import { parseSteam, STEAM_SEARCH_URL } from "./steam.mjs";
 import { applyStorePage, hasReadablePage } from "./storePage.mjs";
@@ -243,10 +245,12 @@ async function readExtras(now, published) {
       return mapLimit(current, (item) => resolveGiveawayLink(item));
     }),
   ]);
-  for (const result of [steam, gamerPower]) {
-    if (result.status === "rejected") console.error("free games: couldn't read a DLC list:", result.reason);
-  }
-  const listed = mergeDlc(...[steam, gamerPower].map((result) => (result.status === "fulfilled" ? result.value : [])));
+  const itemsOf = (result, source) => {
+    if (result.status === "fulfilled") return result.value;
+    console.error("free games: couldn't read a DLC list:", result.reason);
+    return publishedFrom(source, published?.extras, now);
+  };
+  const listed = mergeDlc(itemsOf(steam, "Steam"), itemsOf(gamerPower, "GamerPower"));
   const apps = await readDlcApps(listed);
   const known = new Map((published?.extras ?? []).map((item) => [dlcKey(item), item]));
   const items = listed
@@ -280,7 +284,9 @@ async function saveImages(games) {
   return mapLimit(games, async ({ imageUrl, ...game }) => {
     const downloaded = imageUrl ? await downloadImage(imageUrl) : null;
     if (!downloaded) return { ...game, image: null };
-    const image = (await compressImage(downloaded)) ?? downloaded;
+    // Our own copy was compressed by the build that published it
+    const isOurs = imageUrl.startsWith(SITE_URL);
+    const image = (isOurs ? null : await compressImage(downloaded)) ?? downloaded;
     const file = `${game.id}.${image.extension}`;
     await writeFile(path.join(IMAGE_DIR, file), image.bytes);
     return { ...game, image: `${IMAGE_PATH}/${file}` };
@@ -290,27 +296,27 @@ async function saveImages(games) {
 async function main() {
   const now = Date.now();
   const results = await Promise.allSettled(SOURCES.map((source) => source.read(now)));
-  const failedSources = [];
-  const lists = [];
+  const failedSources = SOURCES.filter((_, index) => results[index].status === "rejected").map(({ name }) => name);
   results.forEach((result, index) => {
     const { name } = SOURCES[index];
-    if (result.status === "fulfilled") {
-      lists.push(result.value);
-      console.log(`free games: ${name} listed ${result.value.length}`);
-    } else {
-      failedSources.push(name);
-      console.error(`free games: couldn't read ${name}:`, result.reason);
-    }
+    if (result.status === "fulfilled") console.log(`free games: ${name} listed ${result.value.length}`);
+    else console.error(`free games: couldn't read ${name}:`, result.reason);
   });
   if (failedSources.includes("Epic Games")) {
     throw new Error("Epic's feed couldn't be read, so the last deploy stays");
   }
+  const published = await readPublished();
+  const lists = results.map((result, index) => {
+    if (result.status === "fulfilled") return result.value;
+    const kept = publishedFrom(SOURCES[index].name, published?.games, now);
+    console.log(`free games: kept ${kept.length} published games from ${SOURCES[index].name}`);
+    return kept;
+  });
 
   await rm(IMAGE_DIR, { recursive: true, force: true });
   await mkdir(IMAGE_DIR, { recursive: true });
   /** @type {Set<string>} */
   const unread = new Set();
-  const published = await readPublished();
   const [{ extras, isSteamRead }, { games: listed, pages }] = await Promise.all([
     readExtras(now, published),
     readStorePages(mergeGames(lists, now), now, unread),
