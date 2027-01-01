@@ -6,6 +6,8 @@ const ALLOWED_HOSTS = [
   "steamstatic.com",
   "gog-statics.com",
   "gog.com",
+  // For the games kept from the published list (published.mjs)
+  "svitspindler.com",
 ];
 const EXTENSIONS = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
 const MAX_BYTES = 500_000;
